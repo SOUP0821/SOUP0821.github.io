@@ -673,7 +673,7 @@ body.sheet-locked #main-content {
 
 @page {
   size: letter;
-  margin: 0.42in 0.46in;
+  margin: 0.38in 0.44in 0.34in;
 }
 
 @media print {
