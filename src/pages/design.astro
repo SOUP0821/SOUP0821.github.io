@@ -1,22 +1,24 @@
 ---
-import { ArrowRight, ArrowUpRight, Eye, EyeOff } from '@lucide/astro';
+import { ArrowRight, ChevronRight, Eye, EyeOff, Folder } from '@lucide/astro';
 import Layout from '@/layouts/Layout.astro';
 import ModeToggle from '@/components/ModeToggle.astro';
 import ProjectSheet from '@/components/ProjectSheet.astro';
-import { EXPERIENCE_TIMELINE, FEATURED_PROJECTS, PROFILE } from '@/lib/portfolio';
+import { FEATURED_PROJECTS, PROFILE, WORK_EXPERIENCES } from '@/lib/portfolio';
 
 type StopKind = 'overview' | 'project' | 'work';
+type StopFolder = 'none' | 'projects' | 'work';
 
 const stops = [
   {
     key: 'overview',
     kind: 'overview' as StopKind,
-    group: null as string | null,
+    folder: 'none' as StopFolder,
     label: 'Overview',
     slug: null as string | null,
+    workId: null as string | null,
     name: PROFILE.name,
     meta: `${PROFILE.location} · UW-Madison '27`,
-    tagline: 'Desktop software, local AI tools, and quant code. Scroll down to move through projects and work.',
+    tagline: 'Desktop software, local AI tools, and quant code. Scroll to step cleanly through projects and work, or sweep across the particles.',
     stack: 'Rust · Python · TypeScript · PyTorch · Three.js',
     previewDark: null as string | null,
     previewLight: null as string | null,
@@ -25,12 +27,13 @@ const stops = [
     colorLight: '#1c1d22',
     shape: 'home',
   },
-  ...FEATURED_PROJECTS.map((p, i) => ({
+  ...FEATURED_PROJECTS.map((p) => ({
     key: p.slug,
     kind: 'project' as StopKind,
-    group: i === 0 ? 'Projects' : null,
+    folder: 'projects' as StopFolder,
     label: p.short,
     slug: p.slug,
+    workId: null as string | null,
     name: p.name,
     meta: `${p.year} · ${p.category}`,
     tagline: p.tagline,
@@ -42,210 +45,278 @@ const stops = [
     colorLight: p.designColorLight,
     shape: p.particleShape,
   })),
-  {
-    key: 'experience',
+  ...WORK_EXPERIENCES.map((w) => ({
+    key: w.id,
     kind: 'work' as StopKind,
-    group: 'Work',
-    label: 'Experience',
+    folder: 'work' as StopFolder,
+    label: w.short,
     slug: null as string | null,
-    name: 'Work & Education',
-    meta: '2022 - 2027 · Internships & UW-Madison',
-    tagline: 'Voya Financial (WITE SWE Intern), CallCare24 (SWE Intern), Erudex (Data Analytics Intern), and UW-Madison Data Science & CS.',
-    stack: 'Root-cause triage · Release QA · Enterprise AI evaluation · Predictive modeling',
+    workId: w.id,
+    name: w.org,
+    meta: `${w.period} · ${w.id === 'exp-voya' ? 'SWE Intern (WITE)' : w.role}`,
+    tagline: w.summary,
+    stack: w.stack,
     previewDark: null as string | null,
     previewLight: null as string | null,
     previewAlt: '',
-    colorDark: '#b8c4d9',
-    colorLight: '#36465e',
-    shape: 'work',
-  },
+    colorDark: w.designColor,
+    colorLight: w.designColorLight,
+    shape: w.particleShape,
+  })),
 ];
 
+const projectStops = stops.map((s, idx) => ({ ...s, idx })).filter((s) => s.folder === 'projects');
+const workStops = stops.map((s, idx) => ({ ...s, idx })).filter((s) => s.folder === 'work');
 const stopsJson = JSON.stringify(stops);
 ---
 
 <Layout
   title={`Design · ${PROFILE.name}`}
-  description="Interactive UI/UX showcase for Saurya Nannapaneni with continuous scroll-linked 3D particle morphing, scroll-locked stops, liquid-glass navigation, and in-page interactive demos."
+  description="Interactive UI/UX showcase for Saurya Nannapaneni with collapsible project and work folders, instant spring section lock, Apple liquid glass navigation, and mouse-reactive 3D particles."
   chrome="spatial"
 >
-  <div
-    class="studio-track"
-    data-studio-root
-    data-stops={stopsJson}
-    style={`height: ${stops.length * 100}vh;`}
-  >
-    <div class="studio-stage">
-      <!-- Optimized Batched 3D Stippled Particle Morph Canvas -->
-      <canvas class="studio-canvas" data-studio-canvas aria-label="Interactive scroll-linked 3D particle sculpture"></canvas>
+  <div class="studio-stage" data-studio-root data-stops={stopsJson}>
+    <!-- Interactive 3D Stippled Particle Morph Canvas (Mouse Dispersion + Spring Lock) -->
+    <canvas
+      class="studio-canvas"
+      data-studio-canvas
+      aria-label="Interactive 3D particle sculpture that spreads around cursor motion"
+    ></canvas>
 
-      <!-- Top Bar: Identity Left + Liquid-Glass Seamless View Switcher Right -->
-      <header class="studio-top">
-        <div class="pointer-events-auto">
-          <a href="/" class="text-[14px] font-semibold tracking-[-0.02em] text-[var(--fg)] no-underline hover:opacity-75 transition-opacity">
-            {PROFILE.name}
-          </a>
-          <div class="flex flex-wrap items-center gap-x-2 text-[12px] text-[var(--fg-muted)] mt-0.5">
-            <span>{PROFILE.location}</span>
-            <span class="opacity-45">·</span>
-            <a href={PROFILE.githubUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--fg)] transition-colors no-underline">GitHub</a>
-            <span class="opacity-45">·</span>
-            <a href={PROFILE.linkedinUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--fg)] transition-colors no-underline">LinkedIn</a>
-            <span class="opacity-45">·</span>
-            <a href="/resume" class="hover:text-[var(--fg)] transition-colors no-underline">Resume</a>
-          </div>
+    <!-- Top Bar: Identity Left + Morphing View Switcher Right -->
+    <header class="studio-top">
+      <div class="pointer-events-auto">
+        <a
+          href="/"
+          transition:name="brand-mark"
+          class="inline-block text-[14px] font-semibold tracking-[-0.02em] text-[var(--fg)] no-underline hover:opacity-75 transition-opacity"
+        >
+          {PROFILE.name}
+        </a>
+        <div class="flex flex-wrap items-center gap-x-2 text-[12px] text-[var(--fg-muted)] mt-0.5">
+          <span>{PROFILE.location}</span>
+          <span class="opacity-45">·</span>
+          <a href={PROFILE.githubUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--fg)] transition-colors no-underline">GitHub</a>
+          <span class="opacity-45">·</span>
+          <a href={PROFILE.linkedinUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--fg)] transition-colors no-underline">LinkedIn</a>
+          <span class="opacity-45">·</span>
+          <a href="/resume" data-open-resume="swe" class="hover:text-[var(--fg)] transition-colors no-underline">Resume</a>
         </div>
+      </div>
 
-        <nav class="studio-view-switch liquid-glass pointer-events-auto" aria-label="Switch portfolio view">
-          <a href="/" class="view-seg">Engineering</a>
-          <span class="view-seg is-active" aria-current="page">Design</span>
-        </nav>
-      </header>
+      <nav
+        class="studio-view-switch liquid-glass pointer-events-auto"
+        transition:name="view-switcher"
+        aria-label="Switch portfolio view"
+      >
+        <a href="/" class="view-seg">Engineering</a>
+        <span class="view-seg is-active" aria-current="page">Design</span>
+      </nav>
+    </header>
 
-      <!-- Right Floating Refractive Liquid-Glass Index Rail (Overview + Projects + Work) -->
-      <aside class="studio-rail liquid-glass" aria-label="Projects and work scroll index" data-studio-rail>
-        <div class="rail-track-bar" aria-hidden="true">
-          <div class="rail-track-fill" data-rail-progress></div>
-        </div>
-
-        <div class="rail-items" data-rail-items>
-          <div class="rail-glass-thumb liquid-glass" data-rail-thumb aria-hidden="true"></div>
-          {stops.map((stop, idx) => (
-            <>
-              {stop.group && (
-                <div class="rail-divider mono" aria-hidden="true">{stop.group}</div>
-              )}
-              <button
-                type="button"
-                class={`rail-btn ${idx === 0 ? 'is-active' : ''}`}
-                data-stop-btn={idx}
-              >
-                <span>{stop.label}</span>
-              </button>
-            </>
-          ))}
-        </div>
-      </aside>
-
-      <!-- Cleanly Aligned Theme-Adaptive Floating Screenshot Preview -->
-      <div class="studio-preview-host" data-studio-preview-wrap aria-hidden="true">
+    <!-- Right Floating Collapsible Folder Index (Airy Tree + Apple Liquid Glass Active Pill) -->
+    <aside class="studio-folder-rail" aria-label="Projects and work navigation" data-studio-rail>
+      <!-- Overview Top-Level Stop -->
+      <div class="rail-solo">
         <button
           type="button"
-          class="studio-preview-card liquid-glass"
-          data-studio-preview-open
-          aria-label="Open interactive project sheet"
+          class="rail-item rail-item--solo is-active"
+          data-stop-btn="0"
         >
-          <img src="/media/previews/rawt-dark.png" alt="Project preview" class="theme-img--dark" data-studio-preview-dark />
-          <img src="/media/previews/rawt-light.png" alt="Project preview" class="theme-img--light" data-studio-preview-light />
+          <span class="rail-dot" aria-hidden="true"></span>
+          <span>Overview</span>
         </button>
       </div>
 
-      <!-- Asymmetric Bottom-Left Editorial Panel with Smooth Blur-to-Unblur Transitions -->
-      <section class="studio-deck" aria-live="polite">
-        <div class="studio-deck__card" data-deck-card>
-          <div class="mono text-[11.5px] text-[var(--fg-dim)]" data-deck-meta>
-            {stops[0].meta}
-          </div>
+      <!-- Collapsible Folder: Projects (6) -->
+      <div class="rail-folder is-open" data-folder="projects">
+        <button
+          type="button"
+          class="folder-trigger"
+          data-folder-toggle="projects"
+          aria-expanded="true"
+        >
+          <ChevronRight size={12} stroke-width={2.2} class="folder-chev" aria-hidden="true" />
+          <Folder size={13} stroke-width={1.85} class="folder-icon" aria-hidden="true" />
+          <span>Projects</span>
+          <span class="folder-count mono">{projectStops.length}</span>
+        </button>
 
-          <h1
-            class="mt-1.5 text-[1.7rem] sm:text-[2.3rem] font-semibold tracking-[-0.03em] leading-[1.1] text-[var(--fg)]"
-            data-deck-title
-          >
-            {stops[0].name}
-          </h1>
-
-          <p
-            class="mt-2.5 text-[14px] sm:text-[15px] leading-[1.6] text-[var(--fg-muted)] max-w-[44ch]"
-            data-deck-tagline
-          >
-            {stops[0].tagline}
-          </p>
-
-          <!-- Compact Hairline Work Timeline (visible ONLY on Work stop) -->
-          <div class="mt-3.5 hidden border-y border-[var(--line)] divide-y divide-[var(--line-subtle)] max-w-[460px]" data-deck-work-list>
-            {EXPERIENCE_TIMELINE.map((item) => (
-              <div class="py-2 flex items-baseline justify-between gap-4 text-[12.5px]">
-                <span class="font-medium text-[var(--fg)] truncate">{item.org}</span>
-                <span class="mono text-[11px] text-[var(--fg-dim)] shrink-0">{item.period}</span>
+        <div class="folder-collapse">
+          <div class="folder-collapse__inner">
+            <div class="folder-tree" data-folder-list="projects">
+              <div class="folder-stem" aria-hidden="true">
+                <div class="folder-stem__fill" data-folder-fill="projects"></div>
               </div>
-            ))}
-          </div>
-
-          <div class="mono text-[11px] text-[var(--fg-dim)] mt-2.5 hidden sm:block" data-deck-stack>
-            {stops[0].stack}
-          </div>
-
-          <!-- Overview Actions -->
-          <div class="mt-4 flex flex-wrap items-center gap-2.5" data-deck-overview-actions>
-            <button type="button" class="ui-glass-pill !py-2 !px-4" data-jump-first>
-              <span>Start with RawT</span>
-              <ArrowRight size={14} stroke-width={2} class="icon-e" aria-hidden="true" />
-            </button>
-            <a href="/" class="ui-btn ui-btn--pill !min-h-[36px] !text-[13px]">
-              <span>Engineering view</span>
-              <ArrowUpRight size={13} class="icon-ne" aria-hidden="true" />
-            </a>
-          </div>
-
-          <!-- Project Actions (Opens In-Page ProjectSheet) -->
-          <div class="mt-4 hidden flex-wrap items-center gap-2.5" data-deck-project-actions>
-            <button
-              type="button"
-              class="ui-btn ui-btn--solid ui-btn--pill !min-h-[38px] !px-4 !text-[13px]"
-              data-deck-open-sheet
-            >
-              <span>Open project</span>
-              <ArrowRight size={14} stroke-width={2} class="icon-e" aria-hidden="true" />
-            </button>
-
-            <button
-              type="button"
-              class="ui-glass-pill !py-2 !px-3.5 !text-[13px]"
-              data-studio-toggle-preview
-              aria-pressed="false"
-            >
-              <span data-eye-on class="inline-flex items-center gap-1.5">
-                <Eye size={14} aria-hidden="true" />
-                <span>Preview screenshot</span>
-              </span>
-              <span data-eye-off class="hidden items-center gap-1.5">
-                <EyeOff size={14} aria-hidden="true" />
-                <span>Hide preview</span>
-              </span>
-            </button>
-          </div>
-
-          <!-- Work Actions -->
-          <div class="mt-4 hidden flex-wrap items-center gap-2.5" data-deck-work-actions>
-            <a href="/resume" class="ui-btn ui-btn--solid ui-btn--pill !min-h-[38px] !px-4 !text-[13px]">
-              <span>Open tailored resumes</span>
-              <ArrowRight size={14} stroke-width={2} class="icon-e" aria-hidden="true" />
-            </a>
-            <a href="/#work" class="ui-glass-pill !py-2 !px-3.5 !text-[13px]">
-              <span>Full work breakdown</span>
-              <ArrowUpRight size={13} class="icon-ne" aria-hidden="true" />
-            </a>
+              <div class="folder-glass-thumb liquid-glass-pill" data-group-thumb="projects" aria-hidden="true"></div>
+              {projectStops.map((stop) => (
+                <button
+                  type="button"
+                  class="rail-item"
+                  data-stop-btn={stop.idx}
+                  data-group-item="projects"
+                >
+                  <span>{stop.label}</span>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
-      </section>
+      </div>
 
-      <!-- Mobile Horizontal Liquid-Glass Index (< 768px) -->
-      <div class="studio-mobile-rail liquid-glass" aria-label="Mobile project and work index">
-        {stops.map((stop, idx) => (
+      <!-- Collapsible Folder: Work (3 Internships) -->
+      <div class="rail-folder is-open" data-folder="work">
+        <button
+          type="button"
+          class="folder-trigger"
+          data-folder-toggle="work"
+          aria-expanded="true"
+        >
+          <ChevronRight size={12} stroke-width={2.2} class="folder-chev" aria-hidden="true" />
+          <Folder size={13} stroke-width={1.85} class="folder-icon" aria-hidden="true" />
+          <span>Work</span>
+          <span class="folder-count mono">{workStops.length}</span>
+        </button>
+
+        <div class="folder-collapse">
+          <div class="folder-collapse__inner">
+            <div class="folder-tree" data-folder-list="work">
+              <div class="folder-stem" aria-hidden="true">
+                <div class="folder-stem__fill" data-folder-fill="work"></div>
+              </div>
+              <div class="folder-glass-thumb liquid-glass-pill" data-group-thumb="work" aria-hidden="true"></div>
+              {workStops.map((stop) => (
+                <button
+                  type="button"
+                  class="rail-item"
+                  data-stop-btn={stop.idx}
+                  data-group-item="work"
+                >
+                  <span>{stop.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Aligned Theme-Adaptive Floating Screenshot Preview -->
+    <div class="studio-preview-host" data-studio-preview-wrap aria-hidden="true">
+      <button
+        type="button"
+        class="studio-preview-card liquid-glass"
+        data-studio-preview-open
+        aria-label="Open project details"
+      >
+        <img src="/media/previews/rawt-dark.png" alt="Project preview" class="theme-img--dark" data-studio-preview-dark />
+        <img src="/media/previews/rawt-light.png" alt="Project preview" class="theme-img--light" data-studio-preview-light />
+      </button>
+    </div>
+
+    <!-- Bottom-Left Editorial Panel with Blur-to-Unblur Transitions -->
+    <section class="studio-deck" aria-live="polite">
+      <div class="studio-deck__card" data-deck-card>
+        <div class="flex items-center gap-2.5 mono text-[11.5px] text-[var(--fg-dim)] max-w-full">
+          <span data-deck-step class="shrink-0 whitespace-nowrap">01 / 10</span>
+          <span class="opacity-45 shrink-0">·</span>
+          <span data-deck-meta class="truncate">{stops[0].meta}</span>
+        </div>
+
+        <h1
+          class="mt-1.5 text-[1.7rem] sm:text-[2.25rem] font-semibold tracking-[-0.03em] leading-[1.1] text-[var(--fg)]"
+          data-deck-title
+        >
+          {stops[0].name}
+        </h1>
+
+        <p
+          class="mt-2.5 text-[14px] sm:text-[15px] leading-[1.6] text-[var(--fg-muted)] max-w-[44ch]"
+          data-deck-tagline
+        >
+          {stops[0].tagline}
+        </p>
+
+        <div class="mono text-[11px] text-[var(--fg-dim)] mt-2.5 hidden sm:block" data-deck-stack>
+          {stops[0].stack}
+        </div>
+
+        <!-- Overview Actions -->
+        <div class="mt-4 flex flex-wrap items-center gap-2.5" data-deck-overview-actions>
+          <button type="button" class="ui-glass-pill !py-2 !px-4" data-jump-first>
+            <span>Start with RawT</span>
+            <ArrowRight size={14} stroke-width={2} class="icon-e" aria-hidden="true" />
+          </button>
+          <a href="/" class="ui-btn ui-btn--pill !min-h-[36px] !text-[13px]">
+            <span>Engineering view</span>
+          </a>
+        </div>
+
+        <!-- Project Actions (Opens In-Page Static Case Study Sheet) -->
+        <div class="mt-4 hidden flex-wrap items-center gap-2.5" data-deck-project-actions>
           <button
             type="button"
-            class={`mob-pill ${idx === 0 ? 'is-active' : ''}`}
-            data-stop-btn={idx}
+            class="ui-btn ui-btn--solid ui-btn--pill !min-h-[38px] !px-4 !text-[13px]"
+            data-deck-open-sheet
           >
-            {stop.label}
+            <span>Open project</span>
+            <ArrowRight size={14} stroke-width={2} class="icon-e" aria-hidden="true" />
           </button>
-        ))}
-      </div>
 
-      <!-- Bottom-Right Liquid-Glass Mode Switch -->
-      <div class="studio-mode-corner">
-        <ModeToggle showLabel={true} />
+          <button
+            type="button"
+            class="ui-glass-pill !py-2 !px-3.5 !text-[13px]"
+            data-studio-toggle-preview
+            aria-pressed="false"
+          >
+            <span data-eye-on class="inline-flex items-center gap-1.5">
+              <Eye size={14} aria-hidden="true" />
+              <span>Preview screenshot</span>
+            </span>
+            <span data-eye-off class="hidden items-center gap-1.5">
+              <EyeOff size={14} aria-hidden="true" />
+              <span>Hide preview</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Work Role Actions (Opens Consistent In-Page Work Breakdown & Resume Sheet, No New Page) -->
+        <div class="mt-4 hidden flex-wrap items-center gap-2.5" data-deck-work-actions>
+          <button
+            type="button"
+            class="ui-btn ui-btn--solid ui-btn--pill !min-h-[38px] !px-4 !text-[13px]"
+            data-deck-open-work
+          >
+            <span>Full work breakdown</span>
+            <ArrowRight size={14} stroke-width={2} class="icon-e" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            class="ui-glass-pill !py-2 !px-3.5 !text-[13px]"
+            data-open-resume="swe"
+          >
+            <span>Open resume</span>
+          </button>
+        </div>
       </div>
+    </section>
+
+    <!-- Mobile Horizontal Liquid-Glass Switcher (< 768px) -->
+    <div class="studio-mobile-rail liquid-glass" aria-label="Mobile project and work index">
+      {stops.map((stop, idx) => (
+        <button
+          type="button"
+          class={`mob-pill ${idx === 0 ? 'is-active' : ''}`}
+          data-stop-btn={idx}
+        >
+          {stop.label}
+        </button>
+      ))}
+    </div>
+
+    <!-- Bottom-Right Liquid-Glass Mode Switch -->
+    <div class="studio-mode-corner">
+      <ModeToggle showLabel={true} />
     </div>
   </div>
 
@@ -253,21 +324,15 @@ const stopsJson = JSON.stringify(stops);
 </Layout>
 
 <style>
-  .studio-track {
-    position: relative;
-    width: 100%;
-    background: var(--bg);
-  }
-
   .studio-stage {
-    position: sticky;
-    top: 0;
+    position: fixed;
+    inset: 0;
     width: 100%;
     height: 100dvh;
-    min-height: 560px;
     overflow: hidden;
     background: var(--bg);
     color: var(--fg);
+    touch-action: none;
   }
 
   .studio-canvas {
@@ -323,36 +388,118 @@ const stopsJson = JSON.stringify(stops);
     color: var(--on-accent);
   }
 
-  /* Right Floating Refractive Liquid-Glass Index Rail */
-  .studio-rail {
+  /* Right Floating Collapsible Folder Index (Airy Open Canvas, Apple Liquid Glass Active Pill) */
+  .studio-folder-rail {
     position: absolute;
-    right: clamp(18px, 3vw, 38px);
+    right: clamp(18px, 3.2vw, 40px);
     top: 50%;
     transform: translateY(-50%);
     z-index: 22;
     display: none;
-    align-items: stretch;
+    flex-direction: column;
     gap: 10px;
-    padding: 10px 10px 10px 12px;
-    border-radius: 22px;
+    min-width: 168px;
+    user-select: none;
   }
 
   @media (min-width: 768px) {
-    .studio-rail {
+    .studio-folder-rail {
       display: flex;
     }
   }
 
-  .rail-track-bar {
+  .rail-solo {
+    display: flex;
+  }
+
+  .rail-folder {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .folder-trigger {
     position: relative;
-    width: 2px;
-    border-radius: 99px;
-    background: var(--line-strong);
-    margin-block: 8px;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px 4px 4px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--fg-muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    width: fit-content;
+    transition: color 160ms ease, background-color 160ms ease;
+  }
+
+  .folder-trigger:hover {
+    color: var(--fg);
+    background: var(--accent-tint);
+  }
+
+  .folder-chev {
+    transition: transform 240ms var(--ease-spring);
+    opacity: 0.72;
+  }
+
+  .rail-folder.is-open .folder-chev {
+    transform: rotate(90deg);
+  }
+
+  .folder-icon {
+    opacity: 0.78;
+  }
+
+  .folder-count {
+    font-size: 10px;
+    color: var(--fg-dim);
+    margin-left: 2px;
+  }
+
+  .folder-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 280ms var(--ease-spring),
+      opacity 200ms var(--ease-out);
+  }
+
+  .rail-folder.is-open .folder-collapse {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .folder-collapse__inner {
     overflow: hidden;
   }
 
-  .rail-track-fill {
+  .folder-tree {
+    position: relative;
+    margin-left: 10px;
+    padding: 4px 6px 4px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .folder-stem {
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 1.5px;
+    border-radius: 99px;
+    background: var(--line-strong);
+    overflow: hidden;
+  }
+
+  .folder-stem__fill {
     position: absolute;
     top: 0;
     left: 0;
@@ -360,44 +507,38 @@ const stopsJson = JSON.stringify(stops);
     height: 100%;
     background: var(--fg);
     transform-origin: top center;
-    transform: scaleY(0.12);
-    border-radius: 99px;
+    transform: scaleY(0);
+    transition: transform 280ms var(--ease-spring);
   }
 
-  .rail-items {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .rail-divider {
-    font-size: 9.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--fg-dim);
-    padding: 8px 13px 2px;
-    user-select: none;
-  }
-
-  .rail-glass-thumb {
+  /* Apple Liquid Glass Pill lives strictly inside each folder list, never covering headers */
+  .folder-glass-thumb {
     position: absolute;
     top: 0;
-    left: 0;
-    right: 0;
+    left: 10px;
+    right: 6px;
     height: 30px;
     border-radius: var(--radius-pill);
     pointer-events: none;
     z-index: 0;
-    will-change: transform;
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.96);
+    will-change: transform, opacity;
+    transition:
+      opacity 200ms var(--ease-out),
+      transform 280ms var(--ease-spring);
   }
 
-  .rail-btn {
+  .folder-glass-thumb.is-visible {
+    opacity: 1;
+  }
+
+  .rail-item {
     position: relative;
     z-index: 1;
     height: 30px;
-    padding: 0 13px;
-    border: none;
+    padding: 0 12px;
+    border: 1px solid transparent;
     border-radius: var(--radius-pill);
     background: transparent;
     color: var(--fg-muted);
@@ -405,16 +546,51 @@ const stopsJson = JSON.stringify(stops);
     font-weight: 500;
     text-align: left;
     white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
     cursor: pointer;
-    transition: color 180ms ease;
+    transition: color 170ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 200ms ease;
   }
 
-  .rail-btn:hover,
-  .rail-btn.is-active {
+  .rail-item:hover,
+  .rail-item.is-active {
     color: var(--fg);
   }
 
-  /* Cleanly Aligned Floating Screenshot Preview Lens */
+  .rail-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.4;
+    transition: opacity 180ms ease, transform 200ms var(--ease-spring);
+  }
+
+  .rail-item--solo.is-active {
+    background: var(--glass-pill-bg);
+    border-color: var(--glass-border);
+    box-shadow:
+      inset 0 1px 0.75px var(--glass-specular-top),
+      inset 0 -0.75px 0.75px var(--glass-specular-bottom),
+      0 6px 18px rgba(0, 0, 0, 0.22);
+    backdrop-filter: blur(16px) saturate(220%) brightness(1.08);
+    -webkit-backdrop-filter: blur(16px) saturate(220%) brightness(1.08);
+  }
+
+  [data-theme='light'] .rail-item--solo.is-active {
+    box-shadow:
+      inset 0 1px 0.75px rgba(255, 255, 255, 1),
+      inset 0 -0.75px 0.75px rgba(20, 21, 24, 0.1),
+      0 6px 18px rgba(20, 21, 24, 0.09);
+  }
+
+  .rail-item--solo.is-active .rail-dot {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+
+  /* Aligned Floating Screenshot Preview Lens */
   .studio-preview-host {
     position: absolute;
     inset: 0;
@@ -428,24 +604,20 @@ const stopsJson = JSON.stringify(stops);
     transform: translate3d(0, 12px, 0) scale(0.96);
     filter: blur(6px);
     transition:
-      opacity 260ms var(--ease-out),
-      transform 340ms var(--ease-spring),
-      filter 240ms ease;
+      opacity 240ms var(--ease-out),
+      transform 320ms var(--ease-spring),
+      filter 220ms ease;
   }
 
   @media (min-width: 768px) {
     .studio-preview-host {
-      padding: 96px 210px 96px clamp(44px, 4vw, 64px);
-      align-items: center;
-      justify-content: center;
+      padding: 96px 220px 96px clamp(44px, 4vw, 64px);
     }
   }
 
   @media (min-width: 1180px) {
     .studio-preview-host {
-      padding: 88px 230px 104px 480px;
-      align-items: center;
-      justify-content: center;
+      padding: 88px 235px 104px 470px;
     }
   }
 
@@ -478,7 +650,7 @@ const stopsJson = JSON.stringify(stops);
     display: block;
   }
 
-  /* Asymmetric Lower-Left Editorial Panel with Blur-to-Unblur Transition */
+  /* Bottom-Left Editorial Panel with Blur-to-Unblur Transitions */
   .studio-deck {
     position: absolute;
     left: clamp(16px, 3.4vw, 40px);
@@ -502,19 +674,19 @@ const stopsJson = JSON.stringify(stops);
     transform: translate3d(0, 0, 0);
     filter: blur(0px);
     transition:
-      opacity 240ms var(--ease-out),
-      transform 280ms var(--ease-expo),
-      filter 240ms var(--ease-out);
+      opacity 220ms var(--ease-out),
+      transform 260ms var(--ease-expo),
+      filter 220ms var(--ease-out);
   }
 
   .studio-deck__card.is-blurring {
-    opacity: 0.08;
-    transform: translate3d(0, 7px, 0);
+    opacity: 0.06;
+    transform: translate3d(0, 6px, 0);
     filter: blur(7px);
     transition:
-      opacity 115ms ease-out,
-      transform 120ms ease-out,
-      filter 115ms ease-out;
+      opacity 100ms ease-out,
+      transform 110ms ease-out,
+      filter 100ms ease-out;
   }
 
   /* Mobile Horizontal Liquid-Glass Switcher */
@@ -531,6 +703,7 @@ const stopsJson = JSON.stringify(stops);
     border-radius: var(--radius-pill);
     overflow-x: auto;
     scrollbar-width: none;
+    touch-action: pan-x;
   }
 
   .studio-mobile-rail::-webkit-scrollbar {
@@ -571,10 +744,11 @@ const stopsJson = JSON.stringify(stops);
 
   @media (prefers-reduced-motion: reduce) {
     .studio-preview-host,
-    .studio-deck__card {
-      transition: opacity 160ms ease !important;
+    .studio-deck__card,
+    .folder-collapse,
+    .folder-glass-thumb {
+      transition: opacity 150ms ease !important;
       filter: none !important;
-      transform: none !important;
     }
   }
 </style>
@@ -583,9 +757,10 @@ const stopsJson = JSON.stringify(stops);
   interface StudioStop {
     key: string;
     kind: 'overview' | 'project' | 'work';
-    group: string | null;
+    folder: 'none' | 'projects' | 'work';
     label: string;
     slug: string | null;
+    workId: string | null;
     name: string;
     meta: string;
     tagline: string;
@@ -595,33 +770,56 @@ const stopsJson = JSON.stringify(stops);
     previewAlt: string;
     colorDark: string;
     colorLight: string;
-    shape: 'home' | 'rawt' | 'folio' | 'caption' | 'options' | 'kalshi' | 'proximity' | 'work';
+    shape: 'home' | 'rawt' | 'folio' | 'caption' | 'options' | 'kalshi' | 'proximity' | 'voya' | 'callcare' | 'erudex';
   }
 
-  const root = document.querySelector<HTMLElement>('[data-studio-root]');
-  const canvas = root?.querySelector<HTMLCanvasElement>('[data-studio-canvas]');
+  const win = window as unknown as {
+    __studioCleanup?: (() => void) | null;
+    __studioRouterBound?: boolean;
+    __openProjectSheet?: (s: string, t?: HTMLElement | null) => void;
+    __openWorkSheet?: (id: string, t?: HTMLElement | null) => void;
+  };
 
-  if (root && canvas) {
-    const stops: StudioStop[] = JSON.parse(root.dataset.stops || '[]');
+  function mountStudio() {
+    win.__studioCleanup?.();
+    win.__studioCleanup = null;
+
+    const root = document.querySelector<HTMLElement>('[data-studio-root]');
+    const canvas = root?.querySelector<HTMLCanvasElement>('[data-studio-canvas]');
+    if (!root || !canvas) return;
     const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const stops: StudioStop[] = JSON.parse(root.dataset.stops || '[]');
+    if (!stops.length) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const railProgress = root.querySelector<HTMLElement>('[data-rail-progress]');
-    const railThumb = root.querySelector<HTMLElement>('[data-rail-thumb]');
-    const railItems = root.querySelector<HTMLElement>('[data-rail-items]');
-    const desktopRailBtns = Array.from(railItems?.querySelectorAll<HTMLButtonElement>('[data-stop-btn]') ?? []);
     const allStopBtns = root.querySelectorAll<HTMLButtonElement>('[data-stop-btn]');
+    const folderNodes = {
+      projects: root.querySelector<HTMLElement>('[data-folder="projects"]'),
+      work: root.querySelector<HTMLElement>('[data-folder="work"]'),
+    };
+    const folderToggles = root.querySelectorAll<HTMLButtonElement>('[data-folder-toggle]');
+    const groupThumbs = {
+      projects: root.querySelector<HTMLElement>('[data-group-thumb="projects"]'),
+      work: root.querySelector<HTMLElement>('[data-group-thumb="work"]'),
+    };
+    const folderFills = {
+      projects: root.querySelector<HTMLElement>('[data-folder-fill="projects"]'),
+      work: root.querySelector<HTMLElement>('[data-folder-fill="work"]'),
+    };
 
     const deckCard = root.querySelector<HTMLElement>('[data-deck-card]');
+    const deckStep = root.querySelector<HTMLElement>('[data-deck-step]');
     const deckMeta = root.querySelector<HTMLElement>('[data-deck-meta]');
     const deckTitle = root.querySelector<HTMLElement>('[data-deck-title]');
     const deckTagline = root.querySelector<HTMLElement>('[data-deck-tagline]');
     const deckStack = root.querySelector<HTMLElement>('[data-deck-stack]');
-    const deckWorkList = root.querySelector<HTMLElement>('[data-deck-work-list]');
     const overviewActions = root.querySelector<HTMLElement>('[data-deck-overview-actions]');
     const projectActions = root.querySelector<HTMLElement>('[data-deck-project-actions]');
     const workActions = root.querySelector<HTMLElement>('[data-deck-work-actions]');
     const openSheetBtn = root.querySelector<HTMLButtonElement>('[data-deck-open-sheet]');
+    const openWorkBtn = root.querySelector<HTMLButtonElement>('[data-deck-open-work]');
     const jumpFirstBtn = root.querySelector<HTMLButtonElement>('[data-jump-first]');
 
     const previewWrap = root.querySelector<HTMLElement>('[data-studio-preview-wrap]');
@@ -633,19 +831,45 @@ const stopsJson = JSON.stringify(stops);
     const eyeOff = root.querySelector<HTMLElement>('[data-eye-off]');
 
     // =========================================================================
-    // PRECOMPUTED 3D STIPPLED FORMATIONS (with upgraded Proximity 3D Compass + Work Timeline)
+    // 10 DISTINCT 3D STIPPLED PARTICLE FORMATIONS (Overview + 6 Projects + 3 Work Roles)
     // =========================================================================
     const COUNT = 1520;
     const shapes: Float32Array[] = [];
 
-    function sampleSuperellipse(u: number, w: number, h: number, r: number): [number, number] {
-      const t = u * Math.PI * 2;
-      const c = Math.cos(t);
-      const s = Math.sin(t);
-      return [
-        Math.sign(c) * Math.pow(Math.abs(c), r) * w,
-        Math.sign(s) * Math.pow(Math.abs(s), r) * h,
-      ];
+    // Equal arc-length rounded-rectangle perimeter sampler (even stipple density on all 4 sides + corners)
+    function sampleSuperellipse(u: number, w: number, h: number, cornerFrac: number): [number, number] {
+      const r = Math.min(w, h) * Math.min(0.45, Math.max(0.08, cornerFrac * 1.1));
+      const sx = Math.max(0.01, (w - r) * 2);
+      const sy = Math.max(0.01, (h - r) * 2);
+      const arc = (Math.PI * 0.5) * r;
+      const perim = 2 * sx + 2 * sy + 4 * arc;
+      let d = ((u % 1) + 1) % 1 * perim;
+
+      if (d < sx) return [-w + r + d, -h];
+      d -= sx;
+      if (d < arc) {
+        const a = -Math.PI * 0.5 + (d / arc) * Math.PI * 0.5;
+        return [w - r + Math.cos(a) * r, -h + r + Math.sin(a) * r];
+      }
+      d -= arc;
+      if (d < sy) return [w, -h + r + d];
+      d -= sy;
+      if (d < arc) {
+        const a = (d / arc) * Math.PI * 0.5;
+        return [w - r + Math.cos(a) * r, h - r + Math.sin(a) * r];
+      }
+      d -= arc;
+      if (d < sx) return [w - r - d, h];
+      d -= sx;
+      if (d < arc) {
+        const a = Math.PI * 0.5 + (d / arc) * Math.PI * 0.5;
+        return [-w + r + Math.cos(a) * r, h - r + Math.sin(a) * r];
+      }
+      d -= arc;
+      if (d < sy) return [-w, h - r - d];
+      d -= sy;
+      const a = Math.PI + (d / arc) * Math.PI * 0.5;
+      return [-w + r + Math.cos(a) * r, -h + r + Math.sin(a) * r];
     }
 
     function buildShape(shape: StudioStop['shape']): Float32Array {
@@ -653,7 +877,7 @@ const stopsJson = JSON.stringify(stops);
       for (let i = 0; i < COUNT; i++) {
         const u = i / COUNT;
         const hash = Math.abs((Math.sin(i * 12.9898 + 0.7) * 43758.5453) % 1);
-        const jitter = (hash - 0.5) * 0.025;
+        const jitter = (hash - 0.5) * 0.024;
         let x = 0;
         let y = 0;
         let z = 0;
@@ -746,10 +970,7 @@ const stopsJson = JSON.stringify(stops);
           y = base + spread;
           z = (isSecond ? 0.26 : -0.26) + spread * 0.5;
         } else if (shape === 'proximity') {
-          // Upgraded 3D Night Field Brass Instrument Compass:
-          // outer bezel + tilted inner dial + 12 radial ticks + 3D diamond needle + horizon meridian arc + peer beacon
           if (i < 540) {
-            // Outer machined compass bezel (double-depth 3D rim)
             const frac = i / 540;
             const ang = frac * Math.PI * 2;
             const r = 1.38 + (i % 3) * 0.032;
@@ -758,7 +979,6 @@ const stopsJson = JSON.stringify(stops);
             y = Math.sin(ang) * r * 0.62 + rimY;
             z = Math.sin(ang) * r * 0.78;
           } else if (i < 820) {
-            // Inner compass range ring + 12 cardinal/radial degree ticks
             const local = i - 540;
             if (local < 180) {
               const ang = (local / 180) * Math.PI * 2;
@@ -775,7 +995,6 @@ const stopsJson = JSON.stringify(stops);
               z = Math.sin(ang) * r * 0.78;
             }
           } else if (i < 1180) {
-            // Sculpted floating 3D faceted diamond compass needle pointing NE
             const frac = (i - 820) / 360;
             const side = i % 2 === 0 ? 1 : -1;
             const isHead = frac < 0.66;
@@ -790,7 +1009,6 @@ const stopsJson = JSON.stringify(stops);
             z = lx * Math.sin(ang) + lz * Math.cos(ang);
             y = -0.18 - ridge + z * 0.28;
           } else if (i < 1380) {
-            // Upper 3D meridian gimbal arc framing the compass sphere
             const frac = (i - 1180) / 200;
             const ang = frac * Math.PI;
             const r = 1.38;
@@ -798,7 +1016,6 @@ const stopsJson = JSON.stringify(stops);
             y = -Math.sin(ang) * r * 0.72;
             z = Math.sin(ang) * r * 0.22;
           } else {
-            // Orbiting NE peer beacon ping ring
             const frac = (i - 1380) / (COUNT - 1380);
             const ang = frac * Math.PI * 2;
             const pr = 0.12 + (i % 3) * 0.065;
@@ -806,26 +1023,67 @@ const stopsJson = JSON.stringify(stops);
             y = -0.32 + Math.sin(ang) * pr * 0.65;
             z = -0.52 + Math.sin(ang) * pr * 0.75;
           }
-        } else {
-          // Work & Education: clean ascending 4-node chronological ribbon helix
-          const seg = i % 4;
-          const frac = Math.floor(i / 4) / Math.floor(COUNT / 4);
-          if (seg === 0) {
-            // Spine wave ascending left-to-right
-            const nx = frac * 2 - 1;
-            x = nx * 1.55;
-            y = -nx * 0.55 + Math.sin(nx * 3.8) * 0.22;
-            z = Math.cos(nx * 3.8) * 0.34;
+        } else if (shape === 'voya') {
+          // 3 stacked architectural review decks + 4 vertical telemetry pillars
+          if (i < 1140) {
+            const deck = i % 3;
+            const frac = Math.floor(i / 3) / 380;
+            const [rx, rz] = sampleSuperellipse(frac, 1.32 - deck * 0.14, 0.88 - deck * 0.08, 0.24);
+            x = rx + jitter;
+            y = (deck - 1) * 0.56 + jitter * 0.4;
+            z = rz;
           } else {
-            // Four luminous milestone rings along the timeline (2022 -> 2023 -> 2026 -> 2027)
-            const node = seg - 1 + (i % 8 === 0 ? 1 : 0);
-            const nx = -1.05 + (node % 4) * 0.72;
-            const ny = -nx * 0.35 + Math.sin(nx * 2.4) * 0.14;
+            const pillar = i % 4;
+            const frac = Math.floor((i - 1140) / 4) / Math.ceil((COUNT - 1140) / 4);
+            const px = pillar % 2 === 0 ? -0.78 : 0.78;
+            const pz = pillar < 2 ? -0.46 : 0.46;
+            x = px + jitter;
+            y = (frac * 2 - 1) * 0.72;
+            z = pz + jitter;
+          }
+        } else if (shape === 'callcare') {
+          // CarePlan rhythmic scheduling pulse wave + twin orbital rings
+          if (i < 960) {
+            const frac = i / 960;
+            const nx = frac * 2 - 1;
+            const spike =
+              Math.exp(-Math.pow((nx + 0.12) / 0.08, 2)) * 0.85 -
+              Math.exp(-Math.pow((nx - 0.04) / 0.06, 2)) * 0.45 +
+              Math.exp(-Math.pow((nx - 0.35) / 0.14, 2)) * 0.26;
+            const ribbon = ((i % 6) - 2.5) * 0.032;
+            x = nx * 1.62;
+            y = -spike * 0.95 + ribbon;
+            z = Math.sin(nx * Math.PI * 2) * 0.24 + ribbon;
+          } else {
+            const ring = i % 2;
+            const frac = Math.floor((i - 960) / 2) / Math.ceil((COUNT - 960) / 2);
             const ang = frac * Math.PI * 2;
-            const r = 0.26 + (i % 3) * 0.045;
-            x = nx + Math.cos(ang) * r;
-            y = ny + Math.sin(ang) * r;
-            z = Math.sin(ang * 2) * 0.16;
+            const r = ring === 0 ? 1.18 : 0.82;
+            x = Math.cos(ang) * r;
+            y = Math.sin(ang) * r * 0.44 + (ring === 0 ? -0.1 : 0.1);
+            z = Math.sin(ang) * r * 0.85;
+          }
+        } else {
+          // Erudex: ascending isometric analytics columns + trend spline
+          if (i < 1120) {
+            const cols = 7;
+            const colIdx = i % cols;
+            const frac = Math.floor(i / cols) / Math.ceil(1120 / cols);
+            const heights = [0.42, 0.62, 0.54, 0.86, 1.06, 1.24, 1.48];
+            const h = heights[colIdx];
+            const cxPos = -1.2 + colIdx * 0.4;
+            const edge = i % 4;
+            const ox = edge % 2 === 0 ? -0.09 : 0.09;
+            const oz = edge < 2 ? -0.09 : 0.09;
+            x = cxPos + ox + jitter;
+            y = 0.78 - frac * h;
+            z = oz + (colIdx - 3) * 0.06;
+          } else {
+            const frac = (i - 1120) / (COUNT - 1120);
+            const nx = frac * 2 - 1;
+            x = nx * 1.48;
+            y = 0.68 - (0.55 + 0.5 * nx + 0.16 * Math.sin(nx * 3.1)) * 1.18;
+            z = 0.42;
           }
         }
 
@@ -841,8 +1099,14 @@ const stopsJson = JSON.stringify(stops);
     const sizes = new Float32Array(COUNT);
     const phases = new Float32Array(COUNT);
     const scatterDirs = new Float32Array(COUNT * 3);
+    // Per-particle 2D interactive mouse-spread spring buffers
+    const dispX = new Float32Array(COUNT);
+    const dispY = new Float32Array(COUNT);
+    const velX = new Float32Array(COUNT);
+    const velY = new Float32Array(COUNT);
+
     for (let i = 0; i < COUNT; i++) {
-      sizes[i] = 1.0 + (i % 5) * 0.22;
+      sizes[i] = 1.02 + (i % 5) * 0.22;
       phases[i] = (i * 0.6180339887) % 1;
       const a = i * 2.39996;
       const b = ((i % 29) / 29) * Math.PI - Math.PI / 2;
@@ -865,21 +1129,64 @@ const stopsJson = JSON.stringify(stops);
 
     let width = 0;
     let height = 0;
-    let smoothPos = 0;
+    let targetIdx = 0;
+    let animPos = 0;
+    let animVel = 0;
+    let edgeOffset = 0;
+    let edgeVel = 0;
     let activeIdx = -1;
     let previewOpen = false;
+    let deckTimer = 0;
+
+    // Mouse tracking for camera tilt + particle spread dispersion
+    let mouseX = -9999;
+    let mouseY = -9999;
+    let prevMouseX = -9999;
+    let prevMouseY = -9999;
+    let mouseVX = 0;
+    let mouseVY = 0;
+    let mouseOn = false;
     let targetTiltX = 0.14;
     let targetTiltY = 0;
     let tiltX = 0.14;
     let tiltY = 0;
-    let deckTimer = 0;
-    let snapTimer = 0;
-    let isProgrammaticScroll = false;
 
-    // Cache button offsetTops inside the right rail so the gliding liquid-glass pill stays pixel-exact across group labels
-    let railOffsets: number[] = [];
-    function measureRail() {
-      railOffsets = desktopRailBtns.map((btn) => btn.offsetTop);
+    function setFolderOpen(name: 'projects' | 'work', open: boolean) {
+      const folder = folderNodes[name];
+      if (!folder) return;
+      folder.classList.toggle('is-open', open);
+      const toggle = folder.querySelector<HTMLButtonElement>('[data-folder-toggle]');
+      toggle?.setAttribute('aria-expanded', String(open));
+    }
+
+    function syncFolderGlassPill(idx: number) {
+      const stop = stops[idx];
+      if (!stop) return;
+
+      (['projects', 'work'] as const).forEach((name) => {
+        const thumb = groupThumbs[name];
+        const fill = folderFills[name];
+        const list = root?.querySelector<HTMLElement>(`[data-folder-list="${name}"]`);
+        const btns = Array.from(list?.querySelectorAll<HTMLButtonElement>('[data-stop-btn]') ?? []);
+        const matchPos = btns.findIndex((b) => Number(b.dataset.stopBtn) === idx);
+
+        if (matchPos >= 0 && stop.folder === name) {
+          setFolderOpen(name, true);
+          const btn = btns[matchPos];
+          if (thumb) {
+            const top = btn.offsetTop;
+            thumb.style.transform = `translate3d(0, ${top}px, 0) scale(1)`;
+            thumb.classList.add('is-visible');
+          }
+          if (fill) {
+            const frac = (matchPos + 1) / Math.max(1, btns.length);
+            fill.style.transform = `scaleY(${frac.toFixed(4)})`;
+          }
+        } else {
+          if (thumb) thumb.classList.remove('is-visible');
+          if (fill) fill.style.transform = 'scaleY(0)';
+        }
+      });
     }
 
     function resize() {
@@ -890,22 +1197,8 @@ const stopsJson = JSON.stringify(stops);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      measureRail();
+      if (activeIdx >= 0) syncFolderGlassPill(activeIdx);
     }
-
-    resize();
-    window.addEventListener('resize', resize);
-
-    window.addEventListener(
-      'pointermove',
-      (e) => {
-        const nx = (e.clientX / Math.max(1, width)) * 2 - 1;
-        const ny = (e.clientY / Math.max(1, height)) * 2 - 1;
-        targetTiltY = nx * 0.3;
-        targetTiltX = 0.14 + ny * 0.2;
-      },
-      { passive: true }
-    );
 
     function setPreview(open: boolean) {
       previewOpen = open;
@@ -922,14 +1215,15 @@ const stopsJson = JSON.stringify(stops);
       const stop = stops[idx];
       if (!stop) return;
 
+      if (deckStep) {
+        const cur = String(idx + 1).padStart(2, '0');
+        const tot = String(stops.length).padStart(2, '0');
+        deckStep.textContent = `${cur} / ${tot}`;
+      }
       if (deckMeta) deckMeta.textContent = stop.meta;
       if (deckTitle) deckTitle.textContent = stop.name;
       if (deckTagline) deckTagline.textContent = stop.tagline;
-      if (deckStack) {
-        deckStack.textContent = stop.stack;
-        deckStack.classList.toggle('sm:hidden', stop.kind === 'work');
-      }
-      deckWorkList?.classList.toggle('hidden', stop.kind !== 'work');
+      if (deckStack) deckStack.textContent = stop.stack;
 
       overviewActions?.classList.toggle('hidden', stop.kind !== 'overview');
       overviewActions?.classList.toggle('flex', stop.kind === 'overview');
@@ -954,153 +1248,268 @@ const stopsJson = JSON.stringify(stops);
       }
     }
 
-    function syncActiveUI(idx: number, instant = false) {
-      if (idx === activeIdx) return;
-      activeIdx = idx;
+    function goToStop(idx: number, instant = false) {
+      const clamped = Math.max(0, Math.min(stops.length - 1, idx));
+      targetIdx = clamped;
+      if (instant || reduced) {
+        animPos = clamped;
+        animVel = 0;
+      }
+
+      if (clamped === activeIdx) return;
+      activeIdx = clamped;
 
       allStopBtns.forEach((btn) => {
-        btn.classList.toggle('is-active', Number(btn.dataset.stopBtn) === idx);
+        btn.classList.toggle('is-active', Number(btn.dataset.stopBtn) === clamped);
       });
+
+      syncFolderGlassPill(clamped);
+
+      // Keep active mobile pill scrolled into view
+      const activeMob = root?.querySelector<HTMLButtonElement>(`.studio-mobile-rail [data-stop-btn="${clamped}"]`);
+      activeMob?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
 
       window.clearTimeout(deckTimer);
       if (instant || reduced || !deckCard) {
         deckCard?.classList.remove('is-blurring');
-        applyStopContent(idx);
+        applyStopContent(clamped);
         return;
       }
 
-      // Silky blur -> swap -> unblur transition for lower-left editorial deck
       deckCard.classList.add('is-blurring');
       deckTimer = window.setTimeout(() => {
-        applyStopContent(idx);
+        applyStopContent(clamped);
         requestAnimationFrame(() => {
           deckCard.classList.remove('is-blurring');
         });
-      }, 115);
+      }, 100);
     }
 
-    function scrollToStop(idx: number, duration = 0.56) {
-      const clamped = Math.max(0, Math.min(stops.length - 1, idx));
-      const maxScroll = Math.max(1, root!.scrollHeight - window.innerHeight);
-      const targetY = (clamped / Math.max(1, stops.length - 1)) * maxScroll;
-      window.clearTimeout(snapTimer);
-      isProgrammaticScroll = true;
+    // =========================================================================
+    // INSTANT, DECISIVE SECTION-LOCK WHEEL + TOUCH + KEYBOARD NAVIGATION
+    // =========================================================================
+    let wheelAccum = 0;
+    let lastWheelStep = 0;
+    let lastWheelDir = 0;
+    let prevAbsDelta = 0;
 
-      const lenis = (window as unknown as { __portfolioLenis?: { scrollTo: (y: number, opts?: object) => void } }).__portfolioLenis;
-      if (lenis && !reduced) {
-        lenis.scrollTo(targetY, {
-          duration,
-          onComplete: () => {
-            isProgrammaticScroll = false;
-          },
-        });
-      } else {
-        window.scrollTo({ top: targetY, behavior: reduced ? 'auto' : 'smooth' });
-        window.setTimeout(() => {
-          isProgrammaticScroll = false;
-        }, Math.round(duration * 1000));
+    const onWheel = (e: WheelEvent) => {
+      if (document.body.classList.contains('sheet-locked')) return;
+      e.preventDefault();
+
+      const dy = e.deltaY;
+      const absDy = Math.abs(dy);
+      if (absDy < 3) return;
+
+      const dir = dy > 0 ? 1 : -1;
+      const now = performance.now();
+      const sinceStep = now - lastWheelStep;
+
+      // Filter trailing macOS/Windows trackpad inertia while allowing immediate direction flips or new flicks
+      const isNewPeak = sinceStep > 190 && absDy > prevAbsDelta + 16;
+      const isReverse = dir !== lastWheelDir && sinceStep > 140;
+      prevAbsDelta = absDy;
+
+      if (sinceStep < 420 && !isNewPeak && !isReverse) {
+        return;
       }
-    }
 
-    // Gentle magnetic scroll-lock: once scrolling settles, smoothly lock onto the exact nearest stop
-    function scheduleScrollLock() {
-      if (reduced || isProgrammaticScroll || document.body.classList.contains('sheet-locked')) return;
-      window.clearTimeout(snapTimer);
-      snapTimer = window.setTimeout(() => {
-        if (isProgrammaticScroll || document.body.classList.contains('sheet-locked')) return;
-        const maxScroll = Math.max(1, root!.scrollHeight - window.innerHeight);
-        const pos = Math.max(0, Math.min(1, window.scrollY / maxScroll)) * (stops.length - 1);
-        const target = Math.round(pos);
-        if (Math.abs(pos - target) > 0.012) {
-          scrollToStop(target, 0.42);
+      if (dir !== Math.sign(wheelAccum)) wheelAccum = 0;
+      wheelAccum += dy;
+
+      if (Math.abs(wheelAccum) >= 22) {
+        wheelAccum = 0;
+        lastWheelStep = now;
+        lastWheelDir = dir;
+
+        const next = targetIdx + dir;
+        if (next < 0 || next >= stops.length) {
+          // Physical elastic boundary feedback
+          edgeVel += dir * 2.4;
+        } else {
+          goToStop(next);
         }
-      }, 170);
-    }
+      }
+    };
 
-    window.addEventListener('scroll', scheduleScrollLock, { passive: true });
-    window.addEventListener('wheel', () => {
-      isProgrammaticScroll = false;
-      scheduleScrollLock();
-    }, { passive: true });
-    window.addEventListener('touchstart', () => {
-      isProgrammaticScroll = false;
-      window.clearTimeout(snapTimer);
-    }, { passive: true });
-    window.addEventListener('touchend', scheduleScrollLock, { passive: true });
+    let touchStartY = 0;
+    let touchStartX = 0;
+    let touchStartTime = 0;
+    let trackingTouch = false;
 
-    allStopBtns.forEach((btn) => {
+    const onTouchStart = (e: TouchEvent) => {
+      if (document.body.classList.contains('sheet-locked')) return;
+      const tEl = e.target as HTMLElement | null;
+      if (tEl?.closest('.studio-mobile-rail')) return;
+      if (e.touches.length !== 1) return;
+      trackingTouch = true;
+      touchStartY = e.touches[0].clientY;
+      touchStartX = e.touches[0].clientX;
+      touchStartTime = performance.now();
+    };
+
+    const onTouchEnd = (e: TouchEvent) => {
+      if (!trackingTouch) return;
+      trackingTouch = false;
+      const touch = e.changedTouches[0];
+      if (!touch) return;
+      const dy = touchStartY - touch.clientY;
+      const dx = Math.abs(touchStartX - touch.clientX);
+      if (Math.abs(dy) < 32 || Math.abs(dy) < dx * 1.1) return;
+      const elapsed = Math.max(1, performance.now() - touchStartTime);
+      if (Math.abs(dy) >= 42 || Math.abs(dy) / elapsed > 0.22) {
+        const dir = dy > 0 ? 1 : -1;
+        const next = targetIdx + dir;
+        if (next < 0 || next >= stops.length) {
+          edgeVel += dir * 2.2;
+        } else {
+          goToStop(next);
+        }
+      }
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (document.body.classList.contains('sheet-locked')) return;
+      if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault();
+        goToStop(targetIdx + 1);
+      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+        e.preventDefault();
+        goToStop(targetIdx - 1);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        goToStop(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        goToStop(stops.length - 1);
+      }
+    };
+
+    // Mouse pointer tracking for camera tilt + interactive particle dispersion
+    const onPointerMove = (e: PointerEvent) => {
+      const nx = (e.clientX / Math.max(1, width)) * 2 - 1;
+      const ny = (e.clientY / Math.max(1, height)) * 2 - 1;
+      targetTiltY = nx * 0.28;
+      targetTiltX = 0.14 + ny * 0.18;
+
+      if (mouseOn) {
+        mouseVX = (e.clientX - prevMouseX) * 18;
+        mouseVY = (e.clientY - prevMouseY) * 18;
+      }
+      prevMouseX = e.clientX;
+      prevMouseY = e.clientY;
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      mouseOn = true;
+    };
+
+    const onPointerLeave = () => {
+      mouseOn = false;
+      mouseVX = 0;
+      mouseVY = 0;
+    };
+
+    // Click pulse on open canvas spreads nearby particles outward in a soft shockwave
+    const onPointerDown = (e: PointerEvent) => {
+      if (reduced || previewOpen || document.body.classList.contains('sheet-locked')) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('button, a, aside, header, section')) return;
+      const px = e.clientX;
+      const py = e.clientY;
+      for (let i = 0; i < COUNT; i++) {
+        const dx = bxBuf[i] - px;
+        const dy = byBuf[i] - py;
+        const d2 = dx * dx + dy * dy;
+        if (d2 > 1 && d2 < 240 * 240) {
+          const d = Math.sqrt(d2);
+          const f = (1 - d / 240) * 520;
+          velX[i] += (dx / d) * f;
+          velY[i] += (dy / d) * f;
+        }
+      }
+    };
+
+    // Wire folder collapse toggles
+    folderToggles.forEach((btn) => {
       btn.addEventListener('click', () => {
-        scrollToStop(Number(btn.dataset.stopBtn || 0), 0.56);
+        const name = btn.dataset.folderToggle as 'projects' | 'work';
+        const folder = folderNodes[name];
+        if (!folder) return;
+        const nextOpen = !folder.classList.contains('is-open');
+        setFolderOpen(name, nextOpen);
+        if (nextOpen) {
+          requestAnimationFrame(() => syncFolderGlassPill(activeIdx));
+        }
       });
     });
 
-    jumpFirstBtn?.addEventListener('click', () => scrollToStop(1, 0.56));
+    allStopBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        goToStop(Number(btn.dataset.stopBtn || 0));
+      });
+    });
+
+    jumpFirstBtn?.addEventListener('click', () => goToStop(1));
 
     const openActiveProject = (trigger: HTMLElement | null) => {
       const slug = stops[activeIdx]?.slug;
-      if (!slug) return;
-      const fn = (window as unknown as { __openProjectSheet?: (s: string, t?: HTMLElement | null) => void }).__openProjectSheet;
-      if (fn) fn(slug, trigger);
+      if (slug) win.__openProjectSheet?.(slug, trigger);
     };
 
     openSheetBtn?.addEventListener('click', () => openActiveProject(openSheetBtn));
     previewOpenBtn?.addEventListener('click', () => openActiveProject(previewOpenBtn));
     togglePreviewBtn?.addEventListener('click', () => setPreview(!previewOpen));
 
-    window.addEventListener('keydown', (e) => {
-      if (document.body.classList.contains('sheet-locked')) return;
-      if (e.key === 'ArrowDown' || e.key === 'PageDown') {
-        e.preventDefault();
-        scrollToStop(Math.min(stops.length - 1, activeIdx + 1), 0.52);
-      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
-        e.preventDefault();
-        scrollToStop(Math.max(0, activeIdx - 1), 0.52);
-      }
+    openWorkBtn?.addEventListener('click', () => {
+      const workId = stops[activeIdx]?.workId;
+      if (workId) win.__openWorkSheet?.(workId, openWorkBtn);
     });
 
     function smoothstep(x: number) {
       return x * x * (3 - 2 * x);
     }
 
-    // Batched 4-bucket renderer (4 fillStyle calls/frame instead of 1,520)
     const DEPTH_BUCKETS = 4;
     const bxBuf = new Float32Array(COUNT);
     const byBuf = new Float32Array(COUNT);
     const brBuf = new Float32Array(COUNT);
     const bucketIdx = new Uint8Array(COUNT);
 
+    let lastFrameTime = performance.now();
+
     function drawFrame(nowMs: number) {
-      if (!ctx || !root) return;
+      if (!ctx) return;
+      const dt = Math.min(0.032, Math.max(0.004, (nowMs - lastFrameTime) * 0.001));
+      lastFrameTime = nowMs;
       const t = nowMs * 0.001;
       const isLight = document.documentElement.dataset.theme === 'light';
 
-      const maxScroll = Math.max(1, root.scrollHeight - window.innerHeight);
-      const rawProgress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
-      const targetPos = rawProgress * (stops.length - 1);
-      smoothPos = reduced ? targetPos : smoothPos + (targetPos - smoothPos) * 0.19;
+      // Critically damped spring for instant, decisive section-to-section morph
+      if (reduced) {
+        animPos = targetIdx;
+        animVel = 0;
+        edgeOffset = 0;
+        edgeVel = 0;
+      } else {
+        const accel = (targetIdx - animPos) * 200 - animVel * 28.4;
+        animVel += accel * dt;
+        animPos += animVel * dt;
+        if (Math.abs(targetIdx - animPos) < 0.0005 && Math.abs(animVel) < 0.002) {
+          animPos = targetIdx;
+          animVel = 0;
+        }
+        const edgeAcc = -160 * edgeOffset - 22 * edgeVel;
+        edgeVel += edgeAcc * dt;
+        edgeOffset += edgeVel * dt;
+      }
 
-      const nearest = Math.max(0, Math.min(stops.length - 1, Math.round(smoothPos)));
-      syncActiveUI(nearest);
-
-      const i0 = Math.min(stops.length - 1, Math.floor(smoothPos));
+      const clampedPos = Math.max(0, Math.min(stops.length - 1, animPos));
+      const i0 = Math.min(stops.length - 1, Math.floor(clampedPos));
       const i1 = Math.min(stops.length - 1, i0 + 1);
-      const frac = smoothPos - i0;
+      const frac = clampedPos - i0;
       const blend = smoothstep(frac);
-
-      // Update right liquid-glass rail progress + pixel-exact thumb offset across group dividers
-      if (railProgress) {
-        const minFill = 1 / stops.length;
-        const fill = minFill + (smoothPos / Math.max(1, stops.length - 1)) * (1 - minFill);
-        railProgress.style.transform = `scaleY(${fill.toFixed(4)})`;
-      }
-      if (railThumb && railOffsets.length === stops.length) {
-        const y0 = railOffsets[i0] ?? 0;
-        const y1 = railOffsets[i1] ?? y0;
-        const ty = y0 + (y1 - y0) * frac;
-        railThumb.style.transform = `translate3d(0, ${ty.toFixed(2)}px, 0)`;
-      }
-
       const bloom = Math.sin(frac * Math.PI);
+
       const s0 = shapes[i0];
       const s1 = shapes[i1];
       const pal = isLight ? lightColors : darkColors;
@@ -1112,26 +1521,32 @@ const stopsJson = JSON.stringify(stops);
 
       ctx.clearRect(0, 0, width, height);
 
-      tiltX += (targetTiltX - tiltX) * 0.06;
-      tiltY += (targetTiltY - tiltY) * 0.06;
+      tiltX += (targetTiltX - tiltX) * 0.065;
+      tiltY += (targetTiltY - tiltY) * 0.065;
+      mouseVX *= 0.86;
+      mouseVY *= 0.86;
 
-      const overviewWeight = Math.max(0, 1 - smoothPos);
+      const overviewWeight = Math.max(0, 1 - clampedPos);
       const autoSpin = reduced
         ? 0.22
-        : overviewWeight * (t * 0.3) + (1 - overviewWeight) * (Math.sin(t * 0.5) * 0.17) + bloom * 0.5;
-      const ry = autoSpin + tiltY * 0.62;
-      const rx = 0.12 + (tiltX - 0.14) * 0.55;
+        : overviewWeight * (t * 0.28) + (1 - overviewWeight) * (Math.sin(t * 0.48) * 0.16) + bloom * 0.46;
+      const ry = autoSpin + tiltY * 0.56;
+      const rx = 0.12 + (tiltX - 0.14) * 0.48;
       const cosY = Math.cos(ry);
       const sinY = Math.sin(ry);
       const cosX = Math.cos(rx);
       const sinX = Math.sin(rx);
 
       const desktop = width >= 768;
-      const cx = desktop ? width * 0.53 : width * 0.5;
-      const cy = desktop ? height * 0.45 : height * 0.33;
-      const scale = Math.min(width, height) * (desktop ? 0.255 : 0.235);
+      const cx = desktop ? width * 0.52 : width * 0.5;
+      const cy = (desktop ? height * 0.45 : height * 0.33) - edgeOffset * 36;
+      const scale = Math.min(width, height) * (desktop ? 0.258 : 0.235);
       const fov = 4.3;
       const dim = previewOpen ? 0.22 : 1;
+
+      const interactR = desktop ? 180 : 115;
+      const interactR2 = interactR * interactR;
+      const allowSpread = mouseOn && !reduced && !previewOpen;
 
       for (let i = 0; i < COUNT; i++) {
         const i3 = i * 3;
@@ -1140,7 +1555,7 @@ const stopsJson = JSON.stringify(stops);
         const bz = s0[i3 + 2] + (s1[i3 + 2] - s0[i3 + 2]) * blend;
 
         const breath = reduced ? 0 : Math.sin(t * 1.15 + phases[i] * 12) * 0.008;
-        const spread = bloom * (0.4 + phases[i] * 0.36);
+        const spread = bloom * (0.42 + phases[i] * 0.38);
         const px = bx + scatterDirs[i3] * spread + breath;
         const py = by + scatterDirs[i3 + 1] * spread + breath * 0.6;
         const pz = bz + scatterDirs[i3 + 2] * spread;
@@ -1151,9 +1566,60 @@ const stopsJson = JSON.stringify(stops);
         const z2 = py * sinX + z1 * cosX;
 
         const persp = fov / Math.max(1.15, fov - z2);
-        bxBuf[i] = cx + x1 * scale * persp;
-        byBuf[i] = cy + y2 * scale * persp;
-        brBuf[i] = Math.max(0.75, sizes[i] * persp * 0.88);
+        const baseSX = cx + x1 * scale * persp;
+        const baseSY = cy + y2 * scale * persp;
+
+        // Interactive cursor dispersion + fluid elastic spring return
+        let dxOff = dispX[i];
+        let dyOff = dispY[i];
+        let vx = velX[i];
+        let vy = velY[i];
+
+        if (allowSpread) {
+          const curX = baseSX + dxOff;
+          const curY = baseSY + dyOff;
+          const mdx = curX - mouseX;
+          const mdy = curY - mouseY;
+          const d2 = mdx * mdx + mdy * mdy;
+          if (d2 < interactR2) {
+            const d = Math.sqrt(d2) || 0.001;
+            const k = 1 - d / interactR;
+            const push = k * (0.45 + k * 0.95) * 4600 * dt;
+            vx += (mdx / d) * push + mouseVX * k * 0.35 * dt * 16;
+            vy += (mdy / d) * push + mouseVY * k * 0.35 * dt * 16;
+          }
+        }
+
+        if (!reduced && (dxOff !== 0 || dyOff !== 0 || vx !== 0 || vy !== 0)) {
+          const ax = -18 * dxOff - 4.6 * vx;
+          const ay = -18 * dyOff - 4.6 * vy;
+          vx += ax * dt;
+          vy += ay * dt;
+          dxOff += vx * dt;
+          dyOff += vy * dt;
+
+          const mag2 = dxOff * dxOff + dyOff * dyOff;
+          if (mag2 > 280 * 280) {
+            const lim = 280 / Math.sqrt(mag2);
+            dxOff *= lim;
+            dyOff *= lim;
+          }
+          if (mag2 < 0.01 && vx * vx + vy * vy < 0.2) {
+            dxOff = 0;
+            dyOff = 0;
+            vx = 0;
+            vy = 0;
+          }
+          dispX[i] = dxOff;
+          dispY[i] = dyOff;
+          velX[i] = vx;
+          velY[i] = vy;
+        }
+
+        const lift = Math.min(0.85, (Math.abs(dxOff) + Math.abs(dyOff)) * 0.007);
+        bxBuf[i] = baseSX + dxOff;
+        byBuf[i] = baseSY + dyOff;
+        brBuf[i] = Math.max(0.75, sizes[i] * persp * 0.88 + lift);
 
         const normDepth = Math.max(0, Math.min(0.999, (z2 + 2.0) / 3.4));
         bucketIdx[i] = Math.floor(normDepth * DEPTH_BUCKETS);
@@ -1161,7 +1627,7 @@ const stopsJson = JSON.stringify(stops);
 
       for (let b = 0; b < DEPTH_BUCKETS; b++) {
         const fracD = (b + 0.6) / DEPTH_BUCKETS;
-        const alpha = (0.16 + fracD * 0.76) * (1 - bloom * 0.22) * dim;
+        const alpha = (0.18 + fracD * 0.76) * (1 - bloom * 0.18) * dim;
         ctx.fillStyle = `rgba(${rCol}, ${gCol}, ${bCol}, ${alpha.toFixed(3)})`;
         ctx.beginPath();
         for (let i = 0; i < COUNT; i++) {
@@ -1176,28 +1642,58 @@ const stopsJson = JSON.stringify(stops);
       }
     }
 
-    syncActiveUI(0, true);
-    measureRail();
+    const onTheme = () => drawFrame(performance.now());
+
+    resize();
+    goToStop(0, true);
+
+    window.addEventListener('resize', resize);
+    window.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerleave', onPointerLeave);
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('portfolio-theme-change', onTheme);
 
     let rafId = 0;
     function loop(now: number) {
       if (!document.hidden && !document.body.classList.contains('sheet-locked')) {
         drawFrame(now);
+      } else {
+        lastFrameTime = now;
       }
       rafId = requestAnimationFrame(loop);
     }
 
     if (reduced) {
       drawFrame(performance.now());
-      window.addEventListener('scroll', () => drawFrame(performance.now()), { passive: true });
     } else {
       rafId = requestAnimationFrame(loop);
     }
 
-    window.addEventListener('portfolio-theme-change', () => drawFrame(performance.now()));
-    window.addEventListener('pagehide', () => {
+    win.__studioCleanup = () => {
       cancelAnimationFrame(rafId);
+      window.clearTimeout(deckTimer);
       window.removeEventListener('resize', resize);
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerleave', onPointerLeave);
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('portfolio-theme-change', onTheme);
+    };
+  }
+
+  if (!win.__studioRouterBound) {
+    win.__studioRouterBound = true;
+    document.addEventListener('astro:page-load', mountStudio);
+    document.addEventListener('astro:before-swap', () => {
+      win.__studioCleanup?.();
+      win.__studioCleanup = null;
     });
   }
 </script>

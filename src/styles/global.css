@@ -1,7 +1,6 @@
 @import "tailwindcss";
 @import "./tokens.css";
 
-/* Seamless Cross-Document View Transitions between Engineering (/) and Design (/design) */
 @view-transition {
   navigation: auto;
 }
@@ -41,12 +40,13 @@
     overflow-x: clip;
   }
 
-  body.sheet-locked {
+  body.sheet-locked,
+  body[data-chrome='spatial'] {
     overflow: hidden;
   }
 
   ::selection {
-    background: color-mix(in srgb, var(--violet) 32%, transparent);
+    background: color-mix(in srgb, var(--violet) 30%, transparent);
     color: var(--fg);
   }
 
@@ -89,7 +89,7 @@
 }
 
 /* ==========================================================================
-   Seamless Page Dissolve + Integrated Radial Mode Wave View Transitions
+   Unified App View Transitions (Engineering <-> Design) & Radial Mode Wave
    ========================================================================== */
 
 ::view-transition-old(root),
@@ -98,36 +98,52 @@
 }
 
 ::view-transition-old(root) {
-  animation: route-vt-out 220ms var(--ease-out) both;
+  animation: app-route-out 190ms var(--ease-spring) both;
 }
 
 ::view-transition-new(root) {
-  animation: route-vt-in 280ms var(--ease-out) both;
+  animation: app-route-in 330ms var(--ease-out) both;
 }
 
-@keyframes route-vt-out {
+::view-transition-group(brand-mark),
+::view-transition-group(view-switcher),
+::view-transition-group(mode-pill) {
+  animation-duration: 360ms;
+  animation-timing-function: var(--ease-spring);
+}
+
+@keyframes app-route-out {
   from {
     opacity: 1;
+    transform: scale(1);
     filter: blur(0px);
   }
   to {
     opacity: 0;
+    transform: scale(0.986);
     filter: blur(5px);
   }
 }
 
-@keyframes route-vt-in {
+@keyframes app-route-in {
   from {
     opacity: 0;
+    transform: scale(1.014);
     filter: blur(5px);
   }
   to {
     opacity: 1;
+    transform: scale(1);
     filter: blur(0px);
   }
 }
 
-/* Radial wipe applies ONLY during Mode toggle (not route navigation) */
+/* Radial circular reveal runs ONLY on Mode toggle; disable shared element snapshots during theme wave */
+html.is-theme-vt [style*='view-transition-name'],
+html.is-theme-vt [data-astro-transition-scope] {
+  view-transition-name: none !important;
+}
+
 html.is-theme-vt::view-transition-old(root) {
   animation: none;
   z-index: 1;
@@ -164,7 +180,7 @@ html.is-theme-vt::view-transition-new(root) {
 }
 
 /* ==========================================================================
-   Optical Liquid-Glass Material System (Web CSS Approximation)
+   Apple Liquid Glass Material (Crystal Translucent + Specular Edge Rim)
    ========================================================================== */
 
 .liquid-glass {
@@ -176,8 +192,29 @@ html.is-theme-vt::view-transition-new(root) {
     inset 1px 0 0.5px var(--glass-specular-side),
     inset 0 -1px 1px var(--glass-specular-bottom),
     var(--glass-shadow);
-  backdrop-filter: blur(22px) saturate(190%);
-  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  backdrop-filter: blur(20px) saturate(210%) brightness(1.04);
+  -webkit-backdrop-filter: blur(20px) saturate(210%) brightness(1.04);
+}
+
+.liquid-glass-pill {
+  position: relative;
+  background: var(--glass-pill-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0.75px var(--glass-specular-top),
+    inset 0.75px 0 0.5px var(--glass-specular-side),
+    inset 0 -0.75px 0.75px var(--glass-specular-bottom),
+    0 6px 20px rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(16px) saturate(220%) brightness(1.08);
+  -webkit-backdrop-filter: blur(16px) saturate(220%) brightness(1.08);
+}
+
+[data-theme='light'] .liquid-glass-pill {
+  box-shadow:
+    inset 0 1px 0.75px rgba(255, 255, 255, 1),
+    inset 0 -0.75px 0.75px rgba(20, 21, 24, 0.10),
+    0 6px 18px rgba(20, 21, 24, 0.09),
+    0 1px 3px rgba(20, 21, 24, 0.05);
 }
 
 /* ==========================================================================
@@ -195,8 +232,8 @@ html.is-theme-vt::view-transition-new(root) {
 
 .frosted-surface {
   background: var(--surface);
-  backdrop-filter: blur(18px) saturate(145%);
-  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
 }
 
 .site-nav {
@@ -204,7 +241,7 @@ html.is-theme-vt::view-transition-new(root) {
   top: 0;
   z-index: 40;
   height: var(--nav-h);
-  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  background: color-mix(in srgb, var(--bg) 74%, transparent);
   backdrop-filter: blur(20px) saturate(170%);
   -webkit-backdrop-filter: blur(20px) saturate(170%);
   border-bottom: 1px solid var(--line);
@@ -226,6 +263,9 @@ html.is-theme-vt::view-transition-new(root) {
   padding: 5px 10px;
   border-radius: var(--radius-control);
   white-space: nowrap;
+  background: transparent;
+  border: none;
+  cursor: pointer;
   transition: color 150ms ease, background-color 150ms ease;
 }
 
@@ -262,8 +302,8 @@ html.is-theme-vt::view-transition-new(root) {
     inset 0 1px 0.75px var(--glass-specular-top),
     inset 0 -1px 1px var(--glass-specular-bottom),
     var(--glass-shadow);
-  backdrop-filter: blur(22px) saturate(190%);
-  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  backdrop-filter: blur(20px) saturate(210%) brightness(1.04);
+  -webkit-backdrop-filter: blur(20px) saturate(210%) brightness(1.04);
   transition:
     background 180ms ease,
     border-color 180ms ease,
@@ -302,24 +342,24 @@ html.is-theme-vt::view-transition-new(root) {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: linear-gradient(145deg, #ffffff 0%, #d4d7e0 100%);
+  background: #eceef4;
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.9),
     0 2px 5px rgba(0, 0, 0, 0.35);
   transform: translateX(0);
-  transition: transform 300ms var(--ease-spring), background 220ms ease;
+  transition: transform 300ms var(--ease-spring), background-color 220ms ease;
 }
 
 [data-theme='light'] .mode-toggle__thumb {
   transform: translateX(16px);
-  background: linear-gradient(145deg, #2b2d34 0%, #111216 100%);
+  background: #17181d;
   box-shadow:
     inset 0 1px 0.5px rgba(255, 255, 255, 0.32),
     0 2px 5px rgba(0, 0, 0, 0.25);
 }
 
 /* ==========================================================================
-   Clean Tactile Buttons & Hover Polish (No Wobbly Magnetic Drift)
+   Clean Tactile Buttons & Hover Polish
    ========================================================================== */
 
 .ui-btn {
@@ -407,8 +447,8 @@ html.is-theme-vt::view-transition-new(root) {
     inset 0 1px 0.75px var(--glass-specular-top),
     inset 0 -1px 1px var(--glass-specular-bottom),
     var(--glass-shadow);
-  backdrop-filter: blur(22px) saturate(190%);
-  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  backdrop-filter: blur(20px) saturate(210%) brightness(1.04);
+  -webkit-backdrop-filter: blur(20px) saturate(210%) brightness(1.04);
   color: var(--fg);
   font-size: 13px;
   font-weight: 500;
@@ -487,7 +527,7 @@ html.is-theme-vt::view-transition-new(root) {
 }
 
 /* ==========================================================================
-   Project Preview Cards (Adaptive Dark/Light Framing, Uncropped)
+   Project Preview Cards (Adaptive Dark/Light Framing, Uncropped, Zero Gradient)
    ========================================================================== */
 
 .proj-card {
@@ -499,8 +539,8 @@ html.is-theme-vt::view-transition-new(root) {
   border-radius: var(--radius-card);
   border: 1px solid var(--line);
   background: var(--surface);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
   overflow: hidden;
   text-decoration: none;
   cursor: pointer;
@@ -531,10 +571,10 @@ html.is-theme-vt::view-transition-new(root) {
   .proj-card:hover {
     border-color: var(--line-strong);
     transform: translateY(-3px);
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.18);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.16);
   }
   .proj-card:hover .proj-card__media img {
-    transform: scale(1.024);
+    transform: scale(1.022);
   }
 }
 
@@ -542,21 +582,32 @@ html.is-theme-vt::view-transition-new(root) {
   transform: scale(0.988);
 }
 
-.bsm-range {
+/* Work Row Click Target */
+.work-row-btn {
+  display: grid;
   width: 100%;
-  accent-color: var(--fg);
+  text-align: left;
+  background: transparent;
+  border: none;
   cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .work-row-btn:hover {
+    background: var(--accent-tint);
+  }
 }
 
 /* Smooth Blur-Unreveal Scroll Entrances */
 html.js-motion [data-reveal] {
   opacity: 0;
   transform: translate3d(0, 12px, 0);
-  filter: blur(5px);
+  filter: blur(4px);
   transition:
-    opacity 500ms var(--ease-expo),
-    transform 540ms var(--ease-expo),
-    filter 460ms var(--ease-out);
+    opacity 460ms var(--ease-expo),
+    transform 500ms var(--ease-expo),
+    filter 420ms var(--ease-out);
 }
 
 html.js-motion [data-reveal].is-visible {
@@ -566,7 +617,7 @@ html.js-motion [data-reveal].is-visible {
 }
 
 #main-content {
-  transition: transform 360ms var(--ease-spring), filter 300ms ease;
+  transition: transform 360ms var(--ease-spring), filter 280ms ease;
   transform-origin: center top;
 }
 
@@ -585,6 +636,7 @@ body.sheet-locked #main-content {
     background: var(--surface-solid);
   }
   .liquid-glass,
+  .liquid-glass-pill,
   .ui-glass-pill,
   .mode-toggle {
     backdrop-filter: none;
@@ -598,7 +650,10 @@ body.sheet-locked #main-content {
     scroll-behavior: auto;
   }
   ::view-transition-new(root),
-  ::view-transition-old(root) {
+  ::view-transition-old(root),
+  ::view-transition-group(brand-mark),
+  ::view-transition-group(view-switcher),
+  ::view-transition-group(mode-pill) {
     animation: none !important;
   }
   html.js-motion [data-reveal] {

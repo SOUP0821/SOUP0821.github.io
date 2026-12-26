@@ -11,6 +11,7 @@ const isResume = pathname.startsWith('/resume');
   <div class="eng-wrap site-nav__inner">
     <a
       href="/"
+      transition:name="brand-mark"
       class="text-[14px] font-semibold tracking-[-0.02em] text-[var(--fg)] no-underline whitespace-nowrap shrink-0 hover:opacity-75 transition-opacity"
     >
       <span>{PROFILE.shortName}</span><span class="hidden min-[440px]:inline"> Nannapaneni</span>
@@ -26,11 +27,17 @@ const isResume = pathname.startsWith('/resume');
       <a href="/#skills" class="nav-link hidden md:inline-flex">
         Skills
       </a>
-      <a href="/resume" class="nav-link !px-2 sm:!px-2.5" aria-current={isResume ? 'page' : undefined}>
+      <a
+        href="/resume"
+        data-open-resume={isResume ? undefined : 'swe'}
+        class="nav-link !px-2 sm:!px-2.5"
+        aria-current={isResume ? 'page' : undefined}
+      >
         Resume
       </a>
       <a
         href="/design"
+        transition:name="view-switcher"
         class="ui-glass-pill !py-1 !px-2.5 sm:!px-3 !text-[12px] sm:!text-[12.5px] ml-0.5"
         aria-label="Switch to UI/UX Design view"
       >

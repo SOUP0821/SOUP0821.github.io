@@ -3,6 +3,12 @@ export interface ProjectMetric {
   label: string;
 }
 
+export interface ProjectCapture {
+  src: string;
+  alt: string;
+  caption: string;
+}
+
 export interface FeaturedProject {
   id: string;
   slug: string;
@@ -21,8 +27,7 @@ export interface FeaturedProject {
   previewDark: string;
   previewLight: string;
   previewAlt: string;
-  extraImage?: { src: string; alt: string; caption: string };
-  liveDemoLabel: string;
+  gallery?: ProjectCapture[];
   designColor: string;
   designColorLight: string;
   particleShape: 'rawt' | 'folio' | 'caption' | 'options' | 'kalshi' | 'proximity';
@@ -37,16 +42,27 @@ export interface ArchiveRepo {
   external: boolean;
   year: string;
   stack: string;
+  openResumeTrack?: 'swe' | 'quant' | 'ds';
 }
 
 export interface TimelineItem {
   id: string;
+  short: string;
+  kind: 'internship' | 'education';
   role: string;
   org: string;
   period: string;
+  year: string;
   location: string;
+  focus: string;
+  stack: string;
+  tags: string[];
   summary: string;
   bullets: string[];
+  results: ProjectMetric[];
+  designColor: string;
+  designColorLight: string;
+  particleShape: 'voya' | 'callcare' | 'erudex';
 }
 
 export interface SkillGroup {
@@ -54,14 +70,17 @@ export interface SkillGroup {
   items: string[];
 }
 
-export interface SpxChainPoint {
-  option: 'call' | 'put';
-  strike: number;
-  last: number;
-  iv: number;
-  delta: number;
-  gamma: number;
-  vega: number;
+export interface ResumeTrack {
+  id: 'swe' | 'quant' | 'ds';
+  label: string;
+  summary: string;
+  skills: { group: string; val: string }[];
+  projects: {
+    name: string;
+    period: string;
+    stack: string;
+    bullets: string[];
+  }[];
 }
 
 export const SITE_URL = 'https://soup0821.github.io';
@@ -172,7 +191,6 @@ export const SKILL_GROUPS: SkillGroup[] = [
   },
 ];
 
-// Ordered cleanly to match /design sidebar order 1-to-1
 export const FEATURED_PROJECTS: FeaturedProject[] = [
   {
     id: 'rawt',
@@ -201,12 +219,18 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     previewDark: '/media/previews/rawt-dark.png',
     previewLight: '/media/previews/rawt-light.png',
     previewAlt: 'RawT native Rust GPUI desktop studio window',
-    extraImage: {
-      src: '/media/rawt-perspective.png',
-      alt: 'RawT local perspective sign cleanup comparing OpenCV Telea, Manga LaMa, and Carve LaMa',
-      caption: 'Perspective sign cleanup and lettering comparison on a raw Korean street sign',
-    },
-    liveDemoLabel: 'Drag the divider to compare raw Korean vs RawT output, or switch to LaMa cleanup',
+    gallery: [
+      {
+        src: '/media/surface-reader.png',
+        alt: 'RawT built-in chapter reader and extension sync screen',
+        caption: 'RawT Reader mode for importing chapters and syncing with the Chrome extension',
+      },
+      {
+        src: '/media/rawt-perspective.png',
+        alt: 'RawT local perspective sign cleanup comparing OpenCV Telea, Manga LaMa, and Carve LaMa',
+        caption: 'Perspective sign cleanup and lettering comparison on a raw Korean street sign',
+      },
+    ],
     designColor: '#a594d9',
     designColorLight: '#654fb5',
     particleShape: 'rawt',
@@ -239,7 +263,6 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     previewDark: '/media/previews/folio-dark.png',
     previewLight: '/media/previews/folio-light.png',
     previewAlt: 'Folio desktop workbench showing split Markdown editor and document preview',
-    liveDemoLabel: 'Select a file type to inspect view modes, local engine, and export behavior',
     designColor: '#70b7c4',
     designColorLight: '#1d6c7a',
     particleShape: 'folio',
@@ -273,7 +296,6 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     previewDark: '/media/previews/auto-caption-dark.png',
     previewLight: '/media/previews/auto-caption-light.png',
     previewAlt: 'AutoCaption Whisper and HunyuanMT video subtitle studio',
-    liveDemoLabel: 'Switch Whisper sizes and output languages to inspect memory footprint and SRT cues',
     designColor: '#76bea8',
     designColorLight: '#21735c',
     particleShape: 'caption',
@@ -307,7 +329,6 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     previewDark: '/media/previews/options-desk-dark.png',
     previewLight: '/media/previews/options-desk-light.png',
     previewAlt: 'Options Desk analytical pricer and live SPX implied volatility smile plot',
-    liveDemoLabel: 'Adjust spot, strike, vol, and DTE live, inspect the SPX IV smile, or compare 1 bp vs 5 bp',
     designColor: '#7ea8dc',
     designColorLight: '#2b5d9e',
     particleShape: 'options',
@@ -341,7 +362,6 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     previewDark: '/media/previews/kalshi-nlp-dark.png',
     previewLight: '/media/previews/kalshi-nlp-light.png',
     previewAlt: 'Kalshi NLP lead-lag alignment plot comparing contract prices and FinBERT sentiment',
-    liveDemoLabel: 'Shift lag windows (-2 to +2) and switch between FinBERT and Naive Bayes',
     designColor: '#d6b16e',
     designColorLight: '#966b19',
     particleShape: 'kalshi',
@@ -375,7 +395,6 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     previewDark: '/media/previews/proximity-dark.png',
     previewLight: '/media/previews/proximity-light.png',
     previewAlt: 'Proximity Night Field 3D brass compass and offline Bluetooth circle radar screens',
-    liveDemoLabel: 'Rotate heading and toggle between GPS online and offline BLE fallback',
     designColor: '#e4b84a',
     designColorLight: '#b5841f',
     particleShape: 'proximity',
@@ -407,6 +426,7 @@ export const ARCHIVE_REPOS: ArchiveRepo[] = [
     external: false,
     year: '2025',
     stack: 'PyTorch · HuggingFace · GGUF',
+    openResumeTrack: 'swe',
   },
   {
     title: 'SOUP0821/Pinch-Extension',
@@ -434,13 +454,19 @@ export const ARCHIVE_REPOS: ArchiveRepo[] = [
   },
 ];
 
-export const EXPERIENCE_TIMELINE: TimelineItem[] = [
+export const WORK_EXPERIENCES: TimelineItem[] = [
   {
     id: 'exp-voya',
+    short: 'Voya Financial',
+    kind: 'internship',
     role: 'Software Engineering Intern, Workplace Innovation & Technology Engineering (WITE)',
     org: 'Voya Financial',
     period: 'Jun 2026 - Aug 2026',
+    year: '2026',
     location: 'Remote',
+    focus: 'Issue triage, release QA, enterprise AI evaluation, and ARB product pitch',
+    stack: 'Root-cause triage · Release QA · Enterprise AI evaluation · ARB architecture',
+    tags: ['Issue Triage', 'Release QA', 'Enterprise AI', 'Architecture Review'],
     summary:
       'Triaged internal user issues, ran pre-release QA across partner team apps, evaluated enterprise AI platforms hands-on, and built an Architecture Review Board pitch deck.',
     bullets: [
@@ -449,47 +475,100 @@ export const EXPERIENCE_TIMELINE: TimelineItem[] = [
       'Evaluated enterprise AI platforms hands-on to judge whether adopting them delivered real value for the team.',
       'Created a finished pitch deck for an Architecture Review Board (ARB) presentation on a proposed product.',
     ],
+    results: [
+      { value: 'WITE Team', label: 'Workplace Innovation & Tech' },
+      { value: 'Pre-release', label: 'Cross-team QA & fixes' },
+      { value: 'ARB Pitch', label: 'Architecture Review deck' },
+    ],
+    designColor: '#8aaee0',
+    designColorLight: '#2e5d9c',
+    particleShape: 'voya',
   },
   {
     id: 'exp-callcare',
+    short: 'CallCare24',
+    kind: 'internship',
     role: 'Software Engineering Intern',
     org: 'CallCare24',
     period: 'Jun 2023 - Aug 2023',
+    year: '2023',
     location: 'Remote',
+    focus: 'Python scheduling models, automated CarePlans, and Node.js / MongoDB APIs',
+    stack: 'Python · Node.js · MongoDB · Postman · Predictive Modeling',
+    tags: ['Python', 'Node.js', 'MongoDB', 'Postman'],
     summary:
       'Built Python predictive models for appointment scheduling and patient CarePlans, and maintained Node.js, MongoDB, and Postman API workflows.',
     bullets: [
       'Developed Python predictive models for appointment scheduling and automated patient CarePlans.',
       'Managed backend database connectivity and API testing with Node.js, MongoDB, and Postman.',
     ],
+    results: [
+      { value: 'Python ML', label: 'Appointment & CarePlan modeling' },
+      { value: 'Node + Mongo', label: 'Backend connectivity & persistence' },
+      { value: 'Postman QA', label: 'End-to-end API endpoint testing' },
+    ],
+    designColor: '#76bea8',
+    designColorLight: '#21735c',
+    particleShape: 'callcare',
   },
   {
     id: 'exp-erudex',
+    short: 'Erudex',
+    kind: 'internship',
     role: 'Data Analytics Intern',
     org: 'Erudex',
     period: 'Jun 2022 - Aug 2022',
+    year: '2022',
     location: 'Remote',
+    focus: 'Tableau engagement dashboards and automated R / Python preprocessing pipelines',
+    stack: 'R · Python · Tableau · Statistical Validation · ETL',
+    tags: ['R', 'Python', 'Tableau', 'Data Pipelines'],
     summary:
       'Built Tableau engagement dashboards and automated statistical validation and preprocessing pipelines in R and Python.',
     bullets: [
       'Created Tableau dashboards to visualize user engagement trends and platform usage metrics.',
       'Used R and Python to validate statistical trends and automate data preprocessing pipelines.',
     ],
-  },
-  {
-    id: 'exp-uw',
-    role: 'B.S. in Data Science, Certificate in Computer Sciences',
-    org: 'University of Wisconsin-Madison',
-    period: '2023 - May 2027',
-    location: 'UW-Madison',
-    summary:
-      'Coursework in Neural Networks, Computer Graphics, Machine Organization, Data Structures, Data Science Modeling, Probability, and Linear Algebra.',
-    bullets: [
-      'Core coursework: Neural Networks, Computer Graphics, Machine Organization, Data Structures, Data Science Modeling.',
-      'Quantitative foundations: Discrete Mathematics (Probability) and Linear Algebra.',
+    results: [
+      { value: 'Tableau', label: 'Engagement & usage dashboards' },
+      { value: 'R & Python', label: 'Statistical validation scripts' },
+      { value: 'Automated', label: 'Data preprocessing pipelines' },
     ],
+    designColor: '#d6b16e',
+    designColorLight: '#966b19',
+    particleShape: 'erudex',
   },
 ];
+
+export const EDUCATION_ITEM: TimelineItem = {
+  id: 'exp-uw',
+  short: 'UW-Madison',
+  kind: 'education',
+  role: 'B.S. in Data Science, Certificate in Computer Sciences',
+  org: 'University of Wisconsin-Madison',
+  period: '2023 - May 2027',
+  year: '2027',
+  location: 'UW-Madison',
+  focus: 'Neural Networks, Computer Graphics, Machine Organization, Probability, Linear Algebra',
+  stack: 'Data Science · Computer Sciences Certificate',
+  tags: ['Neural Networks', 'Computer Graphics', 'Machine Organization', 'Probability'],
+  summary:
+    'Coursework in Neural Networks, Computer Graphics, Machine Organization, Data Structures, Data Science Modeling, Probability, and Linear Algebra.',
+  bullets: [
+    'Core coursework: Neural Networks, Computer Graphics, Machine Organization, Data Structures, Data Science Modeling.',
+    'Quantitative foundations: Discrete Mathematics (Probability) and Linear Algebra.',
+  ],
+  results: [
+    { value: 'B.S.', label: 'Data Science major' },
+    { value: 'CS Cert', label: 'Computer Sciences certificate' },
+    { value: 'May 2027', label: 'Expected graduation' },
+  ],
+  designColor: '#b8c4d9',
+  designColorLight: '#36465e',
+  particleShape: 'voya',
+};
+
+export const EXPERIENCE_TIMELINE: TimelineItem[] = [...WORK_EXPERIENCES, EDUCATION_ITEM];
 
 export const CERTIFICATIONS = [
   { name: 'PCAP - Certified Associate in Python Programming', issuer: 'OpenEDG Python Institute' },
@@ -497,34 +576,128 @@ export const CERTIFICATIONS = [
   { name: 'Machine Learning & Generative AI Completion', issuer: 'Google Skills / DeepMind' },
 ];
 
-export const SPX_SMILE_POINTS: SpxChainPoint[] = [
-  { option: 'put', strike: 6200, last: 8.8, iv: 38.21, delta: -0.026, gamma: 0.00007, vega: 135.1 },
-  { option: 'put', strike: 6500, last: 13.3, iv: 33.33, delta: -0.043, gamma: 0.00012, vega: 201.2 },
-  { option: 'put', strike: 6800, last: 19.1, iv: 27.79, delta: -0.068, gamma: 0.00021, vega: 291.9 },
-  { option: 'put', strike: 7000, last: 26.75, iv: 24.44, delta: -0.101, gamma: 0.00032, vega: 392.1 },
-  { option: 'put', strike: 7200, last: 40.68, iv: 21.35, delta: -0.159, gamma: 0.00051, vega: 537.7 },
-  { option: 'put', strike: 7400, last: 67.3, iv: 18.52, delta: -0.262, gamma: 0.00079, vega: 724.0 },
-  { option: 'put', strike: 7550, last: 103.61, iv: 16.69, delta: -0.387, gamma: 0.00103, vega: 850.2 },
-  { option: 'put', strike: 7625, last: 123.1, iv: 15.13, delta: -0.465, gamma: 0.00118, vega: 882.6 },
-  { option: 'put', strike: 7700, last: 141.98, iv: 12.79, delta: -0.566, gamma: 0.00138, vega: 873.8 },
-  { option: 'put', strike: 7850, last: 242.63, iv: 12.72, delta: -0.754, gamma: 0.00111, vega: 699.3 },
-  { option: 'call', strike: 7550, last: 198.62, iv: 16.49, delta: 0.614, gamma: 0.00104, vega: 849.5 },
-  { option: 'call', strike: 7625, last: 144.4, iv: 15.05, delta: 0.535, gamma: 0.00119, vega: 882.6 },
-  { option: 'call', strike: 7650, last: 129.83, iv: 14.81, delta: 0.505, gamma: 0.00121, vega: 885.9 },
-  { option: 'call', strike: 7700, last: 100.42, iv: 14.06, delta: 0.441, gamma: 0.00126, vega: 876.4 },
-  { option: 'call', strike: 7775, last: 68.28, iv: 13.6, delta: 0.345, gamma: 0.00122, vega: 818.3 },
-  { option: 'call', strike: 7850, last: 39.3, iv: 12.56, delta: 0.243, gamma: 0.00112, vega: 694.7 },
-  { option: 'call', strike: 7950, last: 19.06, iv: 12.16, delta: 0.140, gamma: 0.00083, vega: 495.5 },
-  { option: 'call', strike: 8100, last: 4.99, iv: 11.68, delta: 0.047, gamma: 0.00038, vega: 218.3 },
-  { option: 'call', strike: 8300, last: 1.66, iv: 13.03, delta: 0.016, gamma: 0.00014, vega: 90.0 },
-  { option: 'call', strike: 8400, last: 0.75, iv: 13.23, delta: 0.008, gamma: 0.00007, vega: 47.7 },
-];
-
-export const SPY_BACKTEST_ROWS = [
-  { strategy: 'Buy & Hold', cost: '1 bp', cagr: '17.03%', vol: '19.18%', sharpe: '0.92', maxDd: '-33.72%', trades: '1', wealth: '3.40x' },
-  { strategy: '12-1 Momentum', cost: '1 bp', cagr: '13.52%', vol: '17.33%', sharpe: '0.82', maxDd: '-33.72%', trades: '39', wealth: '2.69x' },
-  { strategy: 'L2 Logistic', cost: '1 bp', cagr: '17.12%', vol: '18.39%', sharpe: '0.95', maxDd: '-31.45%', trades: '77', wealth: '3.42x' },
-  { strategy: 'Buy & Hold', cost: '5 bp', cagr: '17.02%', vol: '19.18%', sharpe: '0.92', maxDd: '-33.72%', trades: '1', wealth: '3.40x' },
-  { strategy: '12-1 Momentum', cost: '5 bp', cagr: '13.30%', vol: '17.33%', sharpe: '0.81', maxDd: '-33.72%', trades: '39', wealth: '2.64x' },
-  { strategy: 'L2 Logistic', cost: '5 bp', cagr: '16.65%', vol: '18.39%', sharpe: '0.93', maxDd: '-31.51%', trades: '77', wealth: '3.32x' },
+export const RESUME_TRACKS: ResumeTrack[] = [
+  {
+    id: 'swe',
+    label: 'Software Engineering',
+    summary:
+      'Focuses on Rust GPUI systems, Electron and React desktop tooling, Chrome Manifest V3 architecture, mobile 3D compass engineering, and Voya Financial internship QA and triage.',
+    skills: [
+      { group: 'Languages', val: 'Python, Rust, TypeScript, JavaScript, Java, C/C++, Swift, SQL, Bash' },
+      { group: 'Frameworks & Tools', val: 'GPUI, React 19, Next.js, Astro, Electron, Expo, SwiftUI, Node.js, FastAPI, Three.js, Git, Linux' },
+      { group: 'Local AI & Systems', val: 'PyTorch, ONNX Runtime, LaMa Inpainting, YOLO v8m, RT-DETR, Whisper, HunyuanMT, GGUF, ComfyUI, SQLite, Chrome MV3' },
+    ],
+    projects: [
+      {
+        name: 'RawT Translation Studio',
+        period: 'May 2026 - Present',
+        stack: 'Rust, GPUI, Python, ONNX, Chrome MV3, SQLite',
+        bullets: [
+          'Built a local-first comic translation pipeline combining YOLO v8m and RT-DETR detection, manga-ocr and PaddleOCR, SQLite glossary translation, and 512x512 LaMa ONNX cleanup.',
+          'Migrated the desktop application to native Rust GPUI (~61 MB binary, no Electron) paired with a live Chrome MV3 overlay extension.',
+        ],
+      },
+      {
+        name: 'Folio Local Workbench',
+        period: 'Nov 2026',
+        stack: 'TypeScript, Electron, React 19, CodeMirror 6, TipTap',
+        bullets: [
+          'Built a local document viewer, editor, and converter integrating CodeMirror 6 (15+ languages), TipTap, pdfjs-dist, pdf-lib, libheif-js, Pandoc, and FFmpeg over typed IPC.',
+        ],
+      },
+      {
+        name: 'Local Auto-Subtitle Generator (AutoCaption)',
+        period: 'Jan 2026',
+        stack: 'Python, FastAPI, OpenAI Whisper, HunyuanMT, React, FFmpeg',
+        bullets: [
+          'Paired OpenAI Whisper (90+ languages) with quantized 7B Q4_K_M Hunyuan MT Chimera (33+ languages) for private local transcription, editing, and SRT export.',
+        ],
+      },
+      {
+        name: 'Proximity Group Location Tracker',
+        period: 'Aug 2026 - Present',
+        stack: 'Expo, React Native, TypeScript, Three.js, Bluetooth, SQL',
+        bullets: [
+          'Built shareable group navigation rooms featuring a Three.js 3D directional compass, QR invite flows, and offline Bluetooth RSSI proximity fallback.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'quant',
+    label: 'Quantitative Research',
+    summary:
+      'Highlights analytical Black-Scholes-Merton pricing, four-way Greek verification, live SPX volatility smile inversion, strict holdout SPY backtesting, and Kalshi lead-lag NLP evaluation.',
+    skills: [
+      { group: 'Quant & ML', val: 'Python, NumPy, SciPy, PyTorch, pandas, scikit-learn, R, SQL, FinBERT' },
+      { group: 'Methods', val: 'Black-Scholes-Merton Greeks, Brent IV inversion, antithetic Monte Carlo, holdout backtesting, cross-correlation' },
+      { group: 'Systems', val: 'Rust, C/C++, Java, Linux, Bash, Git, SQLite' },
+    ],
+    projects: [
+      {
+        name: 'Options Desk: Black-Scholes Pricer & SPY Backtest',
+        period: 'Oct 2026',
+        stack: 'Python, NumPy, SciPy, PyTorch, pandas, scikit-learn',
+        bullets: [
+          'Verified closed-form prices and Greeks against Hull Example 15.6 (4.759422), central finite differences, PyTorch autograd (1e-14 max error), and 200k-path antithetic Monte Carlo across 31 tests.',
+          'Inverted implied volatility for 58 of 59 live SPX 23 Oct 2026 quotes (spot 7,623.68, 31 DTE) with a 0.22-point median call/put gap; 7625 ATM call solved at 15.05% IV.',
+          'Scored an L2 logistic SPY signal on a frozen 2019-2026 holdout: 17.12% CAGR vs 17.03% buy-and-hold at 1 bp and 16.65% at 5 bp, documenting no reliable edge.',
+        ],
+      },
+      {
+        name: 'NLP Prediction Market Analysis',
+        period: 'Apr 2026',
+        stack: 'Python, pandas, FinBERT, Naive Bayes, Kalshi Data',
+        bullets: [
+          'Built a 4-student pipeline weighting FinBERT and Naive Bayes social sentiment by view count across 11 Kalshi prediction markets in 12-hour windows.',
+          'Measured directional accuracy (43% FinBERT, 48% Naive Bayes) and lag cross-correlations showing sentiment trailed price in 7 of 11 markets.',
+        ],
+      },
+      {
+        name: 'LLM Optimization: Abliteration & GGUF Quantization',
+        period: 'Nov 2025',
+        stack: 'Python, PyTorch, HuggingFace, GGUF',
+        bullets: [
+          'Applied representation-level activation orthogonalization and GGUF Q4_K_M / Q6_K quantization for consumer-GPU inference.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'ds',
+    label: 'Data Science & ML',
+    summary:
+      'Balances statistical modeling, computer vision pipelines, local LLM compression, prediction market NLP evaluation, and analytics internships.',
+    skills: [
+      { group: 'Data & ML', val: 'Python, R, SQL, pandas, NumPy, SciPy, scikit-learn, PyTorch, Tableau, FinBERT' },
+      { group: 'Vision & Audio', val: 'YOLO v8m, RT-DETR, PaddleOCR, LaMa ONNX, OpenAI Whisper, HunyuanMT' },
+      { group: 'Engineering', val: 'Rust, TypeScript, FastAPI, SQLite, Node.js, MongoDB, Git' },
+    ],
+    projects: [
+      {
+        name: 'RawT Translation Studio',
+        period: 'May 2026 - Present',
+        stack: 'Python, ONNX, YOLO v8m, RT-DETR, LaMa, Rust GPUI',
+        bullets: [
+          'Engineered a 6-stage computer vision and OCR translation pipeline achieving 0.49 std LaMa ONNX cleanup residual locally.',
+        ],
+      },
+      {
+        name: 'NLP Prediction Market Analysis',
+        period: 'Apr 2026',
+        stack: 'Python, pandas, FinBERT, Naive Bayes',
+        bullets: [
+          'Evaluated view-weighted social sentiment against 11 Kalshi prediction markets across 12-hour windows, documenting reactive lag in 7 of 11 contracts.',
+        ],
+      },
+      {
+        name: 'Options Desk: Pricer & Backtest',
+        period: 'Oct 2026',
+        stack: 'Python, SciPy, PyTorch, scikit-learn',
+        bullets: [
+          'Solved implied volatility across 58 of 59 SPX option quotes and evaluated an L2 logistic equity signal under strict out-of-sample discipline.',
+        ],
+      },
+    ],
+  },
 ];

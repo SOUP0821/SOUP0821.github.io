@@ -11,6 +11,7 @@ const { showLabel = true, class: className = '' } = Astro.props;
   type="button"
   class={`mode-toggle ${showLabel ? '' : 'mode-toggle--compact'} ${className}`}
   data-mode-toggle
+  transition:name="mode-pill"
   role="switch"
   aria-checked="false"
   aria-label="Toggle dark and light mode"

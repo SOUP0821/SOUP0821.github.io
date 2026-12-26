@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import '@fontsource-variable/schibsted-grotesk';
 import '@fontsource-variable/jetbrains-mono';
 import '@/styles/global.css';
@@ -34,15 +35,18 @@ const canonical = new URL(cleanPath, SITE_URL).toString();
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <ClientRouter />
     <script is:inline>
-      try {
-        const saved = localStorage.getItem('portfolio-theme');
-        if (saved === 'light' || saved === 'dark') {
-          document.documentElement.dataset.theme = saved;
-          const meta = document.querySelector('meta[data-theme-meta]');
-          if (meta) meta.setAttribute('content', saved === 'light' ? '#e8e7e2' : '#0c0d10');
-        }
-      } catch {}
+      (function () {
+        try {
+          var saved = localStorage.getItem('portfolio-theme');
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.dataset.theme = saved;
+            var meta = document.querySelector('meta[data-theme-meta]');
+            if (meta) meta.setAttribute('content', saved === 'light' ? '#e8e7e2' : '#0c0d10');
+          }
+        } catch (e) {}
+      })();
     </script>
   </head>
   <body data-chrome={chrome}>
@@ -65,12 +69,13 @@ const canonical = new URL(cleanPath, SITE_URL).toString();
       import Lenis from 'lenis';
       import gsap from 'gsap';
 
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const chrome = document.body.dataset.chrome || 'minimal';
+      const win = window as unknown as {
+        __portfolioCoreBound?: boolean;
+        __portfolioLenis?: Lenis | null;
+        __portfolioLenisTicker?: ((time: number) => void) | null;
+        __portfolioRevealObserver?: IntersectionObserver | null;
+      };
 
-      // =========================================================================
-      // INTEGRATED RADIAL VIEW-TRANSITION THEME SWITCH
-      // =========================================================================
       function syncModeSwitches() {
         const isLight = document.documentElement.dataset.theme === 'light';
         document.querySelectorAll<HTMLButtonElement>('[data-mode-toggle]').forEach((btn) => {
@@ -90,6 +95,7 @@ const canonical = new URL(cleanPath, SITE_URL).toString();
       }
 
       function toggleThemeFrom(el: HTMLElement | null) {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const current = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
         const next: 'dark' | 'light' = current === 'light' ? 'dark' : 'light';
 
@@ -120,89 +126,127 @@ const canonical = new URL(cleanPath, SITE_URL).toString();
         }
       }
 
-      syncModeSwitches();
-      document.addEventListener('click', (e) => {
-        const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-mode-toggle]');
-        if (btn) toggleThemeFrom(btn);
-      });
+      function teardownPageMotion() {
+        document.body.classList.remove('sheet-locked');
+        if (win.__portfolioRevealObserver) {
+          win.__portfolioRevealObserver.disconnect();
+          win.__portfolioRevealObserver = null;
+        }
+        if (win.__portfolioLenisTicker) {
+          gsap.ticker.remove(win.__portfolioLenisTicker);
+          win.__portfolioLenisTicker = null;
+        }
+        if (win.__portfolioLenis) {
+          win.__portfolioLenis.destroy();
+          win.__portfolioLenis = null;
+        }
+      }
 
-      // =========================================================================
-      // SMOOTH LENIS + GSAP BLUR-UNREVEAL (Lighter bundle, no ScrollTrigger overhead)
-      // =========================================================================
-      if (!reduced) {
+      function initPageMotion() {
+        teardownPageMotion();
+        syncModeSwitches();
+
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const chrome = document.body.dataset.chrome || 'minimal';
+        if (reduced || chrome !== 'minimal') return;
+
         const lenis = new Lenis({
-          duration: chrome === 'spatial' ? 1.1 : 1.05,
+          duration: 0.95,
           easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-          wheelMultiplier: 0.94,
+          wheelMultiplier: 0.95,
           smoothWheel: true,
         });
-        (window as unknown as { __portfolioLenis?: Lenis }).__portfolioLenis = lenis;
-        gsap.ticker.add((time) => lenis.raf(time * 1000));
+        win.__portfolioLenis = lenis;
+        const tick = (time: number) => lenis.raf(time * 1000);
+        win.__portfolioLenisTicker = tick;
+        gsap.ticker.add(tick);
         gsap.ticker.lagSmoothing(0);
 
-        if (chrome === 'minimal') {
-          document.querySelectorAll<HTMLAnchorElement>('a[href^="#"], a[href^="/#"]').forEach((link) => {
-            link.addEventListener('click', (e) => {
-              const rawHref = link.getAttribute('href') || '';
-              const hashIdx = rawHref.indexOf('#');
-              if (hashIdx === -1) return;
-              const pathPart = rawHref.slice(0, hashIdx);
-              if (pathPart && pathPart !== window.location.pathname) return;
-              const target = document.getElementById(rawHref.slice(hashIdx + 1));
-              if (!target) return;
-              e.preventDefault();
-              target.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => el.classList.add('is-visible'));
-              if (target.hasAttribute('data-reveal')) target.classList.add('is-visible');
-              lenis.scrollTo(target, { offset: -72, duration: 0.9 });
-            });
+        document.querySelectorAll<HTMLAnchorElement>('a[href^="#"], a[href^="/#"]').forEach((link) => {
+          link.addEventListener('click', (e) => {
+            const rawHref = link.getAttribute('href') || '';
+            const hashIdx = rawHref.indexOf('#');
+            if (hashIdx === -1) return;
+            const pathPart = rawHref.slice(0, hashIdx);
+            if (pathPart && pathPart !== window.location.pathname) return;
+            const target = document.getElementById(rawHref.slice(hashIdx + 1));
+            if (!target) return;
+            e.preventDefault();
+            target.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => el.classList.add('is-visible'));
+            if (target.hasAttribute('data-reveal')) target.classList.add('is-visible');
+            lenis.scrollTo(target, { offset: -72, duration: 0.85 });
           });
+        });
 
-          const heroItems = Array.from(document.querySelectorAll<HTMLElement>('[data-hero-rise]'));
-          if (heroItems.length > 0) {
-            gsap.fromTo(
-              heroItems,
-              { y: 16, opacity: 0, filter: 'blur(5px)' },
-              {
-                y: 0,
-                opacity: 1,
-                filter: 'blur(0px)',
-                duration: 0.72,
-                stagger: 0.065,
-                ease: 'expo.out',
-                clearProps: 'transform,opacity,filter',
-              }
-            );
-          }
-
-          const revealEls = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
-          const revealVisible = () => {
-            const cutoff = window.innerHeight * 1.12;
-            revealEls.forEach((el) => {
-              if (!el.classList.contains('is-visible') && el.getBoundingClientRect().top < cutoff) {
-                el.classList.add('is-visible');
-              }
-            });
-          };
-          revealVisible();
-          document.documentElement.classList.add('js-motion');
-
-          const revealObserver = new IntersectionObserver(
-            (entries) => {
-              entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                  entry.target.classList.add('is-visible');
-                  revealObserver.unobserve(entry.target);
-                }
-              });
-            },
-            { rootMargin: '100px 0px', threshold: 0.01 }
+        const heroItems = Array.from(document.querySelectorAll<HTMLElement>('[data-hero-rise]'));
+        if (heroItems.length > 0) {
+          gsap.fromTo(
+            heroItems,
+            { y: 14, opacity: 0, filter: 'blur(4px)' },
+            {
+              y: 0,
+              opacity: 1,
+              filter: 'blur(0px)',
+              duration: 0.62,
+              stagger: 0.055,
+              ease: 'expo.out',
+              clearProps: 'transform,opacity,filter',
+            }
           );
-          revealEls.forEach((el) => {
-            if (!el.classList.contains('is-visible')) revealObserver.observe(el);
-          });
-          lenis.on('scroll', revealVisible);
-          window.addEventListener('hashchange', () => requestAnimationFrame(revealVisible));
         }
+
+        const revealEls = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+        const revealVisible = () => {
+          const cutoff = window.innerHeight * 1.12;
+          revealEls.forEach((el) => {
+            if (!el.classList.contains('is-visible') && el.getBoundingClientRect().top < cutoff) {
+              el.classList.add('is-visible');
+            }
+          });
+        };
+        revealVisible();
+        document.documentElement.classList.add('js-motion');
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { rootMargin: '100px 0px', threshold: 0.01 }
+        );
+        revealEls.forEach((el) => {
+          if (!el.classList.contains('is-visible')) observer.observe(el);
+        });
+        win.__portfolioRevealObserver = observer;
+        lenis.on('scroll', revealVisible);
+      }
+
+      if (!win.__portfolioCoreBound) {
+        win.__portfolioCoreBound = true;
+
+        document.addEventListener('click', (e) => {
+          const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-mode-toggle]');
+          if (btn) toggleThemeFrom(btn);
+        });
+
+        // Carry active dark/light theme seamlessly across Astro ClientRouter swaps with zero flash
+        document.addEventListener('astro:before-swap', (e) => {
+          teardownPageMotion();
+          const ev = e as Event & { newDocument?: Document };
+          if (ev.newDocument) {
+            const theme = document.documentElement.dataset.theme || 'dark';
+            ev.newDocument.documentElement.dataset.theme = theme;
+            const meta = ev.newDocument.querySelector<HTMLMetaElement>('meta[data-theme-meta]');
+            if (meta) meta.content = theme === 'light' ? '#e8e7e2' : '#0c0d10';
+          }
+        });
+
+        document.addEventListener('astro:after-swap', syncModeSwitches);
+        document.addEventListener('astro:page-load', initPageMotion);
       }
     </script>
   </body>

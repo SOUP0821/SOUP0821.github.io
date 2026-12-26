@@ -61,6 +61,7 @@ import { ARCHIVE_REPOS, FEATURED_PROJECTS, PROFILE } from '@/lib/portfolio';
         {ARCHIVE_REPOS.map((repo) => (
           <a
             href={repo.href}
+            data-open-resume={repo.openResumeTrack}
             target={repo.external ? '_blank' : undefined}
             rel={repo.external ? 'noopener noreferrer' : undefined}
             class="group px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 no-underline hover:bg-[var(--accent-tint)] transition-colors"

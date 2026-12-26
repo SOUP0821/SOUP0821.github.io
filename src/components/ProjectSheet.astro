@@ -1,52 +1,59 @@
 ---
-import { ArrowLeft, ArrowRight, ArrowUpRight, X } from '@lucide/astro';
-import RawTPlate from '@/components/previews/RawTPlate.astro';
-import FolioPlate from '@/components/previews/FolioPlate.astro';
-import AutoCaptionPlate from '@/components/previews/AutoCaptionPlate.astro';
-import OptionsDeskPlate from '@/components/previews/OptionsDeskPlate.astro';
-import KalshiPlate from '@/components/previews/KalshiPlate.astro';
-import ProximityPlate from '@/components/previews/ProximityPlate.astro';
-import { FEATURED_PROJECTS } from '@/lib/portfolio';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Printer, X } from '@lucide/astro';
+import {
+  CERTIFICATIONS,
+  EXPERIENCE_TIMELINE,
+  FEATURED_PROJECTS,
+  PROFILE,
+  RESUME_TRACKS,
+} from '@/lib/portfolio';
 
-const slugsJson = JSON.stringify(FEATURED_PROJECTS.map((p) => p.slug));
+const projectSlugsJson = JSON.stringify(FEATURED_PROJECTS.map((p) => p.slug));
+const workIdsJson = JSON.stringify(EXPERIENCE_TIMELINE.map((w) => w.id));
 ---
 
 <div
   class="sheet-backdrop"
   data-project-sheet
-  data-slugs={slugsJson}
+  data-project-slugs={projectSlugsJson}
+  data-work-ids={workIdsJson}
   role="dialog"
   aria-modal="true"
   aria-hidden="true"
-  aria-label="Project details"
+  aria-label="Details"
 >
   <div class="sheet-scrim" data-sheet-close></div>
 
   <div class="sheet-panel" data-sheet-panel data-lenis-prevent>
     <div class="sheet-header">
       <div class="flex items-center gap-2 min-w-0">
-        <button type="button" class="sheet-icon-btn" data-sheet-prev aria-label="Previous project">
-          <ArrowLeft size={15} stroke-width={2} aria-hidden="true" />
-        </button>
-        <button type="button" class="sheet-icon-btn" data-sheet-next aria-label="Next project">
-          <ArrowRight size={15} stroke-width={2} aria-hidden="true" />
-        </button>
+        <div class="flex items-center gap-1.5" data-sheet-nav-arrows>
+          <button type="button" class="sheet-icon-btn" data-sheet-prev aria-label="Previous item">
+            <ArrowLeft size={15} stroke-width={2} aria-hidden="true" />
+          </button>
+          <button type="button" class="sheet-icon-btn" data-sheet-next aria-label="Next item">
+            <ArrowRight size={15} stroke-width={2} aria-hidden="true" />
+          </button>
+        </div>
         <span class="mono text-[11.5px] text-[var(--fg-dim)] truncate ml-1" data-sheet-crumb>
           RawT Translation Studio
         </span>
       </div>
 
-      <button type="button" class="ui-glass-pill !py-1.5 !px-3 !text-[12.5px]" data-sheet-close aria-label="Close project details">
+      <button type="button" class="ui-glass-pill !py-1.5 !px-3 !text-[12.5px]" data-sheet-close aria-label="Close">
         <X size={14} stroke-width={2} aria-hidden="true" />
         <span>Close</span>
       </button>
     </div>
 
     <div class="sheet-body" data-sheet-scroll>
+      <!-- =================================================================
+           PROJECTS (Static Editorial Case Studies, Zero Interactive Toys, Zero Gradients)
+           ================================================================= -->
       {FEATURED_PROJECTS.map((project) => (
         <article
           class="hidden"
-          data-sheet-item={project.slug}
+          data-sheet-project={project.slug}
           data-sheet-title={project.name}
         >
           <header class="pb-6 border-b border-[var(--line)]">
@@ -84,26 +91,19 @@ const slugsJson = JSON.stringify(FEATURED_PROJECTS.map((p) => p.slug));
             </div>
           </header>
 
-          <!-- Real Working Live Example -->
+          <!-- Clean Static Adaptive Dark / Light Screenshot (Zero Gradient, Zero Interactive Widgets) -->
           <section class="mt-7">
-            <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-              <h3 class="text-[14.5px] font-semibold text-[var(--fg)]">Live example</h3>
-              <span class="mono text-[11px] text-[var(--fg-dim)]">{project.liveDemoLabel}</span>
-            </div>
-
-            {project.slug === 'rawt' && <RawTPlate />}
-            {project.slug === 'folio' && <FolioPlate />}
-            {project.slug === 'auto-caption' && <AutoCaptionPlate />}
-            {project.slug === 'options-desk' && <OptionsDeskPlate />}
-            {project.slug === 'kalshi-nlp' && <KalshiPlate />}
-            {project.slug === 'proximity' && <ProximityPlate />}
+            <figure class="m-0 rounded-[10px] overflow-hidden border border-[var(--line)] bg-[var(--ground)]">
+              <img src={project.previewDark} alt={project.previewAlt} class="w-full h-auto theme-img--dark" loading="lazy" />
+              <img src={project.previewLight} alt={project.previewAlt} class="w-full h-auto theme-img--light" loading="lazy" />
+            </figure>
           </section>
 
-          <!-- Clean Hairline-Separated Measured Metrics (Zero Boxes) -->
-          <section class="mt-7 pt-5 pb-5 border-y border-[var(--line)]">
+          <!-- Clean Hairline-Separated Measured Metrics (Zero Boxes, Zero Gradients) -->
+          <section class="mt-7 py-5 border-y border-[var(--line)]">
             <dl class="m-0 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[var(--line)]">
               {project.results.map((r, i) => (
-                <div class={`${i === 0 ? 'pb-3.5 sm:pb-0 sm:pr-5' : i === 1 ? 'py-3.5 sm:py-0 sm:px-5' : 'pt-3.5 sm:pt-0 sm:pl-5'}`}>
+                <div class={`flex flex-col justify-between ${i === 0 ? 'pb-3.5 sm:pb-0 sm:pr-5' : i === 1 ? 'py-3.5 sm:py-0 sm:px-5' : 'pt-3.5 sm:pt-0 sm:pl-5'}`}>
                   <dt class="mono text-[11px] uppercase tracking-[0.06em] text-[var(--fg-dim)]">{r.label}</dt>
                   <dd class="m-0 mt-1 mono text-[1.25rem] font-semibold tracking-[-0.02em] text-[var(--fg)]">{r.value}</dd>
                 </div>
@@ -111,7 +111,7 @@ const slugsJson = JSON.stringify(FEATURED_PROJECTS.map((p) => p.slug));
             </dl>
           </section>
 
-          <!-- Notes -->
+          <!-- Architecture & Notes -->
           <section class="mt-7">
             <h3 class="text-[14.5px] font-semibold text-[var(--fg)] mb-3">How it works</h3>
             <ul class="m-0 p-0 list-none divide-y divide-[var(--line-subtle)] text-[14px] leading-[1.65] text-[var(--fg-muted)]">
@@ -124,28 +124,224 @@ const slugsJson = JSON.stringify(FEATURED_PROJECTS.map((p) => p.slug));
             </ul>
           </section>
 
-          <!-- Theme-Adaptive Preview / RawT Perspective Capture -->
-          {project.extraImage ? (
-            <section class="mt-7 pt-6 border-t border-[var(--line)]">
-              <h3 class="text-[14.5px] font-semibold text-[var(--fg)] mb-3">Perspective cleanup capture</h3>
-              <figure class="m-0 rounded-[10px] overflow-hidden border border-[var(--line)] bg-[#0e1015]">
-                <img src={project.extraImage.src} alt={project.extraImage.alt} class="w-full h-auto block" loading="lazy" />
-                <figcaption class="px-3.5 py-2.5 mono text-[11px] text-[var(--fg-muted)] border-t border-[var(--line)] bg-[var(--surface-solid)]">
-                  {project.extraImage.caption}
-                </figcaption>
-              </figure>
-            </section>
-          ) : (
-            <section class="mt-7 pt-6 border-t border-[var(--line)]">
-              <h3 class="text-[14.5px] font-semibold text-[var(--fg)] mb-3">Interface preview</h3>
-              <figure class="m-0 rounded-[10px] overflow-hidden border border-[var(--line)] bg-[var(--ground)]">
-                <img src={project.previewDark} alt={project.previewAlt} class="w-full h-auto theme-img--dark" loading="lazy" />
-                <img src={project.previewLight} alt={project.previewAlt} class="w-full h-auto theme-img--light" loading="lazy" />
-              </figure>
+          <!-- Additional Static Real Captures (e.g. RawT Reader & Perspective Cleanup) -->
+          {project.gallery && project.gallery.length > 0 && (
+            <section class="mt-7 pt-6 border-t border-[var(--line)] space-y-5">
+              <h3 class="text-[14.5px] font-semibold text-[var(--fg)]">Additional captures</h3>
+              {project.gallery.map((cap) => (
+                <figure class="m-0 rounded-[10px] overflow-hidden border border-[var(--line)] bg-[var(--ground)]">
+                  <img src={cap.src} alt={cap.alt} class="w-full h-auto block" loading="lazy" />
+                  <figcaption class="px-3.5 py-2.5 mono text-[11px] text-[var(--fg-muted)] border-t border-[var(--line)] bg-[var(--surface-solid)]">
+                    {cap.caption}
+                  </figcaption>
+                </figure>
+              ))}
             </section>
           )}
         </article>
       ))}
+
+      <!-- =================================================================
+           WORK BREAKDOWN (Consistent In-Page Role Detail, Zero New Page)
+           ================================================================= -->
+      {EXPERIENCE_TIMELINE.map((work) => (
+        <article
+          class="hidden"
+          data-sheet-work={work.id}
+          data-sheet-title={`${work.org} · Work`}
+        >
+          <header class="pb-6 border-b border-[var(--line)]">
+            <div class="flex flex-wrap items-baseline justify-between gap-3">
+              <h2 class="text-[1.65rem] sm:text-[2.15rem] font-semibold tracking-[-0.03em] leading-[1.12] text-[var(--fg)]">
+                {work.org}
+              </h2>
+              <span class="mono text-[12px] text-[var(--fg-dim)]">
+                {work.period} · {work.location}
+              </span>
+            </div>
+
+            <div class="mt-2 text-[15px] font-medium text-[var(--fg)]">{work.role}</div>
+
+            <p class="mt-3 text-[15px] leading-[1.65] text-[var(--fg-muted)] max-w-[64ch]">
+              {work.summary}
+            </p>
+
+            <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap gap-1.5">
+                {work.tags.map((tag) => (
+                  <span class="ui-tag">{tag}</span>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                class="ui-btn ui-btn--solid !min-h-[34px] !text-[13px]"
+                data-open-resume="swe"
+              >
+                <span>Open tailored resume</span>
+                <ArrowRight size={14} stroke-width={2} class="icon-e" aria-hidden="true" />
+              </button>
+            </div>
+          </header>
+
+          <!-- Hairline-Separated Role Highlights (Zero Boxes, Zero Gradients) -->
+          <section class="mt-7 py-5 border-y border-[var(--line)]">
+            <dl class="m-0 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[var(--line)]">
+              {work.results.map((r, i) => (
+                <div class={`flex flex-col justify-between ${i === 0 ? 'pb-3.5 sm:pb-0 sm:pr-5' : i === 1 ? 'py-3.5 sm:py-0 sm:px-5' : 'pt-3.5 sm:pt-0 sm:pl-5'}`}>
+                  <dt class="mono text-[11px] uppercase tracking-[0.06em] text-[var(--fg-dim)]">{r.label}</dt>
+                  <dd class="m-0 mt-1 mono text-[1.15rem] font-semibold tracking-[-0.02em] text-[var(--fg)]">{r.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          <!-- Complete Accomplishment Breakdown -->
+          <section class="mt-7">
+            <h3 class="text-[14.5px] font-semibold text-[var(--fg)] mb-3">
+              {work.kind === 'education' ? 'Coursework & focus' : 'Responsibilities & impact'}
+            </h3>
+            <ul class="m-0 p-0 list-none divide-y divide-[var(--line-subtle)] text-[14.5px] leading-[1.68] text-[var(--fg-muted)]">
+              {work.bullets.map((line) => (
+                <li class="py-3 first:pt-0 last:pb-0 flex items-start gap-2.5">
+                  <span class="mono text-[var(--fg-dim)] shrink-0">-</span>
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </article>
+      ))}
+
+      <!-- =================================================================
+           RESUME VIEW (Smooth In-Page Transition from Any Nav or Button)
+           ================================================================= -->
+      <article class="hidden" data-sheet-resume data-sheet-title={`Resume · ${PROFILE.name}`}>
+        <header class="pb-6 border-b border-[var(--line)] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <h2 class="text-[1.75rem] sm:text-[2.1rem] font-semibold text-[var(--fg)]">{PROFILE.name}</h2>
+            <p class="mt-1 text-[13.5px] text-[var(--fg-muted)]">
+              {PROFILE.university} · {PROFILE.degree} ({PROFILE.graduation})
+            </p>
+          </div>
+          <div class="mono text-[11.5px] text-[var(--fg-muted)] flex flex-col sm:items-end gap-0.5">
+            <a href={`mailto:${PROFILE.email}`} class="hover:text-[var(--fg)] no-underline">{PROFILE.email}</a>
+            <span>{PROFILE.phone} · {PROFILE.location}</span>
+            <div class="flex items-center gap-3 mt-1">
+              <a href={PROFILE.githubUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-0.5 hover:text-[var(--fg)] no-underline">
+                GitHub <ArrowUpRight size={11} aria-hidden="true" />
+              </a>
+              <a href={PROFILE.linkedinUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-0.5 hover:text-[var(--fg)] no-underline">
+                LinkedIn <ArrowUpRight size={11} aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+        </header>
+
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Resume focus track">
+            {RESUME_TRACKS.map((t, i) => (
+              <button
+                type="button"
+                role="tab"
+                class={`ed-chip !text-[11.5px] !py-1.5 !px-3 ${i === 0 ? 'is-active' : ''}`}
+                data-sheet-resume-tab={t.id}
+                aria-selected={i === 0 ? 'true' : 'false'}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          <div class="flex items-center gap-2">
+            <a href="/resume" class="ui-btn !min-h-[32px] !px-3 !text-[12px]">
+              <span>Full page</span>
+              <ArrowUpRight size={12} class="icon-ne" aria-hidden="true" />
+            </a>
+            <button type="button" class="ui-btn ui-btn--solid !min-h-[32px] !px-3 !text-[12px]" data-sheet-print>
+              <Printer size={13} aria-hidden="true" />
+              <span>Print / PDF</span>
+            </button>
+          </div>
+        </div>
+
+        {RESUME_TRACKS.map((track, i) => (
+          <div class={i === 0 ? '' : 'hidden'} data-sheet-resume-panel={track.id}>
+            <p class="mt-5 text-[14px] leading-[1.6] text-[var(--fg-muted)]">{track.summary}</p>
+
+            <section class="mt-6 pt-5 border-t border-[var(--line)]">
+              <h3 class="mono text-[11px] uppercase tracking-[0.08em] text-[var(--fg-dim)] mb-3">
+                Technical skills
+              </h3>
+              <dl class="m-0 space-y-2 text-[13.5px]">
+                {track.skills.map((s) => (
+                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                    <dt class="sm:col-span-3 font-medium text-[var(--fg)]">{s.group}</dt>
+                    <dd class="m-0 sm:col-span-9 text-[var(--fg-muted)]">{s.val}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+
+            <section class="mt-6 pt-5 border-t border-[var(--line)]">
+              <h3 class="mono text-[11px] uppercase tracking-[0.08em] text-[var(--fg-dim)] mb-3.5">
+                Selected projects
+              </h3>
+              <div class="space-y-4">
+                {track.projects.map((p) => (
+                  <div>
+                    <div class="flex flex-wrap items-baseline justify-between gap-2">
+                      <h4 class="text-[14.5px] font-semibold text-[var(--fg)]">{p.name}</h4>
+                      <span class="mono text-[11px] text-[var(--fg-dim)]">{p.period}</span>
+                    </div>
+                    <div class="mono text-[11px] text-[var(--fg-muted)] mt-0.5">{p.stack}</div>
+                    <ul class="mt-1.5 m-0 pl-4 space-y-1 text-[13px] leading-[1.58] text-[var(--fg-muted)]">
+                      {p.bullets.map((b) => (
+                        <li>{b}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
+        ))}
+
+        <section class="mt-6 pt-5 border-t border-[var(--line)]">
+          <h3 class="mono text-[11px] uppercase tracking-[0.08em] text-[var(--fg-dim)] mb-3.5">
+            Experience &amp; education
+          </h3>
+          <div class="space-y-4">
+            {EXPERIENCE_TIMELINE.map((item) => (
+              <div>
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <h4 class="text-[14.5px] font-semibold text-[var(--fg)]">{item.org}</h4>
+                  <span class="mono text-[11px] text-[var(--fg-dim)]">{item.period} · {item.location}</span>
+                </div>
+                <div class="text-[13px] text-[var(--fg-muted)] mt-0.5">{item.role}</div>
+                <ul class="mt-1.5 m-0 pl-4 space-y-1 text-[13px] leading-[1.58] text-[var(--fg-muted)]">
+                  {item.bullets.map((b) => (
+                    <li>{b}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section class="mt-6 pt-5 border-t border-[var(--line)]">
+          <h3 class="mono text-[11px] uppercase tracking-[0.08em] text-[var(--fg-dim)] mb-2.5">
+            Certifications
+          </h3>
+          <ul class="m-0 pl-4 space-y-1 text-[13px] text-[var(--fg-muted)]">
+            {CERTIFICATIONS.map((c) => (
+              <li>
+                <span class="text-[var(--fg)] font-medium">{c.name}</span> · {c.issuer}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </article>
     </div>
   </div>
 </div>
@@ -161,7 +357,7 @@ const slugsJson = JSON.stringify(FEATURED_PROJECTS.map((p) => p.slug));
     padding: 12px 12px 0;
     pointer-events: none;
     visibility: hidden;
-    transition: visibility 0ms linear 340ms;
+    transition: visibility 0ms linear 320ms;
   }
 
   @media (min-width: 768px) {
@@ -184,7 +380,7 @@ const slugsJson = JSON.stringify(FEATURED_PROJECTS.map((p) => p.slug));
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     opacity: 0;
-    transition: opacity 260ms var(--ease-out);
+    transition: opacity 240ms var(--ease-out);
   }
 
   [data-theme='light'] .sheet-scrim {
@@ -195,28 +391,25 @@ const slugsJson = JSON.stringify(FEATURED_PROJECTS.map((p) => p.slug));
     opacity: 1;
   }
 
+  /* Flat solid/translucent sheet surface with crisp hairline edge, zero gradients */
   .sheet-panel {
     position: relative;
     z-index: 1;
     width: 100%;
-    max-width: 900px;
+    max-width: 880px;
     max-height: min(90dvh, 860px);
     display: flex;
     flex-direction: column;
     border-radius: 18px 18px 0 0;
-    border: 1px solid var(--glass-border);
-    background: color-mix(in srgb, var(--surface-solid) 95%, transparent);
-    backdrop-filter: blur(26px) saturate(160%);
-    -webkit-backdrop-filter: blur(26px) saturate(160%);
-    box-shadow:
-      inset 0 1px 0 var(--glass-specular-top),
-      0 30px 90px rgba(0, 0, 0, 0.42);
+    border: 1px solid var(--line-strong);
+    background: var(--surface-solid);
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.42);
     overflow: hidden;
     opacity: 0;
-    transform: translate3d(0, 26px, 0) scale(0.97);
+    transform: translate3d(0, 24px, 0) scale(0.97);
     transition:
-      opacity 240ms var(--ease-out),
-      transform 360ms var(--ease-spring);
+      opacity 220ms var(--ease-out),
+      transform 340ms var(--ease-spring);
   }
 
   @media (min-width: 768px) {
@@ -237,7 +430,7 @@ const slugsJson = JSON.stringify(FEATURED_PROJECTS.map((p) => p.slug));
     gap: 12px;
     padding: 12px 18px;
     border-bottom: 1px solid var(--line);
-    background: color-mix(in srgb, var(--surface-solid) 82%, transparent);
+    background: var(--surface-solid);
     flex-shrink: 0;
   }
 
@@ -246,7 +439,7 @@ const slugsJson = JSON.stringify(FEATURED_PROJECTS.map((p) => p.slug));
     height: 32px;
     border-radius: 9999px;
     border: 1px solid var(--line);
-    background: var(--surface);
+    background: transparent;
     color: var(--fg-muted);
     display: inline-flex;
     align-items: center;
@@ -258,7 +451,7 @@ const slugsJson = JSON.stringify(FEATURED_PROJECTS.map((p) => p.slug));
   .sheet-icon-btn:hover {
     color: var(--fg);
     border-color: var(--line-strong);
-    background: var(--surface-2);
+    background: var(--accent-tint);
   }
 
   .sheet-icon-btn:active {
@@ -270,6 +463,7 @@ const slugsJson = JSON.stringify(FEATURED_PROJECTS.map((p) => p.slug));
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: clamp(18px, 3vw, 30px);
+    background: var(--surface-solid);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -282,92 +476,240 @@ const slugsJson = JSON.stringify(FEATURED_PROJECTS.map((p) => p.slug));
 </style>
 
 <script>
-  const sheet = document.querySelector<HTMLElement>('[data-project-sheet]');
-  if (sheet) {
-    const slugs: string[] = JSON.parse(sheet.dataset.slugs || '[]');
-    const items = sheet.querySelectorAll<HTMLElement>('[data-sheet-item]');
-    const scrollEl = sheet.querySelector<HTMLElement>('[data-sheet-scroll]');
+  type SheetKind = 'project' | 'work' | 'resume' | '';
+
+  const win = window as unknown as {
+    __portfolioSheetBound?: boolean;
+    __portfolioLenis?: { stop: () => void; start: () => void } | null;
+    __openProjectSheet?: (slug: string, trigger?: HTMLElement | null) => void;
+    __openWorkSheet?: (id: string, trigger?: HTMLElement | null) => void;
+    __openResumeSheet?: (track?: string, trigger?: HTMLElement | null) => void;
+  };
+
+  let activeKind: SheetKind = '';
+  let activeKey = '';
+  let lastTrigger: HTMLElement | null = null;
+
+  function getSheet() {
+    return document.querySelector<HTMLElement>('[data-project-sheet]');
+  }
+
+  function hideAllItems(sheet: HTMLElement) {
+    sheet.querySelectorAll<HTMLElement>('[data-sheet-project], [data-sheet-work], [data-sheet-resume]').forEach((el) => {
+      el.classList.add('hidden');
+    });
+  }
+
+  function showSheetChrome(sheet: HTMLElement, crumbText: string, showArrows: boolean, trigger?: HTMLElement | null) {
+    if (trigger) lastTrigger = trigger;
     const crumb = sheet.querySelector<HTMLElement>('[data-sheet-crumb]');
-    let activeSlug = '';
-    let lastTrigger: HTMLElement | null = null;
+    const arrows = sheet.querySelector<HTMLElement>('[data-sheet-nav-arrows]');
+    const scrollEl = sheet.querySelector<HTMLElement>('[data-sheet-scroll]');
 
-    function getLenis() {
-      return (window as unknown as { __portfolioLenis?: { stop: () => void; start: () => void } }).__portfolioLenis;
-    }
+    if (crumb) crumb.textContent = crumbText;
+    arrows?.classList.toggle('hidden', !showArrows);
+    if (scrollEl) scrollEl.scrollTop = 0;
 
-    function openSheet(slug: string, trigger?: HTMLElement | null) {
-      if (!slugs.includes(slug)) return;
-      activeSlug = slug;
-      if (trigger) lastTrigger = trigger;
+    sheet.classList.add('is-open');
+    sheet.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('sheet-locked');
+    win.__portfolioLenis?.stop();
+  }
 
-      items.forEach((el) => {
-        const match = el.dataset.sheetItem === slug;
-        el.classList.toggle('hidden', !match);
-        if (match && crumb) crumb.textContent = el.dataset.sheetTitle || slug;
-      });
+  function openProjectSheet(slug: string, trigger?: HTMLElement | null) {
+    const sheet = getSheet();
+    if (!sheet) return;
+    const slugs: string[] = JSON.parse(sheet.dataset.projectSlugs || '[]');
+    if (!slugs.includes(slug)) return;
 
-      if (scrollEl) scrollEl.scrollTop = 0;
-      sheet?.classList.add('is-open');
-      sheet?.setAttribute('aria-hidden', 'false');
-      document.body.classList.add('sheet-locked');
-      getLenis()?.stop();
+    activeKind = 'project';
+    activeKey = slug;
+    hideAllItems(sheet);
 
-      try {
+    const target = sheet.querySelector<HTMLElement>(`[data-sheet-project="${slug}"]`);
+    if (!target) return;
+    target.classList.remove('hidden');
+    showSheetChrome(sheet, target.dataset.sheetTitle || slug, true, trigger);
+
+    try {
+      const url = new URL(window.location.href);
+      url.hash = `project=${slug}`;
+      window.history.replaceState({}, '', url.toString());
+    } catch {}
+  }
+
+  function openWorkSheet(id: string, trigger?: HTMLElement | null) {
+    const sheet = getSheet();
+    if (!sheet) return;
+    const ids: string[] = JSON.parse(sheet.dataset.workIds || '[]');
+    if (!ids.includes(id)) return;
+
+    activeKind = 'work';
+    activeKey = id;
+    hideAllItems(sheet);
+
+    const target = sheet.querySelector<HTMLElement>(`[data-sheet-work="${id}"]`);
+    if (!target) return;
+    target.classList.remove('hidden');
+    showSheetChrome(sheet, target.dataset.sheetTitle || id, true, trigger);
+
+    try {
+      const url = new URL(window.location.href);
+      url.hash = `work=${id}`;
+      window.history.replaceState({}, '', url.toString());
+    } catch {}
+  }
+
+  function selectResumeTrackInSheet(sheet: HTMLElement, trackId: string) {
+    const valid = ['swe', 'quant', 'ds'].includes(trackId) ? trackId : 'swe';
+    sheet.querySelectorAll<HTMLButtonElement>('[data-sheet-resume-tab]').forEach((btn) => {
+      const on = btn.dataset.sheetResumeTab === valid;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-selected', String(on));
+    });
+    sheet.querySelectorAll<HTMLElement>('[data-sheet-resume-panel]').forEach((panel) => {
+      panel.classList.toggle('hidden', panel.dataset.sheetResumePanel !== valid);
+    });
+  }
+
+  function openResumeSheet(track = 'swe', trigger?: HTMLElement | null) {
+    const sheet = getSheet();
+    if (!sheet) return;
+
+    activeKind = 'resume';
+    activeKey = track || 'swe';
+    hideAllItems(sheet);
+
+    const target = sheet.querySelector<HTMLElement>('[data-sheet-resume]');
+    if (!target) return;
+    target.classList.remove('hidden');
+    selectResumeTrackInSheet(sheet, activeKey);
+    showSheetChrome(sheet, target.dataset.sheetTitle || 'Resume', false, trigger);
+
+    try {
+      const url = new URL(window.location.href);
+      url.hash = `resume=${activeKey}`;
+      window.history.replaceState({}, '', url.toString());
+    } catch {}
+  }
+
+  function closeSheet() {
+    const sheet = getSheet();
+    if (!sheet?.classList.contains('is-open')) return;
+    sheet.classList.remove('is-open');
+    sheet.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('sheet-locked');
+    win.__portfolioLenis?.start();
+    activeKind = '';
+    activeKey = '';
+
+    try {
+      if (/^#(project|work|resume)=/.test(window.location.hash)) {
         const url = new URL(window.location.href);
-        url.hash = `project=${slug}`;
+        url.hash = '';
         window.history.replaceState({}, '', url.toString());
-      } catch {}
+      }
+    } catch {}
+
+    lastTrigger?.focus({ preventScroll: true });
+  }
+
+  function stepSheet(dir: 1 | -1) {
+    const sheet = getSheet();
+    if (!sheet) return;
+    if (activeKind === 'project') {
+      const slugs: string[] = JSON.parse(sheet.dataset.projectSlugs || '[]');
+      if (!slugs.length) return;
+      const idx = slugs.indexOf(activeKey);
+      openProjectSheet(slugs[(idx + dir + slugs.length) % slugs.length]);
+    } else if (activeKind === 'work') {
+      const ids: string[] = JSON.parse(sheet.dataset.workIds || '[]');
+      if (!ids.length) return;
+      const idx = ids.indexOf(activeKey);
+      openWorkSheet(ids[(idx + dir + ids.length) % ids.length]);
     }
+  }
 
-    function closeSheet() {
-      if (!sheet?.classList.contains('is-open')) return;
-      sheet.classList.remove('is-open');
-      sheet.setAttribute('aria-hidden', 'true');
-      document.body.classList.remove('sheet-locked');
-      getLenis()?.start();
-      activeSlug = '';
-
-      try {
-        if (window.location.hash.startsWith('#project=')) {
-          const url = new URL(window.location.href);
-          url.hash = '';
-          window.history.replaceState({}, '', url.toString());
-        }
-      } catch {}
-
-      lastTrigger?.focus({ preventScroll: true });
+  function checkInitialHash() {
+    const sheet = getSheet();
+    if (!sheet) return;
+    const h = window.location.hash;
+    if (h.startsWith('#project=')) {
+      requestAnimationFrame(() => openProjectSheet(h.slice('#project='.length)));
+    } else if (h.startsWith('#work=')) {
+      requestAnimationFrame(() => openWorkSheet(h.slice('#work='.length)));
+    } else if (h.startsWith('#resume=')) {
+      requestAnimationFrame(() => openResumeSheet(h.slice('#resume='.length)));
     }
+  }
 
-    function stepSheet(dir: 1 | -1) {
-      if (!activeSlug || slugs.length === 0) return;
-      const idx = slugs.indexOf(activeSlug);
-      const next = slugs[(idx + dir + slugs.length) % slugs.length];
-      openSheet(next);
-    }
+  win.__openProjectSheet = openProjectSheet;
+  win.__openWorkSheet = openWorkSheet;
+  win.__openResumeSheet = openResumeSheet;
 
-    (window as unknown as { __openProjectSheet?: (slug: string, trigger?: HTMLElement | null) => void }).__openProjectSheet = openSheet;
+  if (!win.__portfolioSheetBound) {
+    win.__portfolioSheetBound = true;
 
     document.addEventListener('click', (e) => {
       const target = e.target as HTMLElement | null;
-      const opener = target?.closest<HTMLElement>('[data-open-project]');
-      if (opener) {
-        const slug = opener.dataset.openProject;
-        if (slug) {
-          e.preventDefault();
-          openSheet(slug, opener);
-          return;
-        }
+      if (!target) return;
+
+      const projBtn = target.closest<HTMLElement>('[data-open-project]');
+      if (projBtn && projBtn.dataset.openProject && getSheet()) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        openProjectSheet(projBtn.dataset.openProject, projBtn);
+        return;
       }
-      if (target?.closest('[data-sheet-close]')) {
+
+      const workBtn = target.closest<HTMLElement>('[data-open-work]');
+      if (workBtn && workBtn.dataset.openWork && getSheet()) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        openWorkSheet(workBtn.dataset.openWork, workBtn);
+        return;
+      }
+
+      const resumeBtn = target.closest<HTMLElement>('[data-open-resume]');
+      if (resumeBtn && getSheet()) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        openResumeSheet(resumeBtn.dataset.openResume || 'swe', resumeBtn);
+        return;
+      }
+
+      const resumeTab = target.closest<HTMLButtonElement>('[data-sheet-resume-tab]');
+      if (resumeTab) {
+        const sheet = getSheet();
+        if (sheet && resumeTab.dataset.sheetResumeTab) {
+          selectResumeTrackInSheet(sheet, resumeTab.dataset.sheetResumeTab);
+        }
+        return;
+      }
+
+      if (target.closest('[data-sheet-print]')) {
+        window.print();
+        return;
+      }
+
+      if (target.closest('[data-sheet-prev]')) {
+        stepSheet(-1);
+        return;
+      }
+
+      if (target.closest('[data-sheet-next]')) {
+        stepSheet(1);
+        return;
+      }
+
+      if (target.closest('[data-sheet-close]')) {
         closeSheet();
       }
-    });
-
-    sheet.querySelector('[data-sheet-prev]')?.addEventListener('click', () => stepSheet(-1));
-    sheet.querySelector('[data-sheet-next]')?.addEventListener('click', () => stepSheet(1));
+    }, true);
 
     window.addEventListener('keydown', (e) => {
-      if (!sheet.classList.contains('is-open')) return;
+      const sheet = getSheet();
+      if (!sheet?.classList.contains('is-open')) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         closeSheet();
@@ -378,11 +720,12 @@ const slugsJson = JSON.stringify(FEATURED_PROJECTS.map((p) => p.slug));
       }
     });
 
-    if (window.location.hash.startsWith('#project=')) {
-      const slug = window.location.hash.slice('#project='.length);
-      if (slugs.includes(slug)) {
-        requestAnimationFrame(() => openSheet(slug));
-      }
-    }
+    document.addEventListener('astro:before-swap', () => {
+      activeKind = '';
+      activeKey = '';
+      document.body.classList.remove('sheet-locked');
+    });
+
+    document.addEventListener('astro:page-load', checkInitialHash);
   }
 </script>

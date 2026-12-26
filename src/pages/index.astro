@@ -48,7 +48,7 @@ import {
           <span>LinkedIn</span>
           <ArrowUpRight size={14} stroke-width={2} class="icon-ne" aria-hidden="true" />
         </a>
-        <a href="/resume" class="ui-btn">
+        <a href="/resume" data-open-resume="swe" class="ui-btn">
           <span>Resume</span>
         </a>
         <a href={`mailto:${PROFILE.email}`} class="ui-btn">
@@ -63,12 +63,12 @@ import {
     </section>
 
     <!-- =======================================================================
-         PROJECTS: Adaptive Dark & Light Screenshots -> Smooth In-Page Sheet
+         PROJECTS: Adaptive Dark & Light Screenshots -> In-Page Editorial Sheet
          ======================================================================= -->
     <section id="projects" class="pt-10 border-t border-[var(--line)]">
       <div class="flex items-baseline justify-between gap-4 mb-6">
         <h2 class="text-[1.2rem] font-semibold text-[var(--fg)]">Projects</h2>
-        <span class="mono text-[12px] text-[var(--fg-dim)]">Select any card to inspect live</span>
+        <span class="mono text-[12px] text-[var(--fg-dim)]">Select any card for details</span>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -140,6 +140,7 @@ import {
         {ARCHIVE_REPOS.map((repo) => (
           <a
             href={repo.href}
+            data-open-resume={repo.openResumeTrack}
             target={repo.external ? '_blank' : undefined}
             rel={repo.external ? 'noopener noreferrer' : undefined}
             class="group px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-4 no-underline hover:bg-[var(--accent-tint)] transition-colors"
@@ -161,13 +162,14 @@ import {
     </section>
 
     <!-- =======================================================================
-         WORK: Internships, Education & Certifications
+         WORK: Internships & Education (Opens Consistent In-Page Breakdown Sheet)
          ======================================================================= -->
     <section id="work" class="mt-16 pt-10 border-t border-[var(--line)]" data-reveal>
       <div class="flex items-baseline justify-between gap-4 mb-5">
         <h2 class="text-[1.2rem] font-semibold text-[var(--fg)]">Work</h2>
         <a
           href="/resume"
+          data-open-resume="swe"
           class="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors no-underline"
         >
           <span>Tailored resumes</span>
@@ -175,26 +177,36 @@ import {
         </a>
       </div>
 
-      <div class="rounded-[var(--radius-card)] border border-[var(--line)] frosted-surface divide-y divide-[var(--line)]">
+      <div class="rounded-[var(--radius-card)] border border-[var(--line)] frosted-surface divide-y divide-[var(--line)] overflow-hidden">
         {EXPERIENCE_TIMELINE.map((item) => (
-          <div class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-5">
+          <button
+            type="button"
+            data-open-work={item.id}
+            class="work-row-btn group p-4 sm:p-5 grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-5"
+          >
             <div class="sm:col-span-4">
               <div class="text-[15px] font-semibold text-[var(--fg)]">{item.org}</div>
               <div class="mono text-[11.5px] text-[var(--fg-dim)] mt-0.5">{item.period}</div>
             </div>
             <div class="sm:col-span-8">
-              <div class="text-[14px] font-medium text-[var(--fg)]">{item.role}</div>
+              <div class="flex items-baseline justify-between gap-3">
+                <span class="text-[14px] font-medium text-[var(--fg)]">{item.role}</span>
+                <span class="inline-flex items-center gap-1 text-[12px] text-[var(--fg-dim)] group-hover:text-[var(--fg)] transition-colors shrink-0">
+                  <span>Details</span>
+                  <ArrowRight size={12} aria-hidden="true" />
+                </span>
+              </div>
               <p class="mt-1 text-[13.5px] leading-[1.6] text-[var(--fg-muted)]">
                 {item.summary}
               </p>
             </div>
-          </div>
+          </button>
         ))}
       </div>
 
       <div class="mt-5 flex flex-wrap gap-2">
         {CERTIFICATIONS.map((cert) => (
-          <span class="ui-tag !text-[11.5px] !py-1 !px-2.5 frosted-surface">
+          <span class="ui-tag !text-[11.5px] !py-1 !px-2.5 !whitespace-normal leading-snug frosted-surface">
             {cert.name} · {cert.issuer}
           </span>
         ))}

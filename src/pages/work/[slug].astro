@@ -1,12 +1,7 @@
 ---
 import { ArrowLeft, ArrowRight, ArrowUpRight } from '@lucide/astro';
 import Layout from '@/layouts/Layout.astro';
-import RawTPlate from '@/components/previews/RawTPlate.astro';
-import OptionsDeskPlate from '@/components/previews/OptionsDeskPlate.astro';
-import FolioPlate from '@/components/previews/FolioPlate.astro';
-import KalshiPlate from '@/components/previews/KalshiPlate.astro';
-import AutoCaptionPlate from '@/components/previews/AutoCaptionPlate.astro';
-import ProximityPlate from '@/components/previews/ProximityPlate.astro';
+import ProjectSheet from '@/components/ProjectSheet.astro';
 import { FEATURED_PROJECTS, type FeaturedProject } from '@/lib/portfolio';
 
 export function getStaticPaths() {
@@ -42,7 +37,7 @@ const { project, prevProject, nextProject } = Astro.props;
       </a>
     </div>
 
-    <article class="rounded-[var(--radius-card)] border border-[var(--line)] frosted-surface p-5 sm:p-8">
+    <article class="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--surface-solid)] p-5 sm:p-8">
       <header class="pb-6 border-b border-[var(--line)]">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
           <h1 class="text-[1.85rem] sm:text-[2.4rem] font-semibold tracking-[-0.03em] leading-[1.1] text-[var(--fg)]">
@@ -78,16 +73,10 @@ const { project, prevProject, nextProject } = Astro.props;
       </header>
 
       <section class="mt-7">
-        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-          <h2 class="text-[15px] font-semibold text-[var(--fg)]">Live example</h2>
-          <span class="mono text-[11px] text-[var(--fg-dim)]">{project.liveDemoLabel}</span>
-        </div>
-        {project.slug === 'rawt' && <RawTPlate />}
-        {project.slug === 'folio' && <FolioPlate />}
-        {project.slug === 'auto-caption' && <AutoCaptionPlate />}
-        {project.slug === 'options-desk' && <OptionsDeskPlate />}
-        {project.slug === 'kalshi-nlp' && <KalshiPlate />}
-        {project.slug === 'proximity' && <ProximityPlate />}
+        <figure class="m-0 rounded-[10px] overflow-hidden border border-[var(--line)] bg-[var(--ground)]">
+          <img src={project.previewDark} alt={project.previewAlt} class="w-full h-auto theme-img--dark" />
+          <img src={project.previewLight} alt={project.previewAlt} class="w-full h-auto theme-img--light" />
+        </figure>
       </section>
 
       <section class="mt-7 py-5 border-y border-[var(--line)]">
@@ -113,15 +102,17 @@ const { project, prevProject, nextProject } = Astro.props;
         </ul>
       </section>
 
-      {project.extraImage && (
-        <section class="mt-7 pt-6 border-t border-[var(--line)]">
-          <h2 class="text-[15px] font-semibold text-[var(--fg)] mb-3">Perspective cleanup capture</h2>
-          <figure class="m-0 rounded-[10px] overflow-hidden border border-[var(--line)] bg-[#0e1015]">
-            <img src={project.extraImage.src} alt={project.extraImage.alt} class="w-full h-auto block" loading="lazy" />
-            <figcaption class="px-3.5 py-2.5 mono text-[11px] text-[var(--fg-muted)] border-t border-[var(--line)]">
-              {project.extraImage.caption}
-            </figcaption>
-          </figure>
+      {project.gallery && project.gallery.length > 0 && (
+        <section class="mt-7 pt-6 border-t border-[var(--line)] space-y-5">
+          <h2 class="text-[15px] font-semibold text-[var(--fg)]">Additional captures</h2>
+          {project.gallery.map((cap) => (
+            <figure class="m-0 rounded-[10px] overflow-hidden border border-[var(--line)] bg-[var(--ground)]">
+              <img src={cap.src} alt={cap.alt} class="w-full h-auto block" loading="lazy" />
+              <figcaption class="px-3.5 py-2.5 mono text-[11px] text-[var(--fg-muted)] border-t border-[var(--line)] bg-[var(--surface-solid)]">
+                {cap.caption}
+              </figcaption>
+            </figure>
+          ))}
         </section>
       )}
     </article>
@@ -129,7 +120,7 @@ const { project, prevProject, nextProject } = Astro.props;
     <nav class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4" aria-label="Adjacent projects">
       <a
         href={`/work/${prevProject.slug}`}
-        class="rounded-[var(--radius-card)] border border-[var(--line)] frosted-surface p-4 no-underline hover:border-[var(--line-strong)] transition-colors flex flex-col gap-1"
+        class="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--surface-solid)] p-4 no-underline hover:border-[var(--line-strong)] transition-colors flex flex-col gap-1"
       >
         <span class="mono text-[11px] text-[var(--fg-dim)] inline-flex items-center gap-1">
           <ArrowLeft size={12} aria-hidden="true" /> Previous
@@ -138,7 +129,7 @@ const { project, prevProject, nextProject } = Astro.props;
       </a>
       <a
         href={`/work/${nextProject.slug}`}
-        class="rounded-[var(--radius-card)] border border-[var(--line)] frosted-surface p-4 no-underline hover:border-[var(--line-strong)] transition-colors flex flex-col sm:items-end gap-1"
+        class="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--surface-solid)] p-4 no-underline hover:border-[var(--line-strong)] transition-colors flex flex-col sm:items-end gap-1"
       >
         <span class="mono text-[11px] text-[var(--fg-dim)] inline-flex items-center gap-1">
           Next <ArrowRight size={12} aria-hidden="true" />
@@ -147,4 +138,6 @@ const { project, prevProject, nextProject } = Astro.props;
       </a>
     </nav>
   </main>
+
+  <ProjectSheet slot="overlays" />
 </Layout>
