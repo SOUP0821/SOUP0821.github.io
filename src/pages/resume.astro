@@ -1,59 +1,100 @@
 ---
-import { ArrowLeft, Printer } from '@lucide/astro';
+import { ArrowLeft, ArrowUpRight, Download } from '@lucide/astro';
 import Layout from '@/layouts/Layout.astro';
-import ResumeDocument from '@/components/ResumeDocument.astro';
-import { PROFILE, RESUME_TRACKS } from '@/lib/portfolio';
+import { PROFILE } from '@/lib/portfolio';
+
+const RESUME_PDFS = [
+  { id: 'swe', label: 'Software Engineering', href: '/resumes/Saurya_Nannapaneni_Resume_SWE.pdf' },
+  { id: 'quant', label: 'Quantitative Research', href: '/resumes/Saurya_Nannapaneni_Resume_Quant.pdf' },
+  { id: 'ds', label: 'Data Science', href: '/resumes/Saurya_Nannapaneni_Resume_DS.pdf' },
+] as const;
 ---
 
 <Layout
   title={`Resume · ${PROFILE.name}`}
-  description="Tailored Software Engineering, Quantitative Research, and Data Science resumes for Saurya Nannapaneni."
+  description="Original PDF resumes for Saurya Nannapaneni: Software Engineering, Quantitative Research, and Data Science."
   chrome="minimal"
 >
   <main class="eng-wrap pt-8 sm:pt-11 pb-16">
-    <div class="no-print flex flex-wrap items-center justify-between gap-3 mb-7">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
       <a href="/" class="ui-btn ui-btn--pill !min-h-[34px] !text-[13px]">
         <ArrowLeft size={13} aria-hidden="true" />
         <span>Back to portfolio</span>
       </a>
-      <button type="button" class="ui-btn ui-btn--solid !min-h-[34px] !text-[13px]" data-print-resume>
-        <Printer size={14} aria-hidden="true" />
-        <span>Print / Save PDF</span>
-      </button>
+      <div class="flex items-center gap-2">
+        <a
+          href={RESUME_PDFS[0].href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="ui-btn !min-h-[34px] !text-[13px]"
+          data-page-pdf-open
+        >
+          <span>Open PDF</span>
+          <ArrowUpRight size={13} class="icon-ne" aria-hidden="true" />
+        </a>
+        <a
+          href={RESUME_PDFS[0].href}
+          download
+          class="ui-btn ui-btn--solid !min-h-[34px] !text-[13px]"
+          data-page-pdf-download
+        >
+          <Download size={14} aria-hidden="true" />
+          <span>Download PDF</span>
+        </a>
+      </div>
     </div>
 
-    <div class="no-print flex flex-wrap items-center gap-2 mb-5" role="tablist" aria-label="Resume focus track">
-      {RESUME_TRACKS.map((t, i) => (
+    <div class="flex flex-wrap items-center gap-2 mb-5" role="tablist" aria-label="Resume PDF track">
+      {RESUME_PDFS.map((r, i) => (
         <button
           type="button"
           role="tab"
           class={`ed-chip !text-[12px] !py-1.5 !px-3.5 ${i === 0 ? 'is-active' : ''}`}
-          data-track-tab={t.id}
+          data-track-tab={r.id}
           aria-selected={i === 0 ? 'true' : 'false'}
         >
-          {t.label}
+          {r.label}
         </button>
       ))}
     </div>
 
-    <ResumeDocument panelAttr="data-track-panel" />
+    <div class="rounded-[12px] border border-[var(--line-strong)] overflow-hidden bg-[#2b2d30]">
+      <iframe
+        src={RESUME_PDFS[0].href}
+        title="Saurya Nannapaneni Resume PDF"
+        class="w-full block border-none"
+        style="height: min(82dvh, 960px);"
+        data-page-pdf-frame
+      ></iframe>
+    </div>
   </main>
 </Layout>
 
 <script>
   function initResumePage() {
     const tabs = document.querySelectorAll<HTMLButtonElement>('[data-track-tab]');
-    const panels = document.querySelectorAll<HTMLElement>('[data-track-panel]');
-    if (!tabs.length) return;
+    const frame = document.querySelector<HTMLIFrameElement>('[data-page-pdf-frame]');
+    const openLink = document.querySelector<HTMLAnchorElement>('[data-page-pdf-open]');
+    const dlLink = document.querySelector<HTMLAnchorElement>('[data-page-pdf-download]');
+    if (!tabs.length || !frame) return;
+
+    const pdfMap: Record<string, string> = {
+      swe: '/resumes/Saurya_Nannapaneni_Resume_SWE.pdf',
+      quant: '/resumes/Saurya_Nannapaneni_Resume_Quant.pdf',
+      ds: '/resumes/Saurya_Nannapaneni_Resume_DS.pdf',
+    };
 
     function selectTrack(id: string) {
       const valid = ['swe', 'quant', 'ds'].includes(id) ? id : 'swe';
+      const href = pdfMap[valid];
       tabs.forEach((btn) => {
         const on = btn.dataset.trackTab === valid;
         btn.classList.toggle('is-active', on);
         btn.setAttribute('aria-selected', String(on));
       });
-      panels.forEach((p) => p.classList.toggle('hidden', p.dataset.trackPanel !== valid));
+      if (frame && frame.getAttribute('src') !== href) frame.src = href;
+      if (openLink) openLink.href = href;
+      if (dlLink) dlLink.href = href;
     }
 
     const params = new URLSearchParams(window.location.search);
@@ -69,8 +110,6 @@ import { PROFILE, RESUME_TRACKS } from '@/lib/portfolio';
         window.history.replaceState({}, '', url.toString());
       });
     });
-
-    document.querySelector('[data-print-resume]')?.addEventListener('click', () => window.print());
   }
 
   document.addEventListener('astro:page-load', initResumePage);

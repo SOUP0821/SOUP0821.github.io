@@ -1,12 +1,16 @@
 ---
-import { ArrowLeft, ArrowRight, ArrowUpRight, Printer, X } from '@lucide/astro';
-import ResumeDocument from '@/components/ResumeDocument.astro';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Download, X } from '@lucide/astro';
 import {
   EXPERIENCE_TIMELINE,
   FEATURED_PROJECTS,
   PROFILE,
-  RESUME_TRACKS,
 } from '@/lib/portfolio';
+
+const RESUME_PDFS = [
+  { id: 'swe', label: 'Software Engineering', href: '/resumes/Saurya_Nannapaneni_Resume_SWE.pdf' },
+  { id: 'quant', label: 'Quantitative Research', href: '/resumes/Saurya_Nannapaneni_Resume_Quant.pdf' },
+  { id: 'ds', label: 'Data Science', href: '/resumes/Saurya_Nannapaneni_Resume_DS.pdf' },
+] as const;
 
 const projectSlugsJson = JSON.stringify(FEATURED_PROJECTS.map((p) => p.slug));
 const workIdsJson = JSON.stringify(EXPERIENCE_TIMELINE.map((w) => w.id));
@@ -214,37 +218,56 @@ const workIdsJson = JSON.stringify(EXPERIENCE_TIMELINE.map((w) => w.id));
       ))}
 
       <!-- =================================================================
-           RESUME VIEW (Exact Classic LaTeX Layout Matching Uploaded PDFs)
+           RESUME VIEW (Direct Original PDFs — Zero HTML Conversion)
            ================================================================= -->
       <article class="hidden" data-sheet-resume data-sheet-title={`Resume · ${PROFILE.name}`}>
         <div class="no-print mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Resume focus track">
-            {RESUME_TRACKS.map((t, i) => (
+          <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Resume PDF track">
+            {RESUME_PDFS.map((r, i) => (
               <button
                 type="button"
                 role="tab"
                 class={`ed-chip !text-[11.5px] !py-1.5 !px-3 ${i === 0 ? 'is-active' : ''}`}
-                data-sheet-resume-tab={t.id}
+                data-sheet-resume-tab={r.id}
+                data-pdf-href={r.href}
                 aria-selected={i === 0 ? 'true' : 'false'}
               >
-                {t.label}
+                {r.label}
               </button>
             ))}
           </div>
 
           <div class="flex items-center gap-2">
-            <a href="/resume" class="ui-btn !min-h-[32px] !px-3 !text-[12px]">
-              <span>Full page</span>
+            <a
+              href={RESUME_PDFS[0].href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="ui-btn !min-h-[32px] !px-3 !text-[12px]"
+              data-sheet-pdf-open
+            >
+              <span>Open PDF</span>
               <ArrowUpRight size={12} class="icon-ne" aria-hidden="true" />
             </a>
-            <button type="button" class="ui-btn ui-btn--solid !min-h-[32px] !px-3 !text-[12px]" data-sheet-print>
-              <Printer size={13} aria-hidden="true" />
-              <span>Print / PDF</span>
-            </button>
+            <a
+              href={RESUME_PDFS[0].href}
+              download
+              class="ui-btn ui-btn--solid !min-h-[32px] !px-3 !text-[12px]"
+              data-sheet-pdf-download
+            >
+              <Download size={13} aria-hidden="true" />
+              <span>Download PDF</span>
+            </a>
           </div>
         </div>
 
-        <ResumeDocument panelAttr="data-sheet-resume-panel" />
+        <div class="resume-pdf-shell">
+          <iframe
+            src={RESUME_PDFS[0].href}
+            title="Saurya Nannapaneni Resume PDF"
+            class="resume-pdf-frame"
+            data-sheet-pdf-frame
+          ></iframe>
+        </div>
       </article>
     </div>
   </div>
@@ -370,6 +393,22 @@ const workIdsJson = JSON.stringify(EXPERIENCE_TIMELINE.map((w) => w.id));
     background: var(--surface-solid);
   }
 
+  .resume-pdf-shell {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid var(--line-strong);
+    overflow: hidden;
+    background: #2b2d30;
+  }
+
+  .resume-pdf-frame {
+    display: block;
+    width: 100%;
+    height: min(74dvh, 720px);
+    border: none;
+    background: #2b2d30;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .sheet-scrim,
     .sheet-panel {
@@ -465,15 +504,28 @@ const workIdsJson = JSON.stringify(EXPERIENCE_TIMELINE.map((w) => w.id));
   }
 
   function selectResumeTrackInSheet(sheet: HTMLElement, trackId: string) {
+    const pdfMap: Record<string, string> = {
+      swe: '/resumes/Saurya_Nannapaneni_Resume_SWE.pdf',
+      quant: '/resumes/Saurya_Nannapaneni_Resume_Quant.pdf',
+      ds: '/resumes/Saurya_Nannapaneni_Resume_DS.pdf',
+    };
     const valid = ['swe', 'quant', 'ds'].includes(trackId) ? trackId : 'swe';
+    const href = pdfMap[valid];
+
     sheet.querySelectorAll<HTMLButtonElement>('[data-sheet-resume-tab]').forEach((btn) => {
       const on = btn.dataset.sheetResumeTab === valid;
       btn.classList.toggle('is-active', on);
       btn.setAttribute('aria-selected', String(on));
     });
-    sheet.querySelectorAll<HTMLElement>('[data-sheet-resume-panel]').forEach((panel) => {
-      panel.classList.toggle('hidden', panel.dataset.sheetResumePanel !== valid);
-    });
+
+    const frame = sheet.querySelector<HTMLIFrameElement>('[data-sheet-pdf-frame]');
+    if (frame && frame.getAttribute('src') !== href) frame.src = href;
+
+    const openLink = sheet.querySelector<HTMLAnchorElement>('[data-sheet-pdf-open]');
+    if (openLink) openLink.href = href;
+
+    const dlLink = sheet.querySelector<HTMLAnchorElement>('[data-sheet-pdf-download]');
+    if (dlLink) dlLink.href = href;
   }
 
   function openResumeSheet(track = 'swe', trigger?: HTMLElement | null) {
