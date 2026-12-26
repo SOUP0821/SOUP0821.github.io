@@ -734,11 +734,11 @@ export const RESUME_TRACKS: ResumeTrack[] = [
   {
     id: 'ds',
     label: 'Data Science & ML',
-    coursework: 'Discrete Mathematics (probability), Linear Algebra (in progress), Data Science Modeling, Neural Networks, Data Structures',
+    coursework: 'Neural Networks, Data Science Modeling, Discrete Mathematics (probability), Linear Algebra (in progress), Data Structures',
     skills: [
-      { group: 'Languages', val: 'Python, SQL, R, Java, C/C++, Rust, TypeScript, JavaScript' },
-      { group: 'Libraries', val: 'pandas, NumPy, SciPy, scikit-learn, PyTorch' },
-      { group: 'Tools & Technologies', val: 'Linux, Git, Tableau' },
+      { group: 'Languages', val: 'Python, SQL, R, Rust, C/C++, TypeScript, Java, Bash' },
+      { group: 'ML & AI', val: 'PyTorch, scikit-learn, ONNX Runtime, HuggingFace, YOLOv8m, RT-DETR, LaMa, Whisper, Hunyuan-MT, FinBERT' },
+      { group: 'Data & Tools', val: 'pandas, NumPy, SciPy, Quantization (GGUF) & Abliteration, ComfyUI, Tableau, Linux, Git' },
     ],
     experience: [
       {
@@ -776,13 +776,12 @@ export const RESUME_TRACKS: ResumeTrack[] = [
     ],
     projects: [
       {
-        name: 'Options Desk: Pricer & Backtest',
-        period: 'Oct 2026',
-        stack: 'Python, NumPy, SciPy, PyTorch, pandas, scikit-learn',
+        name: 'Manhwa Translation Tool (RawT)',
+        period: 'May 2026 - Present',
+        stack: 'PyTorch, ONNX, YOLOv8m, RT-DETR, LaMa, Hunyuan-MT',
         bullets: [
-          'Built a Black-Scholes pricer for European options with Greeks and implied volatility, validated against textbook prices, finite differences, PyTorch autograd, and Monte Carlo (31 tests).',
-          'Solved implied volatility for 58 of 59 SPX option quotes on a live chain, with call and put volatilities at the same strike differing by a median of 0.22 points.',
-          'Backtested a SPY logistic regression signal on a fixed split (fit to 2014, tuned 2015-2018, scored once on 2019-2026) with turnover costs: 17.1% CAGR vs. 17.0% for buy-and-hold at 1 bp and 16.7% at 5 bp, so no reliable edge.',
+          'Built a local CV/NLP pipeline using YOLOv8m + RT-DETR detection, PP-OCRv5, manga-ocr / PaddleOCR, and local Hunyuan-MT (1.8B / 7B Q4_K_M) for context-aware translation.',
+          'Removed source lettering with LaMa Manga ONNX (0.49 std residual) and optional FLUX.2 Klein 4B diffusion, then re-typeset translated text in perspective.',
         ],
       },
       {
@@ -790,17 +789,25 @@ export const RESUME_TRACKS: ResumeTrack[] = [
         period: 'Apr 2026',
         stack: 'Python, pandas, FinBERT, Naive Bayes',
         bullets: [
-          'Co-built a team pipeline (4 students) that scores news and social posts with FinBERT and a Naive Bayes baseline, weights them by view count, and aligns them with Kalshi market prices in 12-hour windows.',
-          'Evaluated 11 Kalshi markets with directional accuracy and lead-lag analysis: sentiment mostly trailed price (7 of 11) and accuracy averaged about 43% (FinBERT) and 48% (Naive Bayes), with no reliable edge.',
+          'Co-built a team pipeline (4 students) scoring news and social posts with FinBERT and Naive Bayes, weighted by view count across 11 Kalshi markets in 12-hour windows.',
+          'Evaluated directional accuracy (43% FinBERT, 48% Naive Bayes) and lead-lag correlation, finding sentiment trailed price in 7 of 11 markets.',
         ],
       },
       {
-        name: 'Manhwa Translation Tool (RawT)',
-        period: 'May 2026 - Present',
-        stack: 'Rust, Chrome Extension, OCR, LLMs, Inpainting',
+        name: 'LLM Optimization: Abliteration & Quantization',
+        period: 'Nov 2025',
+        stack: 'Python, PyTorch, HuggingFace, GGUF',
         bullets: [
-          'Built a tool that translates manhwa pages end to end using YOLOv8m + RT-DETR detection, PP-OCRv5, manga-ocr / PaddleOCR, Hunyuan-MT (1.8B / 7B Q4_K_M), and LaMa Manga ONNX cleanup.',
-          'Rewrote it in Rust with a Chrome extension that replaces pages on any website with the translation.',
+          'Used activation orthogonalization (abliteration) to modify Large Language Model behavior and reduce refusals.',
+          'Applied GGUF quantization (Q4_K_M / Q6_K) to compress higher parameter models for local consumer-GPU inference.',
+        ],
+      },
+      {
+        name: 'Local Auto-Subtitle Generator',
+        period: 'Jan 2026',
+        stack: 'Python, OpenAI Whisper, Hunyuan-MT',
+        bullets: [
+          'Integrated OpenAI Whisper (90+ source languages) with quantized 7B Q4_K_M Hunyuan-MT (33+ target languages) for private local transcription and SRT export.',
         ],
       },
     ],
