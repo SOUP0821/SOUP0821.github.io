@@ -671,15 +671,200 @@ body.sheet-locked #main-content {
   }
 }
 
+@page {
+  size: letter;
+  margin: 0.32in 0.42in;
+}
+
 @media print {
+  :root,
+  [data-theme='dark'],
+  [data-theme='light'] {
+    color-scheme: light !important;
+    --bg: #ffffff !important;
+    --surface: #ffffff !important;
+    --surface-solid: #ffffff !important;
+    --surface-2: #ffffff !important;
+    --fg: #111114 !important;
+    --fg-muted: #343740 !important;
+    --fg-dim: #555863 !important;
+    --line: #d4d6dc !important;
+    --line-subtle: #e5e7ec !important;
+    --line-strong: #c2c5cd !important;
+  }
+
   .site-nav,
   .site-footer,
   .ascii-bg-layer,
+  .sheet-scrim,
+  .sheet-header,
   .no-print {
     display: none !important;
   }
-  body, html {
+
+  html,
+  body,
+  body[data-chrome='spatial'],
+  body.sheet-locked {
     background: #ffffff !important;
     color: #111114 !important;
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* When printing from the in-page sheet (on / or /design), hide the page behind it */
+  body.sheet-locked #main-content {
+    display: none !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .sheet-backdrop,
+  .sheet-backdrop.is-open {
+    position: static !important;
+    display: block !important;
+    inset: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    background: #ffffff !important;
+  }
+
+  .sheet-panel,
+  .sheet-body {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    opacity: 1 !important;
+    transform: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .eng-wrap {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .resume-print-root {
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    color: #111114 !important;
+    box-shadow: none !important;
+    font-size: 8.2pt !important;
+    line-height: 1.24 !important;
+  }
+
+  .resume-print-header {
+    padding-bottom: 5pt !important;
+    margin-bottom: 4pt !important;
+    border-bottom: 1pt solid #111114 !important;
+    flex-direction: row !important;
+    align-items: flex-end !important;
+    justify-content: space-between !important;
+    gap: 10pt !important;
+  }
+
+  .resume-print-header h1,
+  .resume-print-header h2 {
+    font-size: 16pt !important;
+    line-height: 1.06 !important;
+  }
+
+  .resume-print-header p,
+  .resume-print-header .mono {
+    font-size: 7.5pt !important;
+    line-height: 1.24 !important;
+  }
+
+  .resume-print-root p.mt-5 {
+    margin-top: 3pt !important;
+    font-size: 7.8pt !important;
+    line-height: 1.24 !important;
+  }
+
+  .resume-print-root section {
+    margin-top: 6.5pt !important;
+    padding-top: 0 !important;
+    border-top: none !important;
+  }
+
+  .resume-print-root section > h2,
+  .resume-print-root section > h3 {
+    font-size: 7.5pt !important;
+    letter-spacing: 0.08em !important;
+    padding-bottom: 1.5pt !important;
+    margin-bottom: 3pt !important;
+    border-bottom: 0.75pt solid #c8cbd2 !important;
+    color: #111114 !important;
+  }
+
+  .resume-print-root .mt-4,
+  .resume-print-root .mt-3 {
+    margin-top: 2.5pt !important;
+  }
+
+  .resume-print-root .space-y-5 > :not(:first-child),
+  .resume-print-root .space-y-4 > :not(:first-child) {
+    margin-top: 4pt !important;
+  }
+
+  .resume-print-root .space-y-2 > :not(:first-child) {
+    margin-top: 1.8pt !important;
+  }
+
+  .resume-print-root dl {
+    font-size: 7.9pt !important;
+    line-height: 1.24 !important;
+  }
+
+  .resume-print-root h3,
+  .resume-print-root h4 {
+    font-size: 8.6pt !important;
+    line-height: 1.2 !important;
+  }
+
+  .resume-print-root .mono {
+    font-size: 7.3pt !important;
+  }
+
+  .resume-print-root .space-y-5 > *,
+  .resume-print-root .space-y-4 > *,
+  .resume-print-root dl > div {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .resume-print-root ul {
+    margin-top: 1pt !important;
+    font-size: 7.8pt !important;
+    line-height: 1.24 !important;
+  }
+
+  .resume-print-root ul > li + li {
+    margin-top: 0.8pt !important;
+  }
+
+  .resume-print-root a {
+    text-decoration: none !important;
+    color: inherit !important;
   }
 }

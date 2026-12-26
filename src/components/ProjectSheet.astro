@@ -68,7 +68,7 @@ const workIdsJson = JSON.stringify(EXPERIENCE_TIMELINE.map((w) => w.id));
               {project.summary}
             </p>
 
-            <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <div class="no-print mt-5 flex flex-wrap items-center justify-between gap-3">
               <div class="flex flex-wrap gap-1.5">
                 {project.tags.map((tag) => (
                   <span class="ui-tag">{tag}</span>
@@ -166,7 +166,7 @@ const workIdsJson = JSON.stringify(EXPERIENCE_TIMELINE.map((w) => w.id));
               {work.summary}
             </p>
 
-            <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <div class="no-print mt-5 flex flex-wrap items-center justify-between gap-3">
               <div class="flex flex-wrap gap-1.5">
                 {work.tags.map((tag) => (
                   <span class="ui-tag">{tag}</span>
@@ -216,8 +216,8 @@ const workIdsJson = JSON.stringify(EXPERIENCE_TIMELINE.map((w) => w.id));
       <!-- =================================================================
            RESUME VIEW (Smooth In-Page Transition from Any Nav or Button)
            ================================================================= -->
-      <article class="hidden" data-sheet-resume data-sheet-title={`Resume · ${PROFILE.name}`}>
-        <header class="pb-6 border-b border-[var(--line)] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <article class="hidden resume-print-root" data-sheet-resume data-sheet-title={`Resume · ${PROFILE.name}`}>
+        <header class="resume-print-header pb-6 border-b border-[var(--line)] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <h2 class="text-[1.75rem] sm:text-[2.1rem] font-semibold text-[var(--fg)]">{PROFILE.name}</h2>
             <p class="mt-1 text-[13.5px] text-[var(--fg-muted)]">
@@ -227,7 +227,7 @@ const workIdsJson = JSON.stringify(EXPERIENCE_TIMELINE.map((w) => w.id));
           <div class="mono text-[11.5px] text-[var(--fg-muted)] flex flex-col sm:items-end gap-0.5">
             <a href={`mailto:${PROFILE.email}`} class="hover:text-[var(--fg)] no-underline">{PROFILE.email}</a>
             <span>{PROFILE.phone} · {PROFILE.location}</span>
-            <div class="flex items-center gap-3 mt-1">
+            <div class="flex items-center gap-3 mt-1 no-print">
               <a href={PROFILE.githubUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-0.5 hover:text-[var(--fg)] no-underline">
                 GitHub <ArrowUpRight size={11} aria-hidden="true" />
               </a>
@@ -235,10 +235,11 @@ const workIdsJson = JSON.stringify(EXPERIENCE_TIMELINE.map((w) => w.id));
                 LinkedIn <ArrowUpRight size={11} aria-hidden="true" />
               </a>
             </div>
+            <div class="hidden print:block mt-0.5 whitespace-nowrap">github.com/SOUP0821 · linkedin.com/in/saurya-nannapaneni</div>
           </div>
         </header>
 
-        <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="no-print mt-5 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Resume focus track">
             {RESUME_TRACKS.map((t, i) => (
               <button

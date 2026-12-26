@@ -203,9 +203,9 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     summary:
       'Translates Korean, Japanese, and Chinese comic pages locally across detection, OCR, glossary-backed translation, LaMa ONNX cleanup, and lettering. Rebuilt the desktop app in Rust 2024 with GPUI (~61 MB binary, bundled rusqlite, Ed25519 + ML-DSA-65 signing) alongside a Chrome extension that translates pages live in the browser.',
     notes: [
-      'Separates dialogue bubbles, drawn sound effects, and street signs using YOLO v8m and RT-DETR masks refined by PP-OCRv5 polygons.',
-      'Removes source text locally with 512x512 LaMa ONNX (0.49 std residual) or local image models with LoRAs without blurring screentones.',
-      'Typesets translated text back in perspective with color matching, a built-in reader, brush editor, and per-series SQLite glossary.',
+      'Detects dialogue bubbles, floating text, and signs with YOLOv8m and RT-DETR (comic-hybrid), refined to tight line polygons by PP-OCRv5 DB.',
+      'Reads text with manga-ocr (JA) and PaddleOCR (KO/ZH/EN), then translates locally with Hunyuan-MT (1.8B / 7B Q4_K_M via Ollama) and Chrome Translator API in Lite mode.',
+      'Removes source text with LaMa Manga ONNX (0.49 std residual) or optional FLUX.2 Klein 4B diffusion (OpenCV Telea fallback), plus perspective lettering and a per-series SQLite glossary.',
     ],
     results: [
       { value: '61 MB', label: 'Native Rust GPUI binary' },
@@ -593,7 +593,7 @@ export const RESUME_TRACKS: ResumeTrack[] = [
         period: 'May 2026 - Present',
         stack: 'Rust, GPUI, Python, ONNX, Chrome MV3, SQLite',
         bullets: [
-          'Built a local-first comic translation pipeline combining YOLO v8m and RT-DETR detection, manga-ocr and PaddleOCR, SQLite glossary translation, and 512x512 LaMa ONNX cleanup.',
+          'Built a local-first comic translation pipeline using YOLOv8m + RT-DETR detection, PP-OCRv5, manga-ocr / PaddleOCR, Hunyuan-MT (1.8B / 7B Q4_K_M), and LaMa Manga ONNX (optional FLUX.2 Klein 4B) cleanup.',
           'Migrated the desktop application to native Rust GPUI (~61 MB binary, no Electron) paired with a live Chrome MV3 overlay extension.',
         ],
       },
@@ -679,7 +679,7 @@ export const RESUME_TRACKS: ResumeTrack[] = [
         period: 'May 2026 - Present',
         stack: 'Python, ONNX, YOLO v8m, RT-DETR, LaMa, Rust GPUI',
         bullets: [
-          'Engineered a 6-stage computer vision and OCR translation pipeline achieving 0.49 std LaMa ONNX cleanup residual locally.',
+          'Engineered a 6-stage local vision/OCR/translation pipeline combining YOLOv8m, RT-DETR, manga-ocr, PaddleOCR, Hunyuan-MT (1.8B / 7B Q4_K_M), and LaMa Manga ONNX (0.49 std residual).',
         ],
       },
       {
