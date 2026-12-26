@@ -18,11 +18,13 @@ export interface FeaturedProject {
   tags: string[];
   period: string;
   year: string;
-  previewImage: string;
+  previewDark: string;
+  previewLight: string;
   previewAlt: string;
   extraImage?: { src: string; alt: string; caption: string };
   liveDemoLabel: string;
   designColor: string;
+  designColorLight: string;
   particleShape: 'rawt' | 'folio' | 'caption' | 'options' | 'kalshi' | 'proximity';
   githubUrl?: string;
   metric: string;
@@ -170,7 +172,7 @@ export const SKILL_GROUPS: SkillGroup[] = [
   },
 ];
 
-// Ordered cleanly by category so scrolling in /design follows sidebar order 1-to-1
+// Ordered cleanly to match /design sidebar order 1-to-1
 export const FEATURED_PROJECTS: FeaturedProject[] = [
   {
     id: 'rawt',
@@ -196,8 +198,9 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     tags: ['Rust', 'GPUI', 'ONNX', 'Chrome MV3'],
     period: 'May 2026 - Present',
     year: '2026',
-    previewImage: '/media/surface-studio.png',
-    previewAlt: 'RawT native Rust GPUI desktop studio interface',
+    previewDark: '/media/previews/rawt-dark.png',
+    previewLight: '/media/previews/rawt-light.png',
+    previewAlt: 'RawT native Rust GPUI desktop studio window',
     extraImage: {
       src: '/media/rawt-perspective.png',
       alt: 'RawT local perspective sign cleanup comparing OpenCV Telea, Manga LaMa, and Carve LaMa',
@@ -205,6 +208,7 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     },
     liveDemoLabel: 'Drag the divider to compare raw Korean vs RawT output, or switch to LaMa cleanup',
     designColor: '#a594d9',
+    designColorLight: '#654fb5',
     particleShape: 'rawt',
     metric: '61 MB Rust GPUI binary · 6 local stages',
   },
@@ -232,10 +236,12 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     tags: ['TypeScript', 'Electron', 'React 19', 'CodeMirror 6'],
     period: 'Nov 2026',
     year: '2026',
-    previewImage: '/media/previews/folio.png',
+    previewDark: '/media/previews/folio-dark.png',
+    previewLight: '/media/previews/folio-light.png',
     previewAlt: 'Folio desktop workbench showing split Markdown editor and document preview',
     liveDemoLabel: 'Select a file type to inspect view modes, local engine, and export behavior',
     designColor: '#70b7c4',
+    designColorLight: '#1d6c7a',
     particleShape: 'folio',
     githubUrl: 'https://github.com/SOUP0821/folio',
     metric: '15 languages · Local Pandoc & FFmpeg',
@@ -264,10 +270,12 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     tags: ['Python', 'Whisper', 'HunyuanMT', 'FFmpeg'],
     period: 'Jan 2026',
     year: '2026',
-    previewImage: '/media/previews/auto-caption.png',
+    previewDark: '/media/previews/auto-caption-dark.png',
+    previewLight: '/media/previews/auto-caption-light.png',
     previewAlt: 'AutoCaption Whisper and HunyuanMT video subtitle studio',
     liveDemoLabel: 'Switch Whisper sizes and output languages to inspect memory footprint and SRT cues',
     designColor: '#76bea8',
+    designColorLight: '#21735c',
     particleShape: 'caption',
     githubUrl: 'https://github.com/SOUP0821/auto-caption',
     metric: '90+ languages · Local 7B Q4_K_M',
@@ -296,10 +304,12 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     tags: ['Python', 'PyTorch', 'SciPy', 'Quant'],
     period: 'Oct 2026',
     year: '2026',
-    previewImage: '/media/previews/options-desk.png',
+    previewDark: '/media/previews/options-desk-dark.png',
+    previewLight: '/media/previews/options-desk-light.png',
     previewAlt: 'Options Desk analytical pricer and live SPX implied volatility smile plot',
     liveDemoLabel: 'Adjust spot, strike, vol, and DTE live, inspect the SPX IV smile, or compare 1 bp vs 5 bp',
     designColor: '#7ea8dc',
+    designColorLight: '#2b5d9e',
     particleShape: 'options',
     githubUrl: 'https://github.com/SOUP0821/options-desk',
     metric: '31 tests · 58/59 SPX quotes solved',
@@ -328,10 +338,12 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     tags: ['Python', 'FinBERT', 'NLP', 'Time Series'],
     period: 'Apr 2026',
     year: '2026',
-    previewImage: '/media/previews/kalshi-nlp.png',
+    previewDark: '/media/previews/kalshi-nlp-dark.png',
+    previewLight: '/media/previews/kalshi-nlp-light.png',
     previewAlt: 'Kalshi NLP lead-lag alignment plot comparing contract prices and FinBERT sentiment',
     liveDemoLabel: 'Shift lag windows (-2 to +2) and switch between FinBERT and Naive Bayes',
     designColor: '#d6b16e',
+    designColorLight: '#966b19',
     particleShape: 'kalshi',
     githubUrl: 'https://github.com/SOUP0821/nlp-prediction-markets',
     metric: '11 Kalshi markets · 12h windows',
@@ -343,27 +355,29 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     name: 'Proximity',
     category: 'Mobile & 3D',
     role: 'Creator',
-    tagline: 'Privacy-first peer radar app in Expo and React Native with a 3D compass and BLE fallback.',
+    tagline: 'Privacy-first peer radar app in Expo and React Native with a brass 3D compass and BLE fallback.',
     summary:
-      'Mobile app for shareable friend circles with Live, Fuzzy, and Ghost privacy modes, a magnetometer-driven 3D compass pointing toward teammates and pins, QR circle invites, and offline Bluetooth proximity fallback when cell service drops.',
+      'Mobile app for shareable friend circles with Live, Fuzzy, and Ghost privacy modes, a magnetometer-driven 3D compass instrument with four faces (Night field, Harbor, Ember, Moss), QR circle invites, and offline Bluetooth proximity fallback when cell service drops.',
     notes: [
       'Built with Expo Router, React Native, TypeScript, Supabase Realtime, Expo Location, Expo Sensors, and haptics.',
-      'Includes dedicated test suites for haversine geometry, altitude math, location integrity, invite links, and unit formatting.',
+      'Includes seven dedicated test suites for haversine geometry, altitude math, location integrity, invite links, and unit formatting.',
       'Adapts UI feel per platform: translucent blurred HUD chrome on iOS and elevated crisp surfaces on Android.',
     ],
     results: [
       { value: '7 suites', label: 'Geo, altitude & link tests' },
-      { value: '3 modes', label: 'Live, Fuzzy, and Ghost' },
+      { value: '4 faces', label: 'Night, Harbor, Ember, Moss' },
       { value: 'BLE + GPS', label: 'Offline proximity fallback' },
     ],
     stack: 'Expo · React Native · TypeScript · Supabase · Three.js · Bluetooth',
     tags: ['Expo', 'React Native', 'TypeScript', 'Three.js'],
     period: 'Aug 2026 - Present',
     year: '2026',
-    previewImage: '/media/previews/proximity.png',
-    previewAlt: 'Proximity mobile app screens showing 3D compass and offline Bluetooth mesh status',
+    previewDark: '/media/previews/proximity-dark.png',
+    previewLight: '/media/previews/proximity-light.png',
+    previewAlt: 'Proximity Night Field 3D brass compass and offline Bluetooth circle radar screens',
     liveDemoLabel: 'Rotate heading and toggle between GPS online and offline BLE fallback',
-    designColor: '#d68d7c',
+    designColor: '#e4b84a',
+    designColorLight: '#b5841f',
     particleShape: 'proximity',
     metric: '3D compass · Offline BLE proximity',
   },
@@ -422,19 +436,6 @@ export const ARCHIVE_REPOS: ArchiveRepo[] = [
 
 export const EXPERIENCE_TIMELINE: TimelineItem[] = [
   {
-    id: 'exp-uw',
-    role: 'B.S. in Data Science, Certificate in Computer Sciences',
-    org: 'University of Wisconsin-Madison',
-    period: '2023 - May 2027',
-    location: 'UW-Madison',
-    summary:
-      'Coursework in Neural Networks, Computer Graphics, Machine Organization, Data Structures, Data Science Modeling, Probability, and Linear Algebra.',
-    bullets: [
-      'Core coursework: Neural Networks, Computer Graphics, Machine Organization, Data Structures, Data Science Modeling.',
-      'Quantitative foundations: Discrete Mathematics (Probability) and Linear Algebra.',
-    ],
-  },
-  {
     id: 'exp-voya',
     role: 'Software Engineering Intern, Workplace Innovation & Technology Engineering (WITE)',
     org: 'Voya Financial',
@@ -475,6 +476,19 @@ export const EXPERIENCE_TIMELINE: TimelineItem[] = [
       'Used R and Python to validate statistical trends and automate data preprocessing pipelines.',
     ],
   },
+  {
+    id: 'exp-uw',
+    role: 'B.S. in Data Science, Certificate in Computer Sciences',
+    org: 'University of Wisconsin-Madison',
+    period: '2023 - May 2027',
+    location: 'UW-Madison',
+    summary:
+      'Coursework in Neural Networks, Computer Graphics, Machine Organization, Data Structures, Data Science Modeling, Probability, and Linear Algebra.',
+    bullets: [
+      'Core coursework: Neural Networks, Computer Graphics, Machine Organization, Data Structures, Data Science Modeling.',
+      'Quantitative foundations: Discrete Mathematics (Probability) and Linear Algebra.',
+    ],
+  },
 ];
 
 export const CERTIFICATIONS = [
@@ -483,7 +497,6 @@ export const CERTIFICATIONS = [
   { name: 'Machine Learning & Generative AI Completion', issuer: 'Google Skills / DeepMind' },
 ];
 
-// Real Oct 23, 2026 SPX chain slice (Spot: 7623.68, 31 DTE, r = 4.11%, q = 0.50%)
 export const SPX_SMILE_POINTS: SpxChainPoint[] = [
   { option: 'put', strike: 6200, last: 8.8, iv: 38.21, delta: -0.026, gamma: 0.00007, vega: 135.1 },
   { option: 'put', strike: 6500, last: 13.3, iv: 33.33, delta: -0.043, gamma: 0.00012, vega: 201.2 },

@@ -11,14 +11,17 @@ const isResume = pathname.startsWith('/resume');
   <div class="eng-wrap site-nav__inner">
     <a
       href="/"
-      class="text-[14px] font-semibold tracking-[-0.02em] text-[var(--fg)] no-underline whitespace-nowrap shrink-0"
+      class="text-[14px] font-semibold tracking-[-0.02em] text-[var(--fg)] no-underline whitespace-nowrap shrink-0 hover:opacity-75 transition-opacity"
     >
-      <span>{PROFILE.shortName}</span><span class="hidden min-[420px]:inline"> Nannapaneni</span>
+      <span>{PROFILE.shortName}</span><span class="hidden min-[440px]:inline"> Nannapaneni</span>
     </a>
 
-    <nav class="flex items-center gap-1 sm:gap-1.5 shrink-0" aria-label="Primary navigation">
-      <a href="/#work" class="nav-link hidden sm:inline-flex">
+    <nav class="flex items-center gap-0.5 sm:gap-1 shrink-0" aria-label="Primary navigation">
+      <a href="/#projects" class="nav-link hidden sm:inline-flex">
         Projects
+      </a>
+      <a href="/#work" class="nav-link hidden sm:inline-flex">
+        Work
       </a>
       <a href="/#skills" class="nav-link hidden md:inline-flex">
         Skills
@@ -28,14 +31,13 @@ const isResume = pathname.startsWith('/resume');
       </a>
       <a
         href="/design"
-        class="ui-glass-pill !py-1 !px-2.5 sm:!px-3 !text-[12px] sm:!text-[12.5px]"
-        data-magnetic
-        aria-label="Open UI/UX Design view"
+        class="ui-glass-pill !py-1 !px-2.5 sm:!px-3 !text-[12px] sm:!text-[12.5px] ml-0.5"
+        aria-label="Switch to UI/UX Design view"
       >
         <span>Design</span>
-        <ArrowUpRight size={12} stroke-width={2} aria-hidden="true" />
+        <ArrowUpRight size={12} stroke-width={2} class="icon-ne" aria-hidden="true" />
       </a>
-      <div class="ml-0.5 flex items-center">
+      <div class="ml-1 flex items-center">
         <ModeToggle showLabel={false} />
       </div>
     </nav>

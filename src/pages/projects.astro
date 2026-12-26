@@ -18,7 +18,7 @@ import { ARCHIVE_REPOS, FEATURED_PROJECTS, PROFILE } from '@/lib/portfolio';
       </a>
       <a href="/design" class="ui-glass-pill !text-[12.5px]">
         <span>Open Design view</span>
-        <ArrowUpRight size={13} aria-hidden="true" />
+        <ArrowUpRight size={13} class="icon-ne" aria-hidden="true" />
       </a>
     </div>
 
@@ -28,7 +28,8 @@ import { ARCHIVE_REPOS, FEATURED_PROJECTS, PROFILE } from '@/lib/portfolio';
       {FEATURED_PROJECTS.map((project) => (
         <button type="button" class="proj-card group" data-open-project={project.slug}>
           <div class="proj-card__media">
-            <img src={project.previewImage} alt={project.previewAlt} loading="lazy" />
+            <img src={project.previewDark} alt={project.previewAlt} class="theme-img--dark" loading="lazy" />
+            <img src={project.previewLight} alt={project.previewAlt} class="theme-img--light" loading="lazy" />
           </div>
           <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4">
             <div>
@@ -55,7 +56,7 @@ import { ARCHIVE_REPOS, FEATURED_PROJECTS, PROFILE } from '@/lib/portfolio';
     </div>
 
     <section class="mt-14 pt-10 border-t border-[var(--line)]">
-      <h2 class="text-[1.15rem] font-semibold text-[var(--fg)] mb-4">More work</h2>
+      <h2 class="text-[1.15rem] font-semibold text-[var(--fg)] mb-4">Other projects</h2>
       <div class="rounded-[var(--radius-card)] border border-[var(--line)] frosted-surface divide-y divide-[var(--line)] overflow-hidden">
         {ARCHIVE_REPOS.map((repo) => (
           <a

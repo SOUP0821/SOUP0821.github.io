@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @import "./tokens.css";
 
+/* Seamless Cross-Document View Transitions between Engineering (/) and Design (/design) */
+@view-transition {
+  navigation: auto;
+}
+
 @layer base {
   *, *::before, *::after {
     box-sizing: border-box;
@@ -41,12 +46,12 @@
   }
 
   ::selection {
-    background: var(--fg);
-    color: var(--bg);
+    background: color-mix(in srgb, var(--violet) 32%, transparent);
+    color: var(--fg);
   }
 
   :focus-visible {
-    outline: 2px solid var(--fg);
+    outline: 2px solid color-mix(in srgb, var(--fg) 75%, transparent);
     outline-offset: 2px;
   }
 
@@ -84,22 +89,53 @@
 }
 
 /* ==========================================================================
-   Integrated Radial View Transition for Dark / Light Mode Toggle
+   Seamless Page Dissolve + Integrated Radial Mode Wave View Transitions
    ========================================================================== */
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation: none;
   mix-blend-mode: normal;
 }
 
 ::view-transition-old(root) {
-  z-index: 1;
+  animation: route-vt-out 220ms var(--ease-out) both;
 }
 
 ::view-transition-new(root) {
+  animation: route-vt-in 280ms var(--ease-out) both;
+}
+
+@keyframes route-vt-out {
+  from {
+    opacity: 1;
+    filter: blur(0px);
+  }
+  to {
+    opacity: 0;
+    filter: blur(5px);
+  }
+}
+
+@keyframes route-vt-in {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+  }
+}
+
+/* Radial wipe applies ONLY during Mode toggle (not route navigation) */
+html.is-theme-vt::view-transition-old(root) {
+  animation: none;
+  z-index: 1;
+}
+
+html.is-theme-vt::view-transition-new(root) {
   z-index: 2;
-  animation: theme-radial-reveal 280ms var(--ease-out) both;
+  animation: theme-radial-reveal 300ms var(--ease-out) both;
 }
 
 @keyframes theme-radial-reveal {
@@ -109,6 +145,22 @@
   to {
     clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 50%));
   }
+}
+
+/* ==========================================================================
+   Theme-Adaptive Dark / Light Screenshot Switching (Zero JS Flicker)
+   ========================================================================== */
+
+.theme-img--light {
+  display: none !important;
+}
+
+[data-theme='light'] .theme-img--dark {
+  display: none !important;
+}
+
+[data-theme='light'] .theme-img--light {
+  display: block !important;
 }
 
 /* ==========================================================================
@@ -128,24 +180,6 @@
   -webkit-backdrop-filter: blur(22px) saturate(190%);
 }
 
-.liquid-glass--interactive {
-  transition:
-    background 180ms ease,
-    border-color 180ms ease,
-    box-shadow 200ms ease,
-    transform 150ms var(--ease-out);
-}
-
-.liquid-glass--interactive:active {
-  transform: scale(0.97);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .liquid-glass--interactive:hover {
-    background: var(--glass-bg-hover);
-  }
-}
-
 /* ==========================================================================
    Layout Containers & Translucent Floating Chrome
    ========================================================================== */
@@ -159,15 +193,6 @@
   padding-inline: clamp(16px, 4vw, 32px);
 }
 
-.case-wrap {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  max-width: 1120px;
-  margin-inline: auto;
-  padding-inline: clamp(16px, 4vw, 40px);
-}
-
 .frosted-surface {
   background: var(--surface);
   backdrop-filter: blur(18px) saturate(145%);
@@ -179,7 +204,7 @@
   top: 0;
   z-index: 40;
   height: var(--nav-h);
-  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
   backdrop-filter: blur(20px) saturate(170%);
   -webkit-backdrop-filter: blur(20px) saturate(170%);
   border-bottom: 1px solid var(--line);
@@ -282,7 +307,7 @@
     inset 0 1px 1px rgba(255, 255, 255, 0.9),
     0 2px 5px rgba(0, 0, 0, 0.35);
   transform: translateX(0);
-  transition: transform 320ms var(--ease-spring), background 220ms ease;
+  transition: transform 300ms var(--ease-spring), background 220ms ease;
 }
 
 [data-theme='light'] .mode-toggle__thumb {
@@ -294,7 +319,7 @@
 }
 
 /* ==========================================================================
-   Buttons, Chips & Interactive Preview Plates
+   Clean Tactile Buttons & Hover Polish (No Wobbly Magnetic Drift)
    ========================================================================== */
 
 .ui-btn {
@@ -316,20 +341,33 @@
   white-space: nowrap;
   cursor: pointer;
   transition:
-    background-color 160ms ease,
-    border-color 160ms ease,
-    color 160ms ease,
-    transform 140ms var(--ease-out);
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 200ms ease,
+    transform 150ms var(--ease-out);
+}
+
+.ui-btn svg {
+  transition: transform 180ms var(--ease-out);
 }
 
 .ui-btn:active {
-  transform: scale(0.97);
+  transform: scale(0.975);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .ui-btn:hover {
     background: var(--surface-2);
-    border-color: var(--fg-dim);
+    border-color: color-mix(in srgb, var(--fg) 36%, transparent);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+    transform: translateY(-1px);
+  }
+  .ui-btn:hover svg.icon-ne {
+    transform: translate(1.5px, -1.5px);
+  }
+  .ui-btn:hover svg.icon-e {
+    transform: translateX(2px);
   }
 }
 
@@ -346,6 +384,8 @@
     background: var(--accent-bright);
     border-color: var(--accent-bright);
     color: var(--on-accent);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    transform: translateY(-1px);
   }
 }
 
@@ -375,16 +415,27 @@
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 180ms ease, border-color 180ms ease, transform 140ms var(--ease-out);
+  transition: background 180ms ease, border-color 180ms ease, transform 150ms var(--ease-out);
+}
+
+.ui-glass-pill svg {
+  transition: transform 180ms var(--ease-out);
 }
 
 .ui-glass-pill:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .ui-glass-pill:hover {
     background: var(--glass-bg-hover);
+    transform: translateY(-1px);
+  }
+  .ui-glass-pill:hover svg.icon-ne {
+    transform: translate(1.5px, -1.5px);
+  }
+  .ui-glass-pill:hover svg.icon-e {
+    transform: translateX(2px);
   }
 }
 
@@ -436,7 +487,7 @@
 }
 
 /* ==========================================================================
-   Project Preview Cards (Translucent Frosted Stage Over Ambient ASCII)
+   Project Preview Cards (Adaptive Dark/Light Framing, Uncropped)
    ========================================================================== */
 
 .proj-card {
@@ -455,7 +506,7 @@
   cursor: pointer;
   transition:
     border-color 220ms ease,
-    transform 280ms var(--ease-expo),
+    transform 260ms var(--ease-expo),
     box-shadow 260ms ease,
     background-color 200ms ease;
 }
@@ -464,7 +515,7 @@
   position: relative;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  background: #0e1015;
+  background: var(--ground);
   border-bottom: 1px solid var(--line);
 }
 
@@ -480,15 +531,15 @@
   .proj-card:hover {
     border-color: var(--line-strong);
     transform: translateY(-3px);
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.22);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.18);
   }
   .proj-card:hover .proj-card__media img {
-    transform: scale(1.032);
+    transform: scale(1.024);
   }
 }
 
 .proj-card:active {
-  transform: scale(0.985);
+  transform: scale(0.988);
 }
 
 .bsm-range {
@@ -497,15 +548,15 @@
   cursor: pointer;
 }
 
-/* RawT-inspired Progressive Blur-Unreveal Scroll Entrances */
+/* Smooth Blur-Unreveal Scroll Entrances */
 html.js-motion [data-reveal] {
   opacity: 0;
-  transform: translate3d(0, 14px, 0);
+  transform: translate3d(0, 12px, 0);
   filter: blur(5px);
   transition:
-    opacity 540ms var(--ease-expo),
-    transform 580ms var(--ease-expo),
-    filter 500ms var(--ease-out);
+    opacity 500ms var(--ease-expo),
+    transform 540ms var(--ease-expo),
+    filter 460ms var(--ease-out);
 }
 
 html.js-motion [data-reveal].is-visible {
@@ -514,9 +565,8 @@ html.js-motion [data-reveal].is-visible {
   filter: blur(0);
 }
 
-/* Subtle background push-back when in-page Project Sheet opens */
 #main-content {
-  transition: transform 380ms var(--ease-spring), filter 320ms ease;
+  transition: transform 360ms var(--ease-spring), filter 300ms ease;
   transform-origin: center top;
 }
 

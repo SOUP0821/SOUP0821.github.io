@@ -1,54 +1,113 @@
 ---
-// Interactive Proximity 3D Compass + Offline Bluetooth Fallback Plate
+// Interactive Proximity Night Field Brass 3D Compass + Offline BLE Fallback Plate
+const ticks = Array.from({ length: 72 }, (_, i) => {
+  const deg = i * 5;
+  const rad = (deg * Math.PI) / 180;
+  const major = deg % 90 === 0;
+  const mid = deg % 30 === 0;
+  const rOuter = 94;
+  const rInner = major ? 80 : mid ? 85 : 89;
+  return {
+    x1: (110 + Math.sin(rad) * rOuter).toFixed(1),
+    y1: (110 - Math.cos(rad) * rOuter).toFixed(1),
+    x2: (110 + Math.sin(rad) * rInner).toFixed(1),
+    y2: (110 - Math.cos(rad) * rInner).toFixed(1),
+    major,
+    mid,
+  };
+});
 ---
 
-<div class="rounded-[4px] overflow-hidden border border-[var(--line)] bg-[var(--stage)]" data-prox-plate>
+<div class="rounded-[10px] overflow-hidden border border-[var(--line)] bg-[var(--stage)]" data-prox-plate>
   <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-[var(--line)]">
-    <div class="flex items-center gap-1.5">
-      <button type="button" class="ed-chip is-active" data-px-sig="online">Cell Online</button>
-      <button type="button" class="ed-chip" data-px-sig="ble">No Cell · BLE</button>
+    <div class="flex flex-wrap items-center gap-1.5">
+      <button type="button" class="ed-chip is-active" data-px-sig="online">Live GPS</button>
+      <button type="button" class="ed-chip" data-px-sig="ble">Offline BLE</button>
     </div>
-    <span class="mono text-[10.5px] text-[var(--fg-dim)]" data-px-deg>042° NE</span>
+    <span class="mono text-[11px] text-[var(--fg-muted)]" data-px-deg>042° NE · 14 m</span>
   </div>
 
-  <div class="p-4 sm:p-5 space-y-3">
-    <div class="rounded-[4px] border border-[var(--line)] bg-[var(--ground)] p-3 flex items-center justify-center">
-      <svg viewBox="0 0 360 176" fill="none" class="w-full max-w-[340px] h-auto block">
-        <ellipse cx="180" cy="92" rx="134" ry="58" stroke="var(--coral)" stroke-opacity="0.28" stroke-dasharray="4 4" />
-        <ellipse cx="180" cy="92" rx="88" ry="38" stroke="var(--coral)" stroke-opacity="0.52" />
-        <ellipse cx="180" cy="92" rx="44" ry="19" fill="var(--coral)" fill-opacity="0.1" stroke="var(--fg)" stroke-opacity="0.45" />
-        <g data-px-needle transform="rotate(42 180 92)">
-          <polygon points="180,34 194,96 180,86 166,96" fill="var(--coral)" stroke="var(--fg)" stroke-width="1.1" />
+  <div class="p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
+    <div class="sm:col-span-6 flex justify-center">
+      <svg viewBox="0 0 220 226" fill="none" class="w-full max-w-[230px] h-auto block">
+        <defs>
+          <radialGradient id="px-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="var(--amber)" stop-opacity="0.28" />
+            <stop offset="100%" stop-color="var(--amber)" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <ellipse cx="110" cy="214" rx="74" ry="8" fill="currentColor" fill-opacity="0.12" />
+        <circle cx="110" cy="110" r="102" fill="var(--ground)" stroke="var(--amber)" stroke-opacity="0.55" stroke-width="2" />
+        <circle cx="110" cy="110" r="95" fill="none" stroke="var(--line-strong)" stroke-width="1" />
+        <circle cx="110" cy="110" r="62" fill="none" stroke="var(--line)" stroke-dasharray="3 4" />
+        <circle cx="110" cy="110" r="34" fill="none" stroke="var(--line)" />
+        {ticks.map((t) => (
+          <line
+            x1={t.x1}
+            y1={t.y1}
+            x2={t.x2}
+            y2={t.y2}
+            stroke={t.major ? 'var(--amber)' : 'var(--fg-dim)'}
+            stroke-opacity={t.major ? '0.95' : t.mid ? '0.55' : '0.25'}
+            stroke-width={t.major ? '2' : '1'}
+          />
+        ))}
+        <text x="110" y="42" text-anchor="middle" fill="var(--amber)" font-size="10.5" font-weight="700" font-family="var(--font-mono)">N</text>
+        <text x="180" y="114" text-anchor="middle" fill="var(--fg-dim)" font-size="9.5" font-family="var(--font-mono)">E</text>
+        <text x="110" y="184" text-anchor="middle" fill="var(--fg-dim)" font-size="9.5" font-family="var(--font-mono)">S</text>
+        <text x="40" y="114" text-anchor="middle" fill="var(--fg-dim)" font-size="9.5" font-family="var(--font-mono)">W</text>
+        <circle cx="110" cy="110" r="56" fill="url(#px-glow)" />
+        <circle cx="152" cy="68" r="5" fill="var(--mint)" stroke="var(--ground)" stroke-width="1.5" />
+        <g data-px-needle transform="rotate(42 110 110)">
+          <polygon points="110,32 121,110 110,98" fill="var(--amber)" />
+          <polygon points="110,32 99,110 110,98" fill="var(--amber)" fill-opacity="0.72" />
+          <polygon points="110,152 117,110 110,117 103,110" fill="var(--fg-dim)" fill-opacity="0.45" />
+          <circle cx="110" cy="110" r="5.5" fill="var(--ground)" stroke="var(--amber)" stroke-width="2" />
         </g>
-        <circle cx="256" cy="68" r="4.5" fill="var(--mint)" />
-        <text x="266" y="72" fill="var(--mint)" font-size="9" font-family="var(--font-mono)" data-px-a>PIN · 180M</text>
-        <circle cx="116" cy="116" r="4.5" fill="var(--sky)" />
-        <text x="58" y="120" fill="var(--sky)" font-size="9" font-family="var(--font-mono)" data-px-b>PEER · 14M</text>
       </svg>
     </div>
 
-    <div>
-      <div class="flex justify-between mono text-[10.5px] text-[var(--fg-dim)] mb-1">
-        <label for="px-heading-slider">Rotate Device Heading</label>
-        <span data-px-status>GPS + Magnetometer</span>
+    <div class="sm:col-span-6 space-y-4">
+      <div class="divide-y divide-[var(--line)] border-y border-[var(--line)] mono text-[12px]">
+        <div class="py-2.5 flex justify-between gap-2">
+          <span class="text-[var(--fg-dim)]">Target</span>
+          <span class="text-[var(--fg)]" data-px-a>Maya · 14 m (1 floor up)</span>
+        </div>
+        <div class="py-2.5 flex justify-between gap-2">
+          <span class="text-[var(--fg-dim)]">Signal</span>
+          <span class="text-[var(--mint)]" data-px-status>GPS + Magnetometer</span>
+        </div>
+        <div class="py-2.5 flex justify-between gap-2">
+          <span class="text-[var(--fg-dim)]">Fallback</span>
+          <span class="text-[var(--fg)]" data-px-b>Camp Pin · 180 m</span>
+        </div>
       </div>
-      <input id="px-heading-slider" type="range" min="0" max="359" step="1" value="42" class="bsm-range" data-px-slider />
+
+      <div>
+        <div class="flex justify-between mono text-[11px] text-[var(--fg-muted)] mb-1.5">
+          <label for="px-heading-slider">Rotate device heading</label>
+          <span data-px-bearing>042° NE</span>
+        </div>
+        <input id="px-heading-slider" type="range" min="0" max="359" step="1" value="42" class="bsm-range" data-px-slider />
+      </div>
     </div>
   </div>
 </div>
 
 <script>
-  const plate = document.querySelector<HTMLElement>('[data-prox-plate]');
-  if (plate) {
+  document.querySelectorAll<HTMLElement>('[data-prox-plate]').forEach((plate) => {
     const slider = plate.querySelector<HTMLInputElement>('[data-px-slider]');
     const needle = plate.querySelector<SVGGElement>('[data-px-needle]');
     const degEl = plate.querySelector<HTMLElement>('[data-px-deg]');
+    const bearEl = plate.querySelector<HTMLElement>('[data-px-bearing]');
     const card = (d: number) => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(d / 45) % 8];
 
     slider?.addEventListener('input', () => {
       const deg = Number(slider.value);
-      needle?.setAttribute('transform', `rotate(${deg} 180 92)`);
-      if (degEl) degEl.textContent = `${String(deg).padStart(3, '0')}° ${card(deg)}`;
+      const label = `${String(deg).padStart(3, '0')}° ${card(deg)}`;
+      needle?.setAttribute('transform', `rotate(${deg} 110 110)`);
+      if (degEl) degEl.textContent = `${label} · 14 m`;
+      if (bearEl) bearEl.textContent = label;
     });
 
     plate.querySelectorAll<HTMLButtonElement>('[data-px-sig]').forEach((btn) => {
@@ -56,12 +115,12 @@
         const ble = btn.dataset.pxSig === 'ble';
         plate.querySelectorAll<HTMLButtonElement>('[data-px-sig]').forEach((b) => b.classList.toggle('is-active', b === btn));
         const st = plate.querySelector<HTMLElement>('[data-px-status]');
-        const a = plate.querySelector<SVGTextElement>('[data-px-a]');
-        const b = plate.querySelector<SVGTextElement>('[data-px-b]');
+        const a = plate.querySelector<HTMLElement>('[data-px-a]');
+        const b = plate.querySelector<HTMLElement>('[data-px-b]');
         if (st) st.textContent = ble ? 'Offline BLE RSSI Mesh' : 'GPS + Magnetometer';
-        if (a) a.textContent = ble ? 'PIN · CACHED' : 'PIN · 180M';
-        if (b) b.textContent = ble ? 'BLE -62dBm' : 'PEER · 14M';
+        if (a) a.textContent = ble ? 'Maya · -61 dBm (~14 m)' : 'Maya · 14 m (1 floor up)';
+        if (b) b.textContent = ble ? 'Camp Pin · Cached GPS' : 'Camp Pin · 180 m';
       });
     });
-  }
+  });
 </script>

@@ -40,35 +40,35 @@ import {
       </p>
 
       <div class="mt-6 flex flex-wrap items-center gap-2.5" data-hero-rise>
-        <a href={PROFILE.githubUrl} target="_blank" rel="noopener noreferrer" class="ui-btn" data-magnetic>
+        <a href={PROFILE.githubUrl} target="_blank" rel="noopener noreferrer" class="ui-btn">
           <span>GitHub</span>
-          <ArrowUpRight size={14} stroke-width={2} aria-hidden="true" />
+          <ArrowUpRight size={14} stroke-width={2} class="icon-ne" aria-hidden="true" />
         </a>
-        <a href={PROFILE.linkedinUrl} target="_blank" rel="noopener noreferrer" class="ui-btn" data-magnetic>
+        <a href={PROFILE.linkedinUrl} target="_blank" rel="noopener noreferrer" class="ui-btn">
           <span>LinkedIn</span>
-          <ArrowUpRight size={14} stroke-width={2} aria-hidden="true" />
+          <ArrowUpRight size={14} stroke-width={2} class="icon-ne" aria-hidden="true" />
         </a>
-        <a href="/resume" class="ui-btn" data-magnetic>
+        <a href="/resume" class="ui-btn">
           <span>Resume</span>
         </a>
-        <a href={`mailto:${PROFILE.email}`} class="ui-btn" data-magnetic>
+        <a href={`mailto:${PROFILE.email}`} class="ui-btn">
           <Mail size={14} stroke-width={1.9} aria-hidden="true" />
           <span>Email</span>
         </a>
-        <a href="/design" class="ui-glass-pill !min-h-[36px] !px-4 sm:ml-auto" data-magnetic>
+        <a href="/design" class="ui-glass-pill !min-h-[36px] !px-4 sm:ml-auto">
           <span>UI/UX Design view</span>
-          <ArrowRight size={14} stroke-width={2} aria-hidden="true" />
+          <ArrowRight size={14} stroke-width={2} class="icon-e" aria-hidden="true" />
         </a>
       </div>
     </section>
 
     <!-- =======================================================================
-         PROJECTS: Screenshot Preview Cards -> Smooth In-Page Sheet
+         PROJECTS: Adaptive Dark & Light Screenshots -> Smooth In-Page Sheet
          ======================================================================= -->
-    <section id="work" class="pt-10 border-t border-[var(--line)]">
+    <section id="projects" class="pt-10 border-t border-[var(--line)]">
       <div class="flex items-baseline justify-between gap-4 mb-6">
         <h2 class="text-[1.2rem] font-semibold text-[var(--fg)]">Projects</h2>
-        <span class="mono text-[12px] text-[var(--fg-dim)]">Select a project for interactive preview</span>
+        <span class="mono text-[12px] text-[var(--fg-dim)]">Select any card to inspect live</span>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -81,8 +81,15 @@ import {
           >
             <div class="proj-card__media">
               <img
-                src={project.previewImage}
+                src={project.previewDark}
                 alt={project.previewAlt}
+                class="theme-img--dark"
+                loading={index < 2 ? 'eager' : 'lazy'}
+              />
+              <img
+                src={project.previewLight}
+                alt={project.previewAlt}
+                class="theme-img--light"
                 loading={index < 2 ? 'eager' : 'lazy'}
               />
             </div>
@@ -115,36 +122,50 @@ import {
           </button>
         ))}
       </div>
-    </section>
 
-    <!-- =======================================================================
-         SKILLS: Complete Verified Stack Across Local AI, Systems, Web & Quant
-         ======================================================================= -->
-    <section id="skills" class="mt-16 pt-10 border-t border-[var(--line)]" data-reveal>
-      <h2 class="text-[1.2rem] font-semibold text-[var(--fg)] mb-6">Skills</h2>
-
-      <div class="rounded-[var(--radius-card)] border border-[var(--line)] frosted-surface divide-y divide-[var(--line)]">
-        {SKILL_GROUPS.map((group) => (
-          <div class="p-4 sm:px-5 sm:py-4 grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-4 items-baseline">
-            <h3 class="sm:col-span-3 mono text-[11.5px] text-[var(--fg-muted)] font-medium">
-              {group.label}
-            </h3>
-            <div class="sm:col-span-9 flex flex-wrap gap-1.5">
-              {group.items.map((item) => (
-                <span class="ui-tag !text-[12px] !py-1 !px-2.5">{item}</span>
-              ))}
+      <!-- Compact Other Projects Index -->
+      <div class="mt-8 rounded-[var(--radius-card)] border border-[var(--line)] frosted-surface divide-y divide-[var(--line)] overflow-hidden" data-reveal>
+        <div class="px-4 py-2.5 sm:px-5 flex items-center justify-between bg-[color-mix(in_srgb,var(--fg)_2%,transparent)]">
+          <span class="mono text-[11px] uppercase tracking-[0.06em] text-[var(--fg-dim)]">Other projects</span>
+          <a
+            href={PROFILE.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mono text-[11px] inline-flex items-center gap-1 text-[var(--fg-muted)] hover:text-[var(--fg)] no-underline transition-colors"
+          >
+            <span>github.com/SOUP0821</span>
+            <ArrowUpRight size={12} aria-hidden="true" />
+          </a>
+        </div>
+        {ARCHIVE_REPOS.map((repo) => (
+          <a
+            href={repo.href}
+            target={repo.external ? '_blank' : undefined}
+            rel={repo.external ? 'noopener noreferrer' : undefined}
+            class="group px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-4 no-underline hover:bg-[var(--accent-tint)] transition-colors"
+          >
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                <span class="text-[14.5px] font-medium text-[var(--fg)]">{repo.title}</span>
+                <span class="mono text-[11px] text-[var(--fg-dim)]">{repo.stack}</span>
+              </div>
+              <p class="mt-0.5 text-[13px] text-[var(--fg-muted)] leading-snug">{repo.summary}</p>
             </div>
-          </div>
+            <div class="flex items-center gap-2 shrink-0 mono text-[11.5px] text-[var(--fg-dim)]">
+              <span>{repo.year}</span>
+              <ArrowUpRight size={13} class="text-[var(--fg-muted)] group-hover:text-[var(--fg)] transition-colors" aria-hidden="true" />
+            </div>
+          </a>
         ))}
       </div>
     </section>
 
     <!-- =======================================================================
-         EXPERIENCE & EDUCATION
+         WORK: Internships, Education & Certifications
          ======================================================================= -->
-    <section id="experience" class="mt-16 pt-10 border-t border-[var(--line)]" data-reveal>
+    <section id="work" class="mt-16 pt-10 border-t border-[var(--line)]" data-reveal>
       <div class="flex items-baseline justify-between gap-4 mb-5">
-        <h2 class="text-[1.2rem] font-semibold text-[var(--fg)]">Experience</h2>
+        <h2 class="text-[1.2rem] font-semibold text-[var(--fg)]">Work</h2>
         <a
           href="/resume"
           class="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors no-underline"
@@ -181,42 +202,23 @@ import {
     </section>
 
     <!-- =======================================================================
-         OTHER WORK & HARDWARE / UTILITIES
+         SKILLS: Complete Verified Stack Across Local AI, Systems, Web & Quant
          ======================================================================= -->
-    <section id="archive" class="mt-16 pt-10 border-t border-[var(--line)]" data-reveal>
-      <div class="flex items-baseline justify-between gap-4 mb-5">
-        <h2 class="text-[1.2rem] font-semibold text-[var(--fg)]">More work</h2>
-        <a
-          href={PROFILE.githubUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-1 text-[13px] text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors no-underline"
-        >
-          <span>github.com/SOUP0821</span>
-          <ArrowUpRight size={13} aria-hidden="true" />
-        </a>
-      </div>
+    <section id="skills" class="mt-16 pt-10 border-t border-[var(--line)]" data-reveal>
+      <h2 class="text-[1.2rem] font-semibold text-[var(--fg)] mb-6">Skills</h2>
 
-      <div class="rounded-[var(--radius-card)] border border-[var(--line)] frosted-surface divide-y divide-[var(--line)] overflow-hidden">
-        {ARCHIVE_REPOS.map((repo) => (
-          <a
-            href={repo.href}
-            target={repo.external ? '_blank' : undefined}
-            rel={repo.external ? 'noopener noreferrer' : undefined}
-            class="group px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-4 no-underline hover:bg-[var(--accent-tint)] transition-colors"
-          >
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                <span class="text-[14.5px] font-medium text-[var(--fg)]">{repo.title}</span>
-                <span class="mono text-[11px] text-[var(--fg-dim)]">{repo.stack}</span>
-              </div>
-              <p class="mt-0.5 text-[13px] text-[var(--fg-muted)] leading-snug">{repo.summary}</p>
+      <div class="rounded-[var(--radius-card)] border border-[var(--line)] frosted-surface divide-y divide-[var(--line)]">
+        {SKILL_GROUPS.map((group) => (
+          <div class="p-4 sm:px-5 sm:py-4 grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-4 items-baseline">
+            <h3 class="sm:col-span-3 mono text-[11.5px] text-[var(--fg-muted)] font-medium">
+              {group.label}
+            </h3>
+            <div class="sm:col-span-9 flex flex-wrap gap-1.5">
+              {group.items.map((item) => (
+                <span class="ui-tag !text-[12px] !py-1 !px-2.5">{item}</span>
+              ))}
             </div>
-            <div class="flex items-center gap-2 shrink-0 mono text-[11.5px] text-[var(--fg-dim)]">
-              <span>{repo.year}</span>
-              <ArrowUpRight size={13} class="text-[var(--fg-muted)] group-hover:text-[var(--fg)] transition-colors" aria-hidden="true" />
-            </div>
-          </a>
+          </div>
         ))}
       </div>
     </section>

@@ -76,7 +76,7 @@ const slugsJson = JSON.stringify(FEATURED_PROJECTS.map((p) => p.slug));
                   class="ui-btn ui-btn--solid !min-h-[34px] !text-[13px]"
                 >
                   <span>View on GitHub</span>
-                  <ArrowUpRight size={14} stroke-width={2} aria-hidden="true" />
+                  <ArrowUpRight size={14} stroke-width={2} class="icon-ne" aria-hidden="true" />
                 </a>
               ) : (
                 <span class="mono text-[11.5px] text-[var(--fg-dim)]">Private repository</span>
@@ -99,9 +99,34 @@ const slugsJson = JSON.stringify(FEATURED_PROJECTS.map((p) => p.slug));
             {project.slug === 'proximity' && <ProximityPlate />}
           </section>
 
-          <!-- Authentic Screenshot / Extra Comparison -->
+          <!-- Clean Hairline-Separated Measured Metrics (Zero Boxes) -->
+          <section class="mt-7 pt-5 pb-5 border-y border-[var(--line)]">
+            <dl class="m-0 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[var(--line)]">
+              {project.results.map((r, i) => (
+                <div class={`${i === 0 ? 'pb-3.5 sm:pb-0 sm:pr-5' : i === 1 ? 'py-3.5 sm:py-0 sm:px-5' : 'pt-3.5 sm:pt-0 sm:pl-5'}`}>
+                  <dt class="mono text-[11px] uppercase tracking-[0.06em] text-[var(--fg-dim)]">{r.label}</dt>
+                  <dd class="m-0 mt-1 mono text-[1.25rem] font-semibold tracking-[-0.02em] text-[var(--fg)]">{r.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          <!-- Notes -->
+          <section class="mt-7">
+            <h3 class="text-[14.5px] font-semibold text-[var(--fg)] mb-3">How it works</h3>
+            <ul class="m-0 p-0 list-none divide-y divide-[var(--line-subtle)] text-[14px] leading-[1.65] text-[var(--fg-muted)]">
+              {project.notes.map((line) => (
+                <li class="py-2.5 first:pt-0 last:pb-0 flex items-start gap-2.5">
+                  <span class="mono text-[var(--fg-dim)] shrink-0">-</span>
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <!-- Theme-Adaptive Preview / RawT Perspective Capture -->
           {project.extraImage ? (
-            <section class="mt-7">
+            <section class="mt-7 pt-6 border-t border-[var(--line)]">
               <h3 class="text-[14.5px] font-semibold text-[var(--fg)] mb-3">Perspective cleanup capture</h3>
               <figure class="m-0 rounded-[10px] overflow-hidden border border-[var(--line)] bg-[#0e1015]">
                 <img src={project.extraImage.src} alt={project.extraImage.alt} class="w-full h-auto block" loading="lazy" />
@@ -111,38 +136,14 @@ const slugsJson = JSON.stringify(FEATURED_PROJECTS.map((p) => p.slug));
               </figure>
             </section>
           ) : (
-            <section class="mt-7">
-              <h3 class="text-[14.5px] font-semibold text-[var(--fg)] mb-3">Preview</h3>
-              <figure class="m-0 rounded-[10px] overflow-hidden border border-[var(--line)] bg-[#0e1015]">
-                <img src={project.previewImage} alt={project.previewAlt} class="w-full h-auto block" loading="lazy" />
+            <section class="mt-7 pt-6 border-t border-[var(--line)]">
+              <h3 class="text-[14.5px] font-semibold text-[var(--fg)] mb-3">Interface preview</h3>
+              <figure class="m-0 rounded-[10px] overflow-hidden border border-[var(--line)] bg-[var(--ground)]">
+                <img src={project.previewDark} alt={project.previewAlt} class="w-full h-auto theme-img--dark" loading="lazy" />
+                <img src={project.previewLight} alt={project.previewAlt} class="w-full h-auto theme-img--light" loading="lazy" />
               </figure>
             </section>
           )}
-
-          <!-- Notes & Verified Numbers -->
-          <section class="mt-7 pt-6 border-t border-[var(--line)] grid grid-cols-1 md:grid-cols-12 gap-6">
-            <div class="md:col-span-8">
-              <h3 class="text-[14.5px] font-semibold text-[var(--fg)] mb-3">How it works</h3>
-              <ul class="m-0 p-0 list-none space-y-2.5 text-[14px] leading-[1.62] text-[var(--fg-muted)]">
-                {project.notes.map((line) => (
-                  <li class="flex items-start gap-2.5">
-                    <span class="mono text-[var(--fg-dim)] shrink-0 mt-0.5">-</span>
-                    <span>{line}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div class="md:col-span-4 flex flex-col gap-2.5">
-              <h3 class="text-[14.5px] font-semibold text-[var(--fg)] mb-0.5">Measured</h3>
-              {project.results.map((r) => (
-                <div class="rounded-[10px] border border-[var(--line)] bg-[var(--ground)] px-3.5 py-2.5">
-                  <div class="mono text-[16px] font-semibold text-[var(--fg)]">{r.value}</div>
-                  <div class="text-[12px] text-[var(--fg-muted)] mt-0.5">{r.label}</div>
-                </div>
-              ))}
-            </div>
-          </section>
         </article>
       ))}
     </div>
@@ -183,7 +184,7 @@ const slugsJson = JSON.stringify(FEATURED_PROJECTS.map((p) => p.slug));
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     opacity: 0;
-    transition: opacity 280ms var(--ease-out);
+    transition: opacity 260ms var(--ease-out);
   }
 
   [data-theme='light'] .sheet-scrim {
@@ -198,24 +199,24 @@ const slugsJson = JSON.stringify(FEATURED_PROJECTS.map((p) => p.slug));
     position: relative;
     z-index: 1;
     width: 100%;
-    max-width: 920px;
+    max-width: 900px;
     max-height: min(90dvh, 860px);
     display: flex;
     flex-direction: column;
     border-radius: 18px 18px 0 0;
     border: 1px solid var(--glass-border);
-    background: color-mix(in srgb, var(--surface-solid) 94%, transparent);
+    background: color-mix(in srgb, var(--surface-solid) 95%, transparent);
     backdrop-filter: blur(26px) saturate(160%);
     -webkit-backdrop-filter: blur(26px) saturate(160%);
     box-shadow:
       inset 0 1px 0 var(--glass-specular-top),
-      0 30px 90px rgba(0, 0, 0, 0.45);
+      0 30px 90px rgba(0, 0, 0, 0.42);
     overflow: hidden;
     opacity: 0;
-    transform: translate3d(0, 28px, 0) scale(0.965);
+    transform: translate3d(0, 26px, 0) scale(0.97);
     transition:
-      opacity 260ms var(--ease-out),
-      transform 380ms var(--ease-spring);
+      opacity 240ms var(--ease-out),
+      transform 360ms var(--ease-spring);
   }
 
   @media (min-width: 768px) {
@@ -236,7 +237,7 @@ const slugsJson = JSON.stringify(FEATURED_PROJECTS.map((p) => p.slug));
     gap: 12px;
     padding: 12px 18px;
     border-bottom: 1px solid var(--line);
-    background: color-mix(in srgb, var(--surface-solid) 80%, transparent);
+    background: color-mix(in srgb, var(--surface-solid) 82%, transparent);
     flex-shrink: 0;
   }
 
@@ -377,7 +378,6 @@ const slugsJson = JSON.stringify(FEATURED_PROJECTS.map((p) => p.slug));
       }
     });
 
-    // Open automatically if URL arrives with #project=<slug>
     if (window.location.hash.startsWith('#project=')) {
       const slug = window.location.hash.slice('#project='.length);
       if (slugs.includes(slug)) {
