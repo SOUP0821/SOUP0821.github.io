@@ -1,0 +1,22 @@
+---
+export interface Props {
+  showLabel?: boolean;
+  class?: string;
+}
+
+const { showLabel = true, class: className = '' } = Astro.props;
+---
+
+<button
+  type="button"
+  class={`mode-toggle ${showLabel ? '' : 'mode-toggle--compact'} ${className}`}
+  data-mode-toggle
+  role="switch"
+  aria-checked="false"
+  aria-label="Toggle dark and light mode"
+>
+  <span class="mode-toggle__track" aria-hidden="true">
+    <span class="mode-toggle__thumb"></span>
+  </span>
+  {showLabel && <span class="mode-toggle__text">Mode</span>}
+</button>

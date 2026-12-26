@@ -1,0 +1,301 @@
+---
+import { ArrowLeft, ArrowUpRight, Printer } from '@lucide/astro';
+import Layout from '@/layouts/Layout.astro';
+import { CERTIFICATIONS, EXPERIENCE_TIMELINE, PROFILE } from '@/lib/portfolio';
+
+const tracks = [
+  {
+    id: 'swe',
+    label: 'Software Engineering',
+    summary:
+      'Focuses on Rust GPUI systems, Electron and React desktop tooling, Chrome Manifest V3 architecture, mobile 3D compass engineering, and Voya Financial internship QA and triage.',
+    skills: [
+      { group: 'Languages', val: 'Rust, TypeScript, JavaScript, Python, Java, C/C++, SQL, HTML/CSS' },
+      { group: 'Frameworks & Tools', val: 'GPUI, React, Next.js, Astro, Electron, Expo, Node.js, FastAPI, Three.js, Git, Linux, Docker' },
+      { group: 'AI & Systems', val: 'ONNX Runtime, LaMa Inpainting, YOLO v8m, RT-DETR, Whisper, SQLite, Chrome MV3' },
+    ],
+    projects: [
+      {
+        name: 'RawT Translation Studio',
+        period: 'May 2026 - Present',
+        stack: 'Rust, GPUI, Python, ONNX, Chrome MV3, SQLite',
+        bullets: [
+          'Built a local-first comic translation pipeline combining YOLO v8m and RT-DETR detection, manga-ocr and PaddleOCR, SQLite glossary translation, and 512x512 LaMa ONNX cleanup.',
+          'Migrated the desktop application to native Rust GPUI (~61 MB binary, no Electron) paired with a live Chrome MV3 overlay extension.',
+        ],
+      },
+      {
+        name: 'Folio Local Workbench',
+        period: 'Nov 2026',
+        stack: 'TypeScript, Electron, React 19, CodeMirror 6, TipTap',
+        bullets: [
+          'Built a local document viewer, editor, and converter integrating CodeMirror 6 (15+ languages), TipTap, pdfjs-dist, pdf-lib, libheif-js, Pandoc, and FFmpeg over typed IPC.',
+        ],
+      },
+      {
+        name: 'Local Auto-Subtitle Generator (AutoCaption)',
+        period: 'Jan 2026',
+        stack: 'Python, FastAPI, OpenAI Whisper, HunyuanMT, React, FFmpeg',
+        bullets: [
+          'Paired OpenAI Whisper (90+ languages) with quantized 7B Q4_K_M Hunyuan MT Chimera (33+ languages) for private local transcription, editing, and SRT export.',
+        ],
+      },
+      {
+        name: 'Proximity Group Location Tracker',
+        period: 'Aug 2026 - Present',
+        stack: 'Expo, React Native, TypeScript, Three.js, Bluetooth, SQL',
+        bullets: [
+          'Built shareable group navigation rooms featuring a Three.js 3D directional compass, QR invite flows, and offline Bluetooth RSSI proximity fallback.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'quant',
+    label: 'Quantitative Research',
+    summary:
+      'Highlights analytical Black-Scholes-Merton pricing, four-way Greek verification, live SPX volatility smile inversion, strict holdout SPY backtesting, and Kalshi lead-lag NLP evaluation.',
+    skills: [
+      { group: 'Quant & ML', val: 'Python, NumPy, SciPy, PyTorch, pandas, scikit-learn, R, SQL, FinBERT' },
+      { group: 'Methods', val: 'Black-Scholes-Merton Greeks, Brent IV inversion, antithetic Monte Carlo, holdout backtesting, cross-correlation' },
+      { group: 'Systems', val: 'Rust, C/C++, Java, Linux, Bash, Git, SQLite' },
+    ],
+    projects: [
+      {
+        name: 'Options Desk: Black-Scholes Pricer & SPY Backtest',
+        period: 'Oct 2026',
+        stack: 'Python, NumPy, SciPy, PyTorch, pandas, scikit-learn',
+        bullets: [
+          'Verified closed-form prices and Greeks against Hull Example 15.6 (4.759422), central finite differences, PyTorch autograd (1e-14 max error), and 200k-path antithetic Monte Carlo across 31 tests.',
+          'Inverted implied volatility for 58 of 59 live SPX 23 Oct 2026 quotes (spot 7,623.68, 31 DTE) with a 0.22-point median call/put gap; 7625 ATM call solved at 15.05% IV.',
+          'Scored an L2 logistic SPY signal on a frozen 2019-2026 holdout: 17.12% CAGR vs 17.03% buy-and-hold at 1 bp and 16.65% at 5 bp, documenting no reliable edge.',
+        ],
+      },
+      {
+        name: 'NLP Prediction Market Analysis',
+        period: 'Apr 2026',
+        stack: 'Python, pandas, FinBERT, Naive Bayes, Kalshi Data',
+        bullets: [
+          'Built a 4-student pipeline weighting FinBERT and Naive Bayes social sentiment by view count across 11 Kalshi prediction markets in 12-hour windows.',
+          'Measured directional accuracy (43% FinBERT, 48% Naive Bayes) and lag cross-correlations showing sentiment trailed price in 7 of 11 markets.',
+        ],
+      },
+      {
+        name: 'LLM Optimization: Abliteration & GGUF Quantization',
+        period: 'Nov 2025',
+        stack: 'Python, PyTorch, HuggingFace, GGUF',
+        bullets: [
+          'Applied representation-level activation orthogonalization and GGUF Q4_K_M / Q6_K quantization for consumer-GPU inference.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'ds',
+    label: 'Data Science & ML',
+    summary:
+      'Balances statistical modeling, computer vision pipelines, local LLM compression, prediction market NLP evaluation, and analytics internships.',
+    skills: [
+      { group: 'Data & ML', val: 'Python, R, SQL, pandas, NumPy, SciPy, scikit-learn, PyTorch, Tableau, FinBERT' },
+      { group: 'Vision & Audio', val: 'YOLO v8m, RT-DETR, PaddleOCR, LaMa ONNX, OpenAI Whisper, HunyuanMT' },
+      { group: 'Engineering', val: 'Rust, TypeScript, FastAPI, SQLite, Node.js, MongoDB, Git' },
+    ],
+    projects: [
+      {
+        name: 'RawT Translation Studio',
+        period: 'May 2026 - Present',
+        stack: 'Python, ONNX, YOLO v8m, RT-DETR, LaMa, Rust GPUI',
+        bullets: [
+          'Engineered a 6-stage computer vision and OCR translation pipeline achieving 0.49 std LaMa ONNX cleanup residual locally.',
+        ],
+      },
+      {
+        name: 'NLP Prediction Market Analysis',
+        period: 'Apr 2026',
+        stack: 'Python, pandas, FinBERT, Naive Bayes',
+        bullets: [
+          'Evaluated view-weighted social sentiment against 11 Kalshi prediction markets across 12-hour windows, documenting reactive lag in 7 of 11 contracts.',
+        ],
+      },
+      {
+        name: 'Options Desk: Pricer & Backtest',
+        period: 'Oct 2026',
+        stack: 'Python, SciPy, PyTorch, scikit-learn',
+        bullets: [
+          'Solved implied volatility across 58 of 59 SPX option quotes and evaluated an L2 logistic equity signal under strict out-of-sample discipline.',
+        ],
+      },
+    ],
+  },
+];
+---
+
+<Layout
+  title={`Resume · ${PROFILE.name}`}
+  description="Tailored Software Engineering, Quantitative Research, and Data Science resumes for Saurya Nannapaneni."
+  chrome="minimal"
+>
+  <main class="eng-wrap pt-8 sm:pt-11 pb-16">
+    <div class="no-print flex flex-wrap items-center justify-between gap-3 mb-7">
+      <a href="/" class="ui-btn ui-btn--pill !min-h-[34px] !text-[13px]">
+        <ArrowLeft size={13} aria-hidden="true" />
+        <span>Back to portfolio</span>
+      </a>
+      <button type="button" class="ui-btn ui-btn--solid !min-h-[34px] !text-[13px]" data-print-resume>
+        <Printer size={14} aria-hidden="true" />
+        <span>Print / Save PDF</span>
+      </button>
+    </div>
+
+    <!-- Track Switcher -->
+    <div class="no-print flex flex-wrap items-center gap-2 mb-6" role="tablist" aria-label="Resume focus track">
+      {tracks.map((t, i) => (
+        <button
+          type="button"
+          role="tab"
+          class={`ed-chip !text-[12px] !py-1.5 !px-3.5 ${i === 0 ? 'is-active' : ''}`}
+          data-track-tab={t.id}
+          aria-selected={i === 0 ? 'true' : 'false'}
+        >
+          {t.label}
+        </button>
+      ))}
+    </div>
+
+    <!-- Clean Printable Sheet -->
+    <article class="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-10">
+      <header class="pb-6 border-b border-[var(--line)] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 class="text-[1.85rem] sm:text-[2.2rem] font-semibold text-[var(--fg)]">{PROFILE.name}</h1>
+          <p class="mt-1 text-[14px] text-[var(--fg-muted)]">
+            {PROFILE.university} · {PROFILE.degree} ({PROFILE.graduation})
+          </p>
+        </div>
+        <div class="mono text-[12px] text-[var(--fg-muted)] flex flex-col sm:items-end gap-0.5">
+          <a href={`mailto:${PROFILE.email}`} class="hover:text-[var(--fg)] no-underline">{PROFILE.email}</a>
+          <span>{PROFILE.phone} · {PROFILE.location}</span>
+          <div class="flex items-center gap-3 mt-0.5">
+            <a href={PROFILE.githubUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-0.5 hover:text-[var(--fg)] no-underline">
+              github.com/SOUP0821 <ArrowUpRight size={11} aria-hidden="true" />
+            </a>
+            <a href={PROFILE.linkedinUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-0.5 hover:text-[var(--fg)] no-underline">
+              LinkedIn <ArrowUpRight size={11} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </header>
+
+      {tracks.map((track, i) => (
+        <div class={i === 0 ? '' : 'hidden'} data-track-panel={track.id}>
+          <p class="mt-5 text-[14px] leading-[1.6] text-[var(--fg-muted)]">{track.summary}</p>
+
+          <!-- Skills -->
+          <section class="mt-7">
+            <h2 class="mono text-[11.5px] uppercase tracking-[0.08em] text-[var(--fg-dim)] pb-2 border-b border-[var(--line)]">
+              Technical skills
+            </h2>
+            <dl class="mt-3 space-y-2 text-[13.5px]">
+              {track.skills.map((s) => (
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                  <dt class="sm:col-span-3 font-medium text-[var(--fg)]">{s.group}</dt>
+                  <dd class="sm:col-span-9 text-[var(--fg-muted)]">{s.val}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          <!-- Selected Projects -->
+          <section class="mt-8">
+            <h2 class="mono text-[11.5px] uppercase tracking-[0.08em] text-[var(--fg-dim)] pb-2 border-b border-[var(--line)]">
+              Selected projects
+            </h2>
+            <div class="mt-4 space-y-5">
+              {track.projects.map((p) => (
+                <div>
+                  <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 class="text-[15px] font-semibold text-[var(--fg)]">{p.name}</h3>
+                    <span class="mono text-[11.5px] text-[var(--fg-dim)]">{p.period}</span>
+                  </div>
+                  <div class="mono text-[11.5px] text-[var(--fg-muted)] mt-0.5">{p.stack}</div>
+                  <ul class="mt-2 m-0 pl-4 space-y-1 text-[13.5px] leading-[1.58] text-[var(--fg-muted)]">
+                    {p.bullets.map((b) => (
+                      <li>{b}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+      ))}
+
+      <!-- Experience & Education -->
+      <section class="mt-8">
+        <h2 class="mono text-[11.5px] uppercase tracking-[0.08em] text-[var(--fg-dim)] pb-2 border-b border-[var(--line)]">
+          Experience &amp; education
+        </h2>
+        <div class="mt-4 space-y-5">
+          {EXPERIENCE_TIMELINE.map((item) => (
+            <div>
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 class="text-[15px] font-semibold text-[var(--fg)]">{item.org}</h3>
+                <span class="mono text-[11.5px] text-[var(--fg-dim)]">{item.period} · {item.location}</span>
+              </div>
+              <div class="text-[13.5px] text-[var(--fg-muted)] mt-0.5">{item.role}</div>
+              <ul class="mt-2 m-0 pl-4 space-y-1 text-[13.5px] leading-[1.58] text-[var(--fg-muted)]">
+                {item.bullets.map((b) => (
+                  <li>{b}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- Certifications -->
+      <section class="mt-8">
+        <h2 class="mono text-[11.5px] uppercase tracking-[0.08em] text-[var(--fg-dim)] pb-2 border-b border-[var(--line)]">
+          Certifications
+        </h2>
+        <ul class="mt-3 m-0 pl-4 space-y-1 text-[13.5px] text-[var(--fg-muted)]">
+          {CERTIFICATIONS.map((c) => (
+            <li>
+              <span class="text-[var(--fg)] font-medium">{c.name}</span> · {c.issuer}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </article>
+  </main>
+</Layout>
+
+<script>
+  const tabs = document.querySelectorAll<HTMLButtonElement>('[data-track-tab]');
+  const panels = document.querySelectorAll<HTMLElement>('[data-track-panel]');
+
+  function selectTrack(id: string) {
+    const valid = ['swe', 'quant', 'ds'].includes(id) ? id : 'swe';
+    tabs.forEach((btn) => {
+      const on = btn.dataset.trackTab === valid;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-selected', String(on));
+    });
+    panels.forEach((p) => p.classList.toggle('hidden', p.dataset.trackPanel !== valid));
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const initial = params.get('track');
+  if (initial) selectTrack(initial);
+
+  tabs.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.trackTab || 'swe';
+      selectTrack(id);
+      const url = new URL(window.location.href);
+      url.searchParams.set('track', id);
+      window.history.replaceState({}, '', url.toString());
+    });
+  });
+
+  document.querySelector('[data-print-resume]')?.addEventListener('click', () => window.print());
+</script>

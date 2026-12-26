@@ -1,0 +1,43 @@
+---
+import { ArrowUpRight } from '@lucide/astro';
+import ModeToggle from '@/components/ModeToggle.astro';
+import { PROFILE } from '@/lib/portfolio';
+
+const pathname = Astro.url.pathname;
+const isWork = pathname.startsWith('/work');
+const isResume = pathname.startsWith('/resume');
+---
+
+<header class="site-nav">
+  <div class="eng-wrap site-nav__inner">
+    <a
+      href="/"
+      class="text-[14px] font-semibold tracking-[-0.02em] text-[var(--fg)] no-underline whitespace-nowrap shrink-0"
+    >
+      {PROFILE.name}
+    </a>
+
+    <nav class="flex items-center gap-1 sm:gap-1.5" aria-label="Primary navigation">
+      <a href="/#work" class="nav-link hidden sm:inline-flex" aria-current={isWork ? 'page' : undefined}>
+        Projects
+      </a>
+      <a href="/#skills" class="nav-link hidden md:inline-flex">
+        Skills
+      </a>
+      <a href="/resume" class="nav-link" aria-current={isResume ? 'page' : undefined}>
+        Resume
+      </a>
+      <a
+        href="/design"
+        class="ui-glass-pill !py-1 !px-2.5 !text-[12.5px] ml-0.5"
+        aria-label="Switch to UI/UX Design showcase"
+      >
+        <span>Design</span>
+        <ArrowUpRight size={13} stroke-width={2} aria-hidden="true" />
+      </a>
+      <div class="ml-1 pl-1.5 border-l border-[var(--line)] flex items-center">
+        <ModeToggle showLabel={false} />
+      </div>
+    </nav>
+  </div>
+</header>

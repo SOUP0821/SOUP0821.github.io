@@ -1,0 +1,63 @@
+---
+// Interactive Folio Local Document & Conversion Matrix Plate
+---
+
+<div class="rounded-[4px] overflow-hidden border border-[var(--line)] bg-[var(--stage)]" data-folio-plate>
+  <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-[var(--line)]">
+    <div class="flex flex-wrap items-center gap-1.5">
+      <button type="button" class="ed-chip is-active" data-f-file="md">README.md</button>
+      <button type="button" class="ed-chip" data-f-file="docx">proposal.docx</button>
+      <button type="button" class="ed-chip" data-f-file="pdf">paper.pdf</button>
+      <button type="button" class="ed-chip" data-f-file="json">config.json</button>
+      <button type="button" class="ed-chip" data-f-file="heic">photo.heic</button>
+    </div>
+    <span class="mono text-[10px] uppercase tracking-[0.08em] text-[var(--fg-dim)]">FIG. 04 · LOCAL IPC</span>
+  </div>
+
+  <div class="p-4 sm:p-5 space-y-3">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="rounded-[4px] border border-[var(--line)] bg-[var(--ground)] p-3.5">
+        <div class="mono text-[10px] uppercase tracking-[0.08em] text-[var(--cyan)]">View Modes</div>
+        <div class="mono text-[13.5px] text-[var(--fg)] mt-1" data-f-modes>Read · Edit · Split</div>
+        <div class="text-[12.5px] text-[var(--fg-muted)] mt-1.5" data-f-engine>CodeMirror 6 Markdown + live HTML preview</div>
+      </div>
+      <div class="rounded-[4px] border border-[var(--line)] bg-[var(--ground)] p-3.5">
+        <div class="mono text-[10px] uppercase tracking-[0.08em] text-[var(--mint)]">Export Targets</div>
+        <div class="mono text-[13.5px] text-[var(--fg)] mt-1" data-f-exports>PDF · DOCX · HTML · TXT</div>
+        <div class="text-[12.5px] text-[var(--fg-muted)] mt-1.5" data-f-save>Direct in-place text save; Pandoc/FFmpeg local</div>
+      </div>
+    </div>
+
+    <div class="rounded-[4px] border border-[var(--line-subtle)] bg-[var(--ground)] px-3.5 py-2.5 flex items-center justify-between mono text-[11px] text-[var(--fg-dim)]">
+      <span>Zero cloud uploads · Electron + React 19</span>
+      <span data-f-badge class="text-[var(--cyan)]">SAFE_SAVE: TRUE</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  const plate = document.querySelector<HTMLElement>('[data-folio-plate]');
+  if (plate) {
+    const map: Record<string, { modes: string; engine: string; exports: string; save: string; badge: string }> = {
+      md: { modes: 'Read · Edit · Split', engine: 'CodeMirror 6 Markdown + live HTML preview', exports: 'PDF · DOCX · HTML · TXT', save: 'Direct in-place text save; Pandoc local', badge: 'SAFE_SAVE: TRUE' },
+      docx: { modes: 'Pages · Edit · Outline', engine: 'docx-preview + TipTap + mammoth HTML bridge', exports: 'PDF · Markdown · HTML · DOCX', save: 'Exports new file; original DOCX preserved', badge: 'NON-DESTRUCTIVE' },
+      pdf: { modes: 'Pages · Edit Text · Annotate', engine: 'pdfjs-dist canvas + pdf-lib binary writer', exports: 'PDF · PNG pages · TXT', save: 'Writes annotated PDF copy cleanly', badge: 'PDF-LIB LOCAL' },
+      json: { modes: 'Edit · Format JSON', engine: 'CodeMirror 6 JSON syntax + one-click pretty print', exports: 'JSON · YAML · TXT', save: 'Direct in-place text save', badge: 'SAFE_SAVE: TRUE' },
+      heic: { modes: 'Image Viewer · Crop / Convert', engine: 'libheif-js native decoder + canvas pipeline', exports: 'PNG · JPG · WebP · PDF', save: 'Decodes locally without external services', badge: 'LIBHEIF LOCAL' },
+    };
+
+    plate.querySelectorAll<HTMLButtonElement>('[data-f-file]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const info = map[btn.dataset.fFile || 'md'];
+        if (!info) return;
+        plate.querySelectorAll<HTMLButtonElement>('[data-f-file]').forEach((b) => b.classList.toggle('is-active', b === btn));
+        const set = (s: string, t: string) => { const el = plate.querySelector(s); if (el) el.textContent = t; };
+        set('[data-f-modes]', info.modes);
+        set('[data-f-engine]', info.engine);
+        set('[data-f-exports]', info.exports);
+        set('[data-f-save]', info.save);
+        set('[data-f-badge]', info.badge);
+      });
+    });
+  }
+</script>

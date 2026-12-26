@@ -1,0 +1,82 @@
+---
+import { ArrowLeft, ArrowRight, ArrowUpRight } from '@lucide/astro';
+import Layout from '@/layouts/Layout.astro';
+import { ARCHIVE_REPOS, FEATURED_PROJECTS, PROFILE } from '@/lib/portfolio';
+---
+
+<Layout
+  title={`Projects · ${PROFILE.name}`}
+  description="All projects and open-source repositories built by Saurya Nannapaneni."
+  chrome="minimal"
+>
+  <main class="eng-wrap pt-8 sm:pt-11 pb-16">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-7">
+      <a href="/" class="ui-btn ui-btn--pill !min-h-[34px] !text-[13px]">
+        <ArrowLeft size={13} aria-hidden="true" />
+        <span>Home</span>
+      </a>
+      <a href="/design" class="ui-glass-pill !text-[12.5px]">
+        <span>Open spatial Design view</span>
+        <ArrowUpRight size={13} aria-hidden="true" />
+      </a>
+    </div>
+
+    <h1 class="text-[2rem] font-semibold text-[var(--fg)]">Projects</h1>
+    <p class="mt-2 text-[15px] text-[var(--fg-muted)] max-w-[60ch]">
+      Click any project for the full architecture breakdown, verified numbers, and live interactive example.
+    </p>
+
+    <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-5">
+      {FEATURED_PROJECTS.map((project) => (
+        <a href={`/work/${project.slug}`} class="proj-card group">
+          <div class="proj-card__media">
+            <img src={project.previewImage} alt={project.previewAlt} loading="lazy" />
+          </div>
+          <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-baseline justify-between gap-2">
+                <h2 class="text-[16px] font-semibold text-[var(--fg)]">{project.name}</h2>
+                <span class="mono text-[11px] text-[var(--fg-dim)]">{project.year}</span>
+              </div>
+              <p class="mt-1.5 text-[13.5px] leading-[1.55] text-[var(--fg-muted)]">{project.tagline}</p>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--line-subtle)]">
+              <div class="flex flex-wrap gap-1.5">
+                {project.tags.slice(0, 3).map((tag) => (
+                  <span class="ui-tag">{tag}</span>
+                ))}
+              </div>
+              <span class="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--fg-muted)] group-hover:text-[var(--fg)]">
+                <span>Inspect</span>
+                <ArrowRight size={13} aria-hidden="true" />
+              </span>
+            </div>
+          </div>
+        </a>
+      ))}
+    </div>
+
+    <section class="mt-14 pt-10 border-t border-[var(--line)]">
+      <h2 class="text-[1.15rem] font-semibold text-[var(--fg)] mb-4">Additional repositories</h2>
+      <div class="divide-y divide-[var(--line)] border-y border-[var(--line)]">
+        {ARCHIVE_REPOS.map((repo) => (
+          <a
+            href={repo.href}
+            target={repo.external ? '_blank' : undefined}
+            rel={repo.external ? 'noopener noreferrer' : undefined}
+            class="group py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 no-underline hover:bg-[var(--accent-tint)] px-2 -mx-2 rounded-[6px] transition-colors"
+          >
+            <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3 min-w-0">
+              <span class="text-[14.5px] font-medium text-[var(--fg)] shrink-0">{repo.title}</span>
+              <span class="text-[13px] text-[var(--fg-muted)] truncate">{repo.summary}</span>
+            </div>
+            <span class="mono text-[11.5px] text-[var(--fg-dim)] inline-flex items-center gap-2 shrink-0">
+              <span>{repo.year}</span>
+              <ArrowUpRight size={13} aria-hidden="true" />
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+  </main>
+</Layout>

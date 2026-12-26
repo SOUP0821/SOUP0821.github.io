@@ -1,0 +1,96 @@
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Calm Obsidian Palette (ennisz.com + duyle.dev restraint) */
+  --bg: #0d0e11;
+  --surface: #14161b;
+  --surface-2: #1c1f26;
+  --fg: #ededf0;
+  --fg-muted: #9497a3;
+  --fg-dim: #686b76;
+
+  --line: rgba(255, 255, 255, 0.09);
+  --line-subtle: rgba(255, 255, 255, 0.05);
+  --line-strong: rgba(255, 255, 255, 0.17);
+
+  --accent: #ededf0;
+  --accent-bright: #ffffff;
+  --accent-tint: rgba(255, 255, 255, 0.08);
+  --on-accent: #0d0e11;
+
+  /* Frosted Liquid-Glass Surface Tokens */
+  --glass: rgba(255, 255, 255, 0.06);
+  --glass-strong: rgba(255, 255, 255, 0.11);
+  --glass-border: rgba(255, 255, 255, 0.15);
+  --glass-inset: rgba(255, 255, 255, 0.12);
+
+  /* Quiet Semantic Accents (used inside charts, data plates, and 3D particle studies) */
+  --violet: #a594d9;
+  --sky: #7ea8dc;
+  --cyan: #70b7c4;
+  --mint: #76bea8;
+  --coral: #d68d7c;
+  --amber: #d6b16e;
+  --stone: #c8cad2;
+
+  /* Compatibility aliases for interactive preview plates */
+  --ground: var(--bg);
+  --stage: var(--surface);
+  --tag-bg: rgba(255, 255, 255, 0.06);
+  --tag-fg: #c9ccd6;
+
+  /* Typography */
+  --font-display: 'Schibsted Grotesk Variable', 'Schibsted Grotesk', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Schibsted Grotesk Variable', 'Schibsted Grotesk', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, Consolas, monospace;
+
+  /* Consistent Geometry Scale */
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --radius-pill: 9999px;
+  --radius: 8px;
+
+  --nav-h: 56px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* Warm Architectural Stone Paper (ennisz.com + vandanar.design) */
+  --bg: #e7e6e1;
+  --surface: #f0efe9;
+  --surface-2: #dfded7;
+  --fg: #141518;
+  --fg-muted: #565860;
+  --fg-dim: #787a82;
+
+  --line: rgba(20, 21, 24, 0.11);
+  --line-subtle: rgba(20, 21, 24, 0.06);
+  --line-strong: rgba(20, 21, 24, 0.22);
+
+  --accent: #141518;
+  --accent-bright: #2a2c32;
+  --accent-tint: rgba(20, 21, 24, 0.07);
+  --on-accent: #f3f2ed;
+
+  --glass: rgba(255, 255, 255, 0.52);
+  --glass-strong: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.86);
+  --glass-inset: rgba(255, 255, 255, 0.9);
+
+  --violet: #5d4ca8;
+  --sky: #2d5d9c;
+  --cyan: #1f6b7a;
+  --mint: #24725c;
+  --coral: #a34d3e;
+  --amber: #8a651e;
+  --stone: #4a4c54;
+
+  --ground: var(--bg);
+  --stage: var(--surface);
+  --tag-bg: rgba(20, 21, 24, 0.06);
+  --tag-fg: #2b2d34;
+}

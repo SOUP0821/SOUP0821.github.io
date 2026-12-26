@@ -1,0 +1,42 @@
+---
+import { ArrowUpRight } from '@lucide/astro';
+import { PROFILE } from '@/lib/portfolio';
+---
+
+<footer class="site-footer border-t border-[var(--line)] mt-20">
+  <div class="eng-wrap py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[13px] text-[var(--fg-muted)]">
+    <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+      <span class="text-[var(--fg)] font-medium">{PROFILE.name}</span>
+      <span class="text-[var(--fg-dim)]">·</span>
+      <span>{PROFILE.location}</span>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-4">
+      <a href={`mailto:${PROFILE.email}`} class="hover:text-[var(--fg)] transition-colors no-underline">
+        Email
+      </a>
+      <a
+        href={PROFILE.githubUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1 hover:text-[var(--fg)] transition-colors no-underline"
+      >
+        GitHub <ArrowUpRight size={12} aria-hidden="true" />
+      </a>
+      <a
+        href={PROFILE.linkedinUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1 hover:text-[var(--fg)] transition-colors no-underline"
+      >
+        LinkedIn <ArrowUpRight size={12} aria-hidden="true" />
+      </a>
+      <a
+        href="/design"
+        class="inline-flex items-center gap-1 text-[var(--fg)] font-medium hover:opacity-75 transition-opacity no-underline"
+      >
+        UI/UX Showcase <ArrowUpRight size={12} aria-hidden="true" />
+      </a>
+    </div>
+  </div>
+</footer>

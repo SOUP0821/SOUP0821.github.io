@@ -1,0 +1,320 @@
+---
+import { MoveHorizontal } from '@lucide/astro';
+---
+
+<div class="rounded-[4px] overflow-hidden border border-[var(--line)] bg-[var(--stage)]" data-rawt-plate>
+  <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-[var(--line)]">
+    <div class="flex flex-wrap items-center gap-1.5" role="radiogroup" aria-label="RawT preview mode">
+      <button type="button" role="radio" class="ed-chip is-active" data-rawt-view="overlay" aria-checked="true">Live Overlay</button>
+      <button type="button" role="radio" class="ed-chip" data-rawt-view="lama" aria-checked="false">LaMa Cleanup</button>
+      <button type="button" role="radio" class="ed-chip" data-rawt-view="surfaces" aria-checked="false">Desktop &amp; Chrome</button>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-1.5" data-rawt-profile-bar>
+      <span class="mono text-[10px] uppercase tracking-[0.08em] text-[var(--fg-dim)] mr-1">Profile</span>
+      <button type="button" class="ed-chip" data-profile-btn="lite" aria-pressed="false">Lite</button>
+      <button type="button" class="ed-chip is-active" data-profile-btn="full" aria-pressed="true">Full</button>
+      <button type="button" class="ed-chip" data-profile-btn="all" aria-pressed="false">All text</button>
+    </div>
+
+    <div class="hidden items-center gap-1.5" data-rawt-lama-bar>
+      <button type="button" class="ed-chip is-active" data-clean-all>Clean all</button>
+      <button type="button" class="ed-chip" data-clean-reset>Reset</button>
+    </div>
+  </div>
+
+  <!-- Subview A: Real 16:9 Drag Wipe -->
+  <div class="p-3 sm:p-4" data-rawt-subpanel="overlay">
+    <div
+      class="relative overflow-hidden rounded-[4px] bg-[#12131b] cursor-ew-resize touch-pan-y aspect-[16/9] select-none border border-[var(--line)]"
+      data-wipe-canvas
+      title="Drag across the strip to compare raw Korean and RawT output"
+    >
+      <img
+        src="/media/demo-rawt-lite.jpg"
+        alt="RawT Lite profile: dialogue translated, SFX and street signs raw"
+        class="absolute inset-0 w-full h-full object-cover block pointer-events-none opacity-0 transition-opacity duration-200"
+        data-profile-img="lite"
+        draggable="false"
+      />
+      <img
+        src="/media/demo-rawt-full.jpg"
+        alt="RawT Full profile: dialogue and drawn SFX translated in matching style"
+        class="absolute inset-0 w-full h-full object-cover block pointer-events-none opacity-100 transition-opacity duration-200"
+        data-profile-img="full"
+        draggable="false"
+      />
+      <img
+        src="/media/demo-rawt-all.jpg"
+        alt="RawT All text profile: dialogue, SFX, and Seoul street signs translated"
+        class="absolute inset-0 w-full h-full object-cover block pointer-events-none opacity-0 transition-opacity duration-200"
+        data-profile-img="all"
+        draggable="false"
+      />
+
+      <div class="absolute inset-0 pointer-events-none" data-raw-layer style="clip-path: inset(0 64% 0 0);">
+        <img
+          src="/media/demo-raw-ko.jpg"
+          alt="Untouched raw Korean action manhwa strip"
+          class="absolute inset-0 w-full h-full object-cover block"
+          draggable="false"
+        />
+      </div>
+
+      <div class="absolute inset-y-0 w-[2px] bg-[#a796d8] pointer-events-none" data-wipe-line style="left: 36%;">
+        <span class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-[#a796d8] text-[#14151d] grid place-items-center shadow-lg">
+          <MoveHorizontal size={15} stroke-width={2.2} aria-hidden="true" />
+        </span>
+      </div>
+    </div>
+
+    <div class="mt-3 flex flex-wrap items-center justify-between gap-2 mono text-[11px] text-[var(--fg-dim)]">
+      <span data-profile-desc>Drag left or right · Raw Korean left / Translated output right (Full profile)</span>
+      <span>FIG. 01 · PIXEL-LOCKED 16:9</span>
+    </div>
+  </div>
+
+  <!-- Subview B: Clickable 6-Region LaMa ONNX Cleanup -->
+  <div class="hidden p-3 sm:p-4" data-rawt-subpanel="lama">
+    <div class="relative overflow-hidden rounded-[4px] bg-[#12131b] aspect-[16/9] border border-[var(--line)]">
+      <img
+        src="/media/demo-raw-ko.jpg"
+        alt="Raw Korean manhwa strip before local LaMa ONNX inpainting"
+        class="absolute inset-0 w-full h-full object-cover block pointer-events-none"
+        draggable="false"
+        loading="lazy"
+      />
+      <svg viewBox="0 0 1344 756" fill="none" class="absolute inset-0 w-full h-full block">
+        <defs>
+          <clipPath id="rp-clip-1"><rect x="34" y="34" width="192" height="74" rx="6" /></clipPath>
+          <clipPath id="rp-clip-2"><rect x="78" y="328" width="320" height="184" rx="8" /></clipPath>
+          <clipPath id="rp-clip-3"><rect x="652" y="42" width="228" height="148" rx="10" /></clipPath>
+          <clipPath id="rp-clip-4"><rect x="932" y="68" width="212" height="146" rx="10" /></clipPath>
+          <clipPath id="rp-clip-5"><rect x="444" y="502" width="214" height="244" rx="10" /></clipPath>
+          <clipPath id="rp-clip-6"><rect x="960" y="504" width="368" height="232" rx="10" /></clipPath>
+        </defs>
+
+        <g class="cursor-pointer" data-clean-target="1" tabindex="0" role="button" aria-label="Clean narration box">
+          <image href="/media/demo-rawt-clean.jpg" x="0" y="0" width="1344" height="756" clip-path="url(#rp-clip-1)" class="mc-healed opacity-0 transition-opacity duration-300" />
+          <rect x="42" y="42" width="174" height="58" rx="4" fill="#a796d8" fill-opacity="0.45" class="mc-mask opacity-0 transition-opacity duration-200" />
+          <rect x="42" y="42" width="174" height="58" rx="4" fill="transparent" stroke="#a796d8" stroke-dasharray="7 5" stroke-width="2.2" class="mc-raw transition-opacity duration-200" />
+          <g class="mc-raw transition-opacity duration-200">
+            <rect x="42" y="106" width="144" height="24" rx="3" fill="#14151d" fill-opacity="0.92" stroke="#a796d8" stroke-width="1.2" />
+            <text x="114" y="122" text-anchor="middle" fill="#a796d8" font-size="11.5" font-weight="700" font-family="var(--font-mono)">CAPTION · CLICK</text>
+          </g>
+        </g>
+
+        <g class="cursor-pointer" data-clean-target="2" tabindex="0" role="button" aria-label="Clean street signs">
+          <image href="/media/demo-rawt-clean.jpg" x="0" y="0" width="1344" height="756" clip-path="url(#rp-clip-2)" class="mc-healed opacity-0 transition-opacity duration-300" />
+          <rect x="82" y="332" width="312" height="176" rx="6" fill="#a796d8" fill-opacity="0.45" class="mc-mask opacity-0 transition-opacity duration-200" />
+          <rect x="82" y="332" width="312" height="176" rx="6" fill="transparent" stroke="#ccb27e" stroke-dasharray="7 5" stroke-width="2.2" class="mc-raw transition-opacity duration-200" />
+          <g class="mc-raw transition-opacity duration-200">
+            <rect x="82" y="302" width="136" height="24" rx="3" fill="#14151d" fill-opacity="0.92" stroke="#ccb27e" stroke-width="1.2" />
+            <text x="150" y="318" text-anchor="middle" fill="#ccb27e" font-size="11.5" font-weight="700" font-family="var(--font-mono)">SIGNS · CLICK</text>
+          </g>
+        </g>
+
+        <g class="cursor-pointer" data-clean-target="3" tabindex="0" role="button" aria-label="Clean center speech bubble">
+          <image href="/media/demo-rawt-clean.jpg" x="0" y="0" width="1344" height="756" clip-path="url(#rp-clip-3)" class="mc-healed opacity-0 transition-opacity duration-300" />
+          <rect x="660" y="48" width="212" height="132" rx="10" fill="#a796d8" fill-opacity="0.45" class="mc-mask opacity-0 transition-opacity duration-200" />
+          <rect x="660" y="48" width="212" height="132" rx="10" fill="transparent" stroke="#88a8d4" stroke-dasharray="7 5" stroke-width="2.2" class="mc-raw transition-opacity duration-200" />
+          <g class="mc-raw transition-opacity duration-200">
+            <rect x="660" y="184" width="144" height="24" rx="3" fill="#14151d" fill-opacity="0.92" stroke="#88a8d4" stroke-width="1.2" />
+            <text x="732" y="200" text-anchor="middle" fill="#88a8d4" font-size="11.5" font-weight="700" font-family="var(--font-mono)">BUBBLE · CLICK</text>
+          </g>
+        </g>
+
+        <g class="cursor-pointer" data-clean-target="4" tabindex="0" role="button" aria-label="Clean shout bubble">
+          <image href="/media/demo-rawt-clean.jpg" x="0" y="0" width="1344" height="756" clip-path="url(#rp-clip-4)" class="mc-healed opacity-0 transition-opacity duration-300" />
+          <rect x="944" y="78" width="186" height="122" rx="10" fill="#a796d8" fill-opacity="0.45" class="mc-mask opacity-0 transition-opacity duration-200" />
+          <rect x="944" y="78" width="186" height="122" rx="10" fill="transparent" stroke="#cf9588" stroke-dasharray="7 5" stroke-width="2.2" class="mc-raw transition-opacity duration-200" />
+          <g class="mc-raw transition-opacity duration-200">
+            <rect x="944" y="206" width="140" height="24" rx="3" fill="#14151d" fill-opacity="0.92" stroke="#cf9588" stroke-width="1.2" />
+            <text x="1014" y="222" text-anchor="middle" fill="#cf9588" font-size="11.5" font-weight="700" font-family="var(--font-mono)">SHOUT · CLICK</text>
+          </g>
+        </g>
+
+        <g class="cursor-pointer" data-clean-target="5" tabindex="0" role="button" aria-label="Clean left SFX">
+          <image href="/media/demo-rawt-clean.jpg" x="0" y="0" width="1344" height="756" clip-path="url(#rp-clip-5)" class="mc-healed opacity-0 transition-opacity duration-300" />
+          <rect x="452" y="508" width="198" height="232" rx="8" fill="#a796d8" fill-opacity="0.45" class="mc-mask opacity-0 transition-opacity duration-200" />
+          <rect x="452" y="508" width="198" height="232" rx="8" fill="transparent" stroke="#7eb5c0" stroke-dasharray="7 5" stroke-width="2.2" class="mc-raw transition-opacity duration-200" />
+          <g class="mc-raw transition-opacity duration-200">
+            <rect x="452" y="478" width="120" height="24" rx="3" fill="#14151d" fill-opacity="0.92" stroke="#7eb5c0" stroke-width="1.2" />
+            <text x="512" y="494" text-anchor="middle" fill="#7eb5c0" font-size="11.5" font-weight="700" font-family="var(--font-mono)">SFX · CLICK</text>
+          </g>
+        </g>
+
+        <g class="cursor-pointer" data-clean-target="6" tabindex="0" role="button" aria-label="Clean right SFX">
+          <image href="/media/demo-rawt-clean.jpg" x="0" y="0" width="1344" height="756" clip-path="url(#rp-clip-6)" class="mc-healed opacity-0 transition-opacity duration-300" />
+          <rect x="966" y="508" width="356" height="222" rx="8" fill="#a796d8" fill-opacity="0.45" class="mc-mask opacity-0 transition-opacity duration-200" />
+          <rect x="966" y="508" width="356" height="222" rx="8" fill="transparent" stroke="#84b8a8" stroke-dasharray="7 5" stroke-width="2.2" class="mc-raw transition-opacity duration-200" />
+          <g class="mc-raw transition-opacity duration-200">
+            <rect x="966" y="478" width="120" height="24" rx="3" fill="#14151d" fill-opacity="0.92" stroke="#84b8a8" stroke-width="1.2" />
+            <text x="1026" y="494" text-anchor="middle" fill="#84b8a8" font-size="11.5" font-weight="700" font-family="var(--font-mono)">SFX · CLICK</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div class="mt-3 flex flex-wrap items-center justify-between gap-2 mono text-[11px] text-[var(--fg-dim)]">
+      <span data-clean-status>6 regions remaining · click any box to reveal 512x512 LaMa ONNX cleanup</span>
+      <span>STD 0.49 RESIDUAL</span>
+    </div>
+  </div>
+
+  <!-- Subview C: Desktop Studio, Reader & Chrome Captures -->
+  <div class="hidden p-3 sm:p-4" data-rawt-subpanel="surfaces">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+      <figure class="md:col-span-7 m-0 rounded-[4px] border border-[var(--line)] bg-[var(--ground)] p-2.5 flex flex-col justify-between">
+        <img src="/media/surface-studio.png" alt="RawT native Rust GPUI Desktop Studio" class="w-full rounded-[3px] aspect-[16/10] object-cover block" loading="lazy" />
+        <figcaption class="mt-2 flex items-center justify-between mono text-[10.5px] text-[var(--fg-dim)]">
+          <span class="text-[var(--fg)]">Rust GPUI Desktop Studio</span>
+          <span>60.9 MB binary</span>
+        </figcaption>
+      </figure>
+      <div class="md:col-span-5 grid grid-cols-1 gap-3.5">
+        <figure class="m-0 rounded-[4px] border border-[var(--line)] bg-[var(--ground)] p-2.5">
+          <img src="/media/surface-reader.png" alt="RawT built-in reader interface" class="w-full rounded-[3px] aspect-[16/9] object-cover block" loading="lazy" />
+          <figcaption class="mt-2 flex items-center justify-between mono text-[10.5px] text-[var(--fg-dim)]">
+            <span class="text-[var(--fg)]">Built-in Reader</span>
+            <span>SQLite glossary</span>
+          </figcaption>
+        </figure>
+        <figure class="m-0 rounded-[4px] border border-[var(--line)] bg-[var(--ground)] p-2.5">
+          <img src="/media/surface-extension.jpg" alt="RawT Chrome MV3 live overlay extension" class="w-full rounded-[3px] aspect-[16/9] object-cover block" loading="lazy" />
+          <figcaption class="mt-2 flex items-center justify-between mono text-[10.5px] text-[var(--fg-dim)]">
+            <span class="text-[var(--fg)]">Chrome MV3 Overlay</span>
+            <span>127.0.0.1 loopback</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const plate = document.querySelector<HTMLElement>('[data-rawt-plate]');
+  if (plate) {
+    const viewBtns = plate.querySelectorAll<HTMLButtonElement>('[data-rawt-view]');
+    const subpanels = plate.querySelectorAll<HTMLElement>('[data-rawt-subpanel]');
+    const profileBar = plate.querySelector<HTMLElement>('[data-rawt-profile-bar]');
+    const lamaBar = plate.querySelector<HTMLElement>('[data-rawt-lama-bar]');
+
+    viewBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.rawtView || 'overlay';
+        viewBtns.forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-checked', String(on));
+        });
+        subpanels.forEach((sp) => sp.classList.toggle('hidden', sp.dataset.rawtSubpanel !== target));
+        profileBar?.classList.toggle('hidden', target !== 'overlay');
+        profileBar?.classList.toggle('flex', target === 'overlay');
+        lamaBar?.classList.toggle('hidden', target !== 'lama');
+        lamaBar?.classList.toggle('flex', target === 'lama');
+      });
+    });
+
+    const profileBtns = plate.querySelectorAll<HTMLButtonElement>('[data-profile-btn]');
+    const profileImgs = plate.querySelectorAll<HTMLImageElement>('[data-profile-img]');
+    const profileDesc = plate.querySelector<HTMLElement>('[data-profile-desc]');
+    const meta: Record<string, string> = {
+      lite: 'Drag left or right · Lite translates dialogue only; SFX and signs stay raw',
+      full: 'Drag left or right · Raw Korean left / Translated output right (Full profile)',
+      all: 'Drag left or right · All text translates dialogue, SFX, and Seoul street signs',
+    };
+
+    profileBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        const mode = b.dataset.profileBtn || 'full';
+        profileBtns.forEach((btn) => {
+          const on = btn === b;
+          btn.classList.toggle('is-active', on);
+          btn.setAttribute('aria-pressed', String(on));
+        });
+        if (profileDesc) profileDesc.textContent = meta[mode] || '';
+        profileImgs.forEach((img) => {
+          const on = img.dataset.profileImg === mode;
+          img.classList.toggle('opacity-100', on);
+          img.classList.toggle('opacity-0', !on);
+        });
+      });
+    });
+
+    const wipeCanvas = plate.querySelector<HTMLElement>('[data-wipe-canvas]');
+    const rawLayer = plate.querySelector<HTMLElement>('[data-raw-layer]');
+    const wipeLine = plate.querySelector<HTMLElement>('[data-wipe-line]');
+    let dragging = false;
+
+    function scrub(clientX: number) {
+      if (!wipeCanvas) return;
+      const rect = wipeCanvas.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const pct = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+      if (rawLayer) rawLayer.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+      if (wipeLine) wipeLine.style.left = `${pct}%`;
+    }
+
+    wipeCanvas?.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      wipeCanvas.setPointerCapture(e.pointerId);
+      scrub(e.clientX);
+    });
+    wipeCanvas?.addEventListener('pointermove', (e) => {
+      if (dragging) scrub(e.clientX);
+    });
+    const end = (e: PointerEvent) => {
+      if (!dragging) return;
+      dragging = false;
+      if (wipeCanvas?.hasPointerCapture(e.pointerId)) wipeCanvas.releasePointerCapture(e.pointerId);
+    };
+    wipeCanvas?.addEventListener('pointerup', end);
+    wipeCanvas?.addEventListener('pointercancel', end);
+
+    const targets = plate.querySelectorAll<SVGGElement>('[data-clean-target]');
+    const status = plate.querySelector<HTMLElement>('[data-clean-status]');
+    const cleaned = new Set<string>();
+
+    function syncStatus() {
+      const left = targets.length - cleaned.size;
+      if (!status) return;
+      status.textContent =
+        left === 0
+          ? 'All 6 regions cleaned locally by RawT LaMa ONNX · artwork and storefront boards intact'
+          : `${left} region${left > 1 ? 's' : ''} remaining · click any box to reveal 512x512 LaMa ONNX cleanup`;
+    }
+
+    function cleanOne(g: SVGGElement) {
+      const id = g.dataset.cleanTarget || '';
+      if (cleaned.has(id)) return;
+      cleaned.add(id);
+      g.querySelector('.mc-mask')?.classList.remove('opacity-0');
+      window.setTimeout(() => {
+        g.querySelectorAll('.mc-raw').forEach((el) => el.classList.add('opacity-0'));
+        g.querySelector('.mc-mask')?.classList.add('opacity-0');
+        g.querySelector('.mc-healed')?.classList.remove('opacity-0');
+        syncStatus();
+      }, 200);
+    }
+
+    targets.forEach((g) => {
+      g.addEventListener('click', () => cleanOne(g));
+      g.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          cleanOne(g);
+        }
+      });
+    });
+    plate.querySelector('[data-clean-all]')?.addEventListener('click', () => targets.forEach(cleanOne));
+    plate.querySelector('[data-clean-reset]')?.addEventListener('click', () => {
+      cleaned.clear();
+      targets.forEach((g) => {
+        g.querySelector('.mc-mask')?.classList.add('opacity-0');
+        g.querySelectorAll('.mc-raw').forEach((el) => el.classList.remove('opacity-0'));
+        g.querySelector('.mc-healed')?.classList.add('opacity-0');
+      });
+      syncStatus();
+    });
+  }
+</script>

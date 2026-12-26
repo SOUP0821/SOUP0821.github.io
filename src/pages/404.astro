@@ -1,0 +1,27 @@
+---
+import { ArrowLeft, ArrowUpRight } from '@lucide/astro';
+import Layout from '@/layouts/Layout.astro';
+import { PROFILE } from '@/lib/portfolio';
+---
+
+<Layout title={`404 · ${PROFILE.name}`} chrome="minimal">
+  <main class="eng-wrap py-24 sm:py-32">
+    <div class="mono text-[12px] text-[var(--fg-dim)]">404</div>
+    <h1 class="mt-2 text-[2rem] sm:text-[2.6rem] font-semibold text-[var(--fg)]">
+      Page not found.
+    </h1>
+    <p class="mt-3 text-[15px] text-[var(--fg-muted)] max-w-[46ch]">
+      The route you requested does not exist. Return to the minimal engineering portfolio or open the UI/UX showcase.
+    </p>
+    <div class="mt-6 flex flex-wrap gap-2.5">
+      <a href="/" class="ui-btn ui-btn--solid">
+        <ArrowLeft size={14} aria-hidden="true" />
+        <span>Engineering portfolio</span>
+      </a>
+      <a href="/design" class="ui-btn">
+        <span>UI/UX Showcase</span>
+        <ArrowUpRight size={14} aria-hidden="true" />
+      </a>
+    </div>
+  </main>
+</Layout>
