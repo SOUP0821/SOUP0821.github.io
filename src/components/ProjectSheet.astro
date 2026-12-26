@@ -1,7 +1,7 @@
 ---
 import { ArrowLeft, ArrowRight, ArrowUpRight, Printer, X } from '@lucide/astro';
+import ResumeDocument from '@/components/ResumeDocument.astro';
 import {
-  CERTIFICATIONS,
   EXPERIENCE_TIMELINE,
   FEATURED_PROJECTS,
   PROFILE,
@@ -214,32 +214,10 @@ const workIdsJson = JSON.stringify(EXPERIENCE_TIMELINE.map((w) => w.id));
       ))}
 
       <!-- =================================================================
-           RESUME VIEW (Smooth In-Page Transition from Any Nav or Button)
+           RESUME VIEW (Exact Classic LaTeX Layout Matching Uploaded PDFs)
            ================================================================= -->
-      <article class="hidden resume-print-root" data-sheet-resume data-sheet-title={`Resume · ${PROFILE.name}`}>
-        <header class="resume-print-header pb-6 border-b border-[var(--line)] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <h2 class="text-[1.75rem] sm:text-[2.1rem] font-semibold text-[var(--fg)]">{PROFILE.name}</h2>
-            <p class="mt-1 text-[13.5px] text-[var(--fg-muted)]">
-              {PROFILE.university} · {PROFILE.degree} ({PROFILE.graduation})
-            </p>
-          </div>
-          <div class="mono text-[11.5px] text-[var(--fg-muted)] flex flex-col sm:items-end gap-0.5">
-            <a href={`mailto:${PROFILE.email}`} class="hover:text-[var(--fg)] no-underline">{PROFILE.email}</a>
-            <span>{PROFILE.phone} · {PROFILE.location}</span>
-            <div class="flex items-center gap-3 mt-1 no-print">
-              <a href={PROFILE.githubUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-0.5 hover:text-[var(--fg)] no-underline">
-                GitHub <ArrowUpRight size={11} aria-hidden="true" />
-              </a>
-              <a href={PROFILE.linkedinUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-0.5 hover:text-[var(--fg)] no-underline">
-                LinkedIn <ArrowUpRight size={11} aria-hidden="true" />
-              </a>
-            </div>
-            <div class="hidden print:block mt-0.5 whitespace-nowrap">github.com/SOUP0821 · linkedin.com/in/saurya-nannapaneni</div>
-          </div>
-        </header>
-
-        <div class="no-print mt-5 flex flex-wrap items-center justify-between gap-3">
+      <article class="hidden" data-sheet-resume data-sheet-title={`Resume · ${PROFILE.name}`}>
+        <div class="no-print mb-4 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Resume focus track">
             {RESUME_TRACKS.map((t, i) => (
               <button
@@ -266,82 +244,7 @@ const workIdsJson = JSON.stringify(EXPERIENCE_TIMELINE.map((w) => w.id));
           </div>
         </div>
 
-        {RESUME_TRACKS.map((track, i) => (
-          <div class={i === 0 ? '' : 'hidden'} data-sheet-resume-panel={track.id}>
-            <p class="mt-5 text-[14px] leading-[1.6] text-[var(--fg-muted)]">{track.summary}</p>
-
-            <section class="mt-6 pt-5 border-t border-[var(--line)]">
-              <h3 class="mono text-[11px] uppercase tracking-[0.08em] text-[var(--fg-dim)] mb-3">
-                Technical skills
-              </h3>
-              <dl class="m-0 space-y-2 text-[13.5px]">
-                {track.skills.map((s) => (
-                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
-                    <dt class="sm:col-span-3 font-medium text-[var(--fg)]">{s.group}</dt>
-                    <dd class="m-0 sm:col-span-9 text-[var(--fg-muted)]">{s.val}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-
-            <section class="mt-6 pt-5 border-t border-[var(--line)]">
-              <h3 class="mono text-[11px] uppercase tracking-[0.08em] text-[var(--fg-dim)] mb-3.5">
-                Selected projects
-              </h3>
-              <div class="space-y-4">
-                {track.projects.map((p) => (
-                  <div>
-                    <div class="flex flex-wrap items-baseline justify-between gap-2">
-                      <h4 class="text-[14.5px] font-semibold text-[var(--fg)]">{p.name}</h4>
-                      <span class="mono text-[11px] text-[var(--fg-dim)]">{p.period}</span>
-                    </div>
-                    <div class="mono text-[11px] text-[var(--fg-muted)] mt-0.5">{p.stack}</div>
-                    <ul class="mt-1.5 m-0 pl-4 space-y-1 text-[13px] leading-[1.58] text-[var(--fg-muted)]">
-                      {p.bullets.map((b) => (
-                        <li>{b}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </section>
-          </div>
-        ))}
-
-        <section class="mt-6 pt-5 border-t border-[var(--line)]">
-          <h3 class="mono text-[11px] uppercase tracking-[0.08em] text-[var(--fg-dim)] mb-3.5">
-            Experience &amp; education
-          </h3>
-          <div class="space-y-4">
-            {EXPERIENCE_TIMELINE.map((item) => (
-              <div>
-                <div class="flex flex-wrap items-baseline justify-between gap-2">
-                  <h4 class="text-[14.5px] font-semibold text-[var(--fg)]">{item.org}</h4>
-                  <span class="mono text-[11px] text-[var(--fg-dim)]">{item.period} · {item.location}</span>
-                </div>
-                <div class="text-[13px] text-[var(--fg-muted)] mt-0.5">{item.role}</div>
-                <ul class="mt-1.5 m-0 pl-4 space-y-1 text-[13px] leading-[1.58] text-[var(--fg-muted)]">
-                  {item.bullets.map((b) => (
-                    <li>{b}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section class="mt-6 pt-5 border-t border-[var(--line)]">
-          <h3 class="mono text-[11px] uppercase tracking-[0.08em] text-[var(--fg-dim)] mb-2.5">
-            Certifications
-          </h3>
-          <ul class="m-0 pl-4 space-y-1 text-[13px] text-[var(--fg-muted)]">
-            {CERTIFICATIONS.map((c) => (
-              <li>
-                <span class="text-[var(--fg)] font-medium">{c.name}</span> · {c.issuer}
-              </li>
-            ))}
-          </ul>
-        </section>
+        <ResumeDocument panelAttr="data-sheet-resume-panel" />
       </article>
     </div>
   </div>

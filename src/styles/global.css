@@ -673,7 +673,7 @@ body.sheet-locked #main-content {
 
 @page {
   size: letter;
-  margin: 0.32in 0.42in;
+  margin: 0.42in 0.46in;
 }
 
 @media print {
@@ -759,112 +759,5 @@ body.sheet-locked #main-content {
     max-width: none !important;
     margin: 0 !important;
     padding: 0 !important;
-  }
-
-  .resume-print-root {
-    border: none !important;
-    border-radius: 0 !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    background: #ffffff !important;
-    color: #111114 !important;
-    box-shadow: none !important;
-    font-size: 8.2pt !important;
-    line-height: 1.24 !important;
-  }
-
-  .resume-print-header {
-    padding-bottom: 5pt !important;
-    margin-bottom: 4pt !important;
-    border-bottom: 1pt solid #111114 !important;
-    flex-direction: row !important;
-    align-items: flex-end !important;
-    justify-content: space-between !important;
-    gap: 10pt !important;
-  }
-
-  .resume-print-header h1,
-  .resume-print-header h2 {
-    font-size: 16pt !important;
-    line-height: 1.06 !important;
-  }
-
-  .resume-print-header p,
-  .resume-print-header .mono {
-    font-size: 7.5pt !important;
-    line-height: 1.24 !important;
-  }
-
-  .resume-print-root p.mt-5 {
-    margin-top: 3pt !important;
-    font-size: 7.8pt !important;
-    line-height: 1.24 !important;
-  }
-
-  .resume-print-root section {
-    margin-top: 6.5pt !important;
-    padding-top: 0 !important;
-    border-top: none !important;
-  }
-
-  .resume-print-root section > h2,
-  .resume-print-root section > h3 {
-    font-size: 7.5pt !important;
-    letter-spacing: 0.08em !important;
-    padding-bottom: 1.5pt !important;
-    margin-bottom: 3pt !important;
-    border-bottom: 0.75pt solid #c8cbd2 !important;
-    color: #111114 !important;
-  }
-
-  .resume-print-root .mt-4,
-  .resume-print-root .mt-3 {
-    margin-top: 2.5pt !important;
-  }
-
-  .resume-print-root .space-y-5 > :not(:first-child),
-  .resume-print-root .space-y-4 > :not(:first-child) {
-    margin-top: 4pt !important;
-  }
-
-  .resume-print-root .space-y-2 > :not(:first-child) {
-    margin-top: 1.8pt !important;
-  }
-
-  .resume-print-root dl {
-    font-size: 7.9pt !important;
-    line-height: 1.24 !important;
-  }
-
-  .resume-print-root h3,
-  .resume-print-root h4 {
-    font-size: 8.6pt !important;
-    line-height: 1.2 !important;
-  }
-
-  .resume-print-root .mono {
-    font-size: 7.3pt !important;
-  }
-
-  .resume-print-root .space-y-5 > *,
-  .resume-print-root .space-y-4 > *,
-  .resume-print-root dl > div {
-    break-inside: avoid !important;
-    page-break-inside: avoid !important;
-  }
-
-  .resume-print-root ul {
-    margin-top: 1pt !important;
-    font-size: 7.8pt !important;
-    line-height: 1.24 !important;
-  }
-
-  .resume-print-root ul > li + li {
-    margin-top: 0.8pt !important;
-  }
-
-  .resume-print-root a {
-    text-decoration: none !important;
-    color: inherit !important;
   }
 }

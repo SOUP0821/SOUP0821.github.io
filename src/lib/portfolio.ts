@@ -73,8 +73,15 @@ export interface SkillGroup {
 export interface ResumeTrack {
   id: 'swe' | 'quant' | 'ds';
   label: string;
-  summary: string;
+  coursework: string;
   skills: { group: string; val: string }[];
+  experience: {
+    org: string;
+    location: string;
+    role: string;
+    period: string;
+    bullets: string[];
+  }[];
   projects: {
     name: string;
     period: string;
@@ -580,45 +587,72 @@ export const RESUME_TRACKS: ResumeTrack[] = [
   {
     id: 'swe',
     label: 'Software Engineering',
-    summary:
-      'Focuses on Rust GPUI systems, Electron and React desktop tooling, Chrome Manifest V3 architecture, mobile 3D compass engineering, and Voya Financial internship QA and triage.',
+    coursework: 'Neural Networks, Computer Graphics, Data Structures, Machine Organization, Data Science Modeling',
     skills: [
-      { group: 'Languages', val: 'Python, Rust, TypeScript, JavaScript, Java, C/C++, Swift, SQL, Bash' },
-      { group: 'Frameworks & Tools', val: 'GPUI, React 19, Next.js, Astro, Electron, Expo, SwiftUI, Node.js, FastAPI, Three.js, Git, Linux' },
-      { group: 'Local AI & Systems', val: 'PyTorch, ONNX Runtime, LaMa Inpainting, YOLO v8m, RT-DETR, Whisper, HunyuanMT, GGUF, ComfyUI, SQLite, Chrome MV3' },
+      { group: 'Languages', val: 'Python, Java, C/C++, Rust, TypeScript, JavaScript, SQL, Bash' },
+      { group: 'Frameworks & Libraries', val: 'React, Next.js, Expo, Node.js, Three.js, PyTorch' },
+      { group: 'Tools & Technologies', val: 'Linux, Git, Model Quantization & Abliteration, ComfyUI, Figma, Tableau' },
+    ],
+    experience: [
+      {
+        org: 'Voya Financial',
+        location: 'Remote',
+        role: 'Software Engineering Intern, Workplace Innovation & Technology Engineering (WITE)',
+        period: 'Jun 2026 - Aug 2026',
+        bullets: [
+          'Triaged and resolved technical issues for internal users, tracing root causes and escalating defects to engineers.',
+          'Tested applications built by our team and partner teams, logging bugs and verifying fixes before release.',
+          'Tested enterprise AI platforms hands-on to judge whether adopting them was worth it for the team.',
+          'Created a finished pitch deck for an Architecture Review Board (ARB) presentation on a proposed product.',
+        ],
+      },
+      {
+        org: 'CallCare24',
+        location: 'Remote',
+        role: 'Software Engineering Intern',
+        period: 'Jun 2023 - Aug 2023',
+        bullets: [
+          'Developed Python based predictive models for appointment scheduling and automated patient CarePlans.',
+          'Managed backend database connectivity and API testing utilizing Node.js, MongoDB, and Postman.',
+        ],
+      },
     ],
     projects: [
       {
-        name: 'RawT Translation Studio',
+        name: 'Manhwa Translation Tool (RawT)',
         period: 'May 2026 - Present',
-        stack: 'Rust, GPUI, Python, ONNX, Chrome MV3, SQLite',
+        stack: 'Rust, Chrome Extension, OCR, LLMs, Inpainting',
         bullets: [
-          'Built a local-first comic translation pipeline using YOLOv8m + RT-DETR detection, PP-OCRv5, manga-ocr / PaddleOCR, Hunyuan-MT (1.8B / 7B Q4_K_M), and LaMa Manga ONNX (optional FLUX.2 Klein 4B) cleanup.',
-          'Migrated the desktop application to native Rust GPUI (~61 MB binary, no Electron) paired with a live Chrome MV3 overlay extension.',
+          'Built a tool that translates manhwa pages end to end using YOLOv8m + RT-DETR detection, PP-OCRv5, manga-ocr / PaddleOCR, and local Hunyuan-MT (1.8B / 7B Q4_K_M) or Chrome Translator API.',
+          'Removed original text with LaMa Manga ONNX (optional FLUX.2 Klein 4B) or local image models with LoRAs, then fit the translation back with color and highlighting, plus a built-in reader and brush editor.',
+          'Rewrote the project in Rust and added a Chrome extension that replaces pages on any website with the translation, or opens them in the app if it is installed.',
         ],
       },
       {
-        name: 'Folio Local Workbench',
-        period: 'Nov 2026',
-        stack: 'TypeScript, Electron, React 19, CodeMirror 6, TipTap',
+        name: 'LLM Optimization: Abliteration & Quantization',
+        period: 'Nov 2025',
+        stack: 'Python, PyTorch, HuggingFace',
         bullets: [
-          'Built a local document viewer, editor, and converter integrating CodeMirror 6 (15+ languages), TipTap, pdfjs-dist, pdf-lib, libheif-js, Pandoc, and FFmpeg over typed IPC.',
+          'Used abliteration techniques to modify the behavior of Large Language Models and reduce refusals.',
+          'Applied quantization (GGUF) to compress higher parameter models for efficient execution on consumer hardware.',
         ],
       },
       {
-        name: 'Local Auto-Subtitle Generator (AutoCaption)',
-        period: 'Jan 2026',
-        stack: 'Python, FastAPI, OpenAI Whisper, HunyuanMT, React, FFmpeg',
-        bullets: [
-          'Paired OpenAI Whisper (90+ languages) with quantized 7B Q4_K_M Hunyuan MT Chimera (33+ languages) for private local transcription, editing, and SRT export.',
-        ],
-      },
-      {
-        name: 'Proximity Group Location Tracker',
+        name: 'Group Location Tracker',
         period: 'Aug 2026 - Present',
-        stack: 'Expo, React Native, TypeScript, Three.js, Bluetooth, SQL',
+        stack: 'Expo, React, TypeScript, Three.js, Node.js, SQL',
         bullets: [
-          'Built shareable group navigation rooms featuring a Three.js 3D directional compass, QR invite flows, and offline Bluetooth RSSI proximity fallback.',
+          'Building an app where users create and share groups, see each other\'s locations, and head to a shared destination using a 3D compass.',
+          'Adding Bluetooth proximity so group members can find each other without cell signal.',
+        ],
+      },
+      {
+        name: 'Local Auto-Subtitle Generator',
+        period: 'Jan 2026',
+        stack: 'Python, OpenAI Whisper, HunyuanMT',
+        bullets: [
+          'Developed a local tool that generates and translates video captions automatically, keeping data private with no usage limits and running on lower end devices.',
+          'Integrated OpenAI\'s Whisper for speech-to-text and HunyuanMT for fast local translation into multiple languages.',
         ],
       },
     ],
@@ -626,60 +660,55 @@ export const RESUME_TRACKS: ResumeTrack[] = [
   {
     id: 'quant',
     label: 'Quantitative Research',
-    summary:
-      'Highlights analytical Black-Scholes-Merton pricing, four-way Greek verification, live SPX volatility smile inversion, strict holdout SPY backtesting, and Kalshi lead-lag NLP evaluation.',
+    coursework: 'Discrete Mathematics (probability), Linear Algebra (in progress), Data Science Modeling, Neural Networks, Data Structures',
     skills: [
-      { group: 'Quant & ML', val: 'Python, NumPy, SciPy, PyTorch, pandas, scikit-learn, R, SQL, FinBERT' },
-      { group: 'Methods', val: 'Black-Scholes-Merton Greeks, Brent IV inversion, antithetic Monte Carlo, holdout backtesting, cross-correlation' },
-      { group: 'Systems', val: 'Rust, C/C++, Java, Linux, Bash, Git, SQLite' },
+      { group: 'Languages', val: 'Python, SQL, R, Java, C/C++, Rust, TypeScript, JavaScript' },
+      { group: 'Libraries', val: 'pandas, NumPy, SciPy, scikit-learn, PyTorch' },
+      { group: 'Tools & Technologies', val: 'Linux, Git, Tableau' },
+    ],
+    experience: [
+      {
+        org: 'Voya Financial',
+        location: 'Remote',
+        role: 'Software Engineering Intern, Workplace Innovation & Technology Engineering (WITE)',
+        period: 'Jun 2026 - Aug 2026',
+        bullets: [
+          'Triaged and resolved technical issues for internal users, tracing root causes and escalating defects to engineers.',
+          'Tested applications built by our team and partner teams, logging bugs and verifying fixes before release.',
+          'Tested enterprise AI platforms hands-on to judge whether adopting them was worth it for the team.',
+          'Created a finished pitch deck for an Architecture Review Board (ARB) presentation on a proposed product.',
+        ],
+      },
+      {
+        org: 'CallCare24',
+        location: 'Remote',
+        role: 'Software Engineering Intern',
+        period: 'Jun 2023 - Aug 2023',
+        bullets: [
+          'Developed Python based predictive models for appointment scheduling and automated patient CarePlans.',
+          'Managed backend database connectivity and API testing utilizing Node.js, MongoDB, and Postman.',
+        ],
+      },
+      {
+        org: 'Erudex',
+        location: 'Remote',
+        role: 'Data Analytics Intern',
+        period: 'Jun 2022 - Aug 2022',
+        bullets: [
+          'Created Tableau dashboards to visualize user engagement trends and platform usage metrics.',
+          'Utilized R and Python to validate statistical trends and automate data preprocessing pipelines.',
+        ],
+      },
     ],
     projects: [
       {
-        name: 'Options Desk: Black-Scholes Pricer & SPY Backtest',
+        name: 'Options Desk: Pricer & Backtest',
         period: 'Oct 2026',
         stack: 'Python, NumPy, SciPy, PyTorch, pandas, scikit-learn',
         bullets: [
-          'Verified closed-form prices and Greeks against Hull Example 15.6 (4.759422), central finite differences, PyTorch autograd (1e-14 max error), and 200k-path antithetic Monte Carlo across 31 tests.',
-          'Inverted implied volatility for 58 of 59 live SPX 23 Oct 2026 quotes (spot 7,623.68, 31 DTE) with a 0.22-point median call/put gap; 7625 ATM call solved at 15.05% IV.',
-          'Scored an L2 logistic SPY signal on a frozen 2019-2026 holdout: 17.12% CAGR vs 17.03% buy-and-hold at 1 bp and 16.65% at 5 bp, documenting no reliable edge.',
-        ],
-      },
-      {
-        name: 'NLP Prediction Market Analysis',
-        period: 'Apr 2026',
-        stack: 'Python, pandas, FinBERT, Naive Bayes, Kalshi Data',
-        bullets: [
-          'Built a 4-student pipeline weighting FinBERT and Naive Bayes social sentiment by view count across 11 Kalshi prediction markets in 12-hour windows.',
-          'Measured directional accuracy (43% FinBERT, 48% Naive Bayes) and lag cross-correlations showing sentiment trailed price in 7 of 11 markets.',
-        ],
-      },
-      {
-        name: 'LLM Optimization: Abliteration & GGUF Quantization',
-        period: 'Nov 2025',
-        stack: 'Python, PyTorch, HuggingFace, GGUF',
-        bullets: [
-          'Applied representation-level activation orthogonalization and GGUF Q4_K_M / Q6_K quantization for consumer-GPU inference.',
-        ],
-      },
-    ],
-  },
-  {
-    id: 'ds',
-    label: 'Data Science & ML',
-    summary:
-      'Balances statistical modeling, computer vision pipelines, local LLM compression, prediction market NLP evaluation, and analytics internships.',
-    skills: [
-      { group: 'Data & ML', val: 'Python, R, SQL, pandas, NumPy, SciPy, scikit-learn, PyTorch, Tableau, FinBERT' },
-      { group: 'Vision & Audio', val: 'YOLO v8m, RT-DETR, PaddleOCR, LaMa ONNX, OpenAI Whisper, HunyuanMT' },
-      { group: 'Engineering', val: 'Rust, TypeScript, FastAPI, SQLite, Node.js, MongoDB, Git' },
-    ],
-    projects: [
-      {
-        name: 'RawT Translation Studio',
-        period: 'May 2026 - Present',
-        stack: 'Python, ONNX, YOLO v8m, RT-DETR, LaMa, Rust GPUI',
-        bullets: [
-          'Engineered a 6-stage local vision/OCR/translation pipeline combining YOLOv8m, RT-DETR, manga-ocr, PaddleOCR, Hunyuan-MT (1.8B / 7B Q4_K_M), and LaMa Manga ONNX (0.49 std residual).',
+          'Built a Black-Scholes pricer for European options with Greeks and implied volatility, validated against textbook prices, finite differences, PyTorch autograd, and Monte Carlo (31 tests).',
+          'Solved implied volatility for 58 of 59 SPX option quotes on a live chain, with call and put volatilities at the same strike differing by a median of 0.22 points.',
+          'Backtested a SPY logistic regression signal on a fixed split (fit to 2014, tuned 2015-2018, scored once on 2019-2026) with turnover costs: 17.1% CAGR vs. 17.0% for buy-and-hold at 1 bp and 16.7% at 5 bp, so no reliable edge.',
         ],
       },
       {
@@ -687,15 +716,91 @@ export const RESUME_TRACKS: ResumeTrack[] = [
         period: 'Apr 2026',
         stack: 'Python, pandas, FinBERT, Naive Bayes',
         bullets: [
-          'Evaluated view-weighted social sentiment against 11 Kalshi prediction markets across 12-hour windows, documenting reactive lag in 7 of 11 contracts.',
+          'Co-built a team pipeline (4 students) that scores news and social posts with FinBERT and a Naive Bayes baseline, weights them by view count, and aligns them with Kalshi market prices in 12-hour windows.',
+          'Evaluated 11 Kalshi markets with directional accuracy and lead-lag analysis: sentiment mostly trailed price (7 of 11) and accuracy averaged about 43% (FinBERT) and 48% (Naive Bayes), with no reliable edge.',
         ],
       },
       {
+        name: 'Manhwa Translation Tool (RawT)',
+        period: 'May 2026 - Present',
+        stack: 'Rust, Chrome Extension, OCR, LLMs, Inpainting',
+        bullets: [
+          'Built a tool that translates manhwa pages end to end using YOLOv8m + RT-DETR detection, PP-OCRv5, manga-ocr / PaddleOCR, Hunyuan-MT (1.8B / 7B Q4_K_M), and LaMa Manga ONNX cleanup.',
+          'Rewrote it in Rust with a Chrome extension that replaces pages on any website with the translation.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'ds',
+    label: 'Data Science & ML',
+    coursework: 'Discrete Mathematics (probability), Linear Algebra (in progress), Data Science Modeling, Neural Networks, Data Structures',
+    skills: [
+      { group: 'Languages', val: 'Python, SQL, R, Java, C/C++, Rust, TypeScript, JavaScript' },
+      { group: 'Libraries', val: 'pandas, NumPy, SciPy, scikit-learn, PyTorch' },
+      { group: 'Tools & Technologies', val: 'Linux, Git, Tableau' },
+    ],
+    experience: [
+      {
+        org: 'Voya Financial',
+        location: 'Remote',
+        role: 'Software Engineering Intern, Workplace Innovation & Technology Engineering (WITE)',
+        period: 'Jun 2026 - Aug 2026',
+        bullets: [
+          'Triaged and resolved technical issues for internal users, tracing root causes and escalating defects to engineers.',
+          'Tested applications built by our team and partner teams, logging bugs and verifying fixes before release.',
+          'Tested enterprise AI platforms hands-on to judge whether adopting them was worth it for the team.',
+          'Created a finished pitch deck for an Architecture Review Board (ARB) presentation on a proposed product.',
+        ],
+      },
+      {
+        org: 'CallCare24',
+        location: 'Remote',
+        role: 'Software Engineering Intern',
+        period: 'Jun 2023 - Aug 2023',
+        bullets: [
+          'Developed Python based predictive models for appointment scheduling and automated patient CarePlans.',
+          'Managed backend database connectivity and API testing utilizing Node.js, MongoDB, and Postman.',
+        ],
+      },
+      {
+        org: 'Erudex',
+        location: 'Remote',
+        role: 'Data Analytics Intern',
+        period: 'Jun 2022 - Aug 2022',
+        bullets: [
+          'Created Tableau dashboards to visualize user engagement trends and platform usage metrics.',
+          'Utilized R and Python to validate statistical trends and automate data preprocessing pipelines.',
+        ],
+      },
+    ],
+    projects: [
+      {
         name: 'Options Desk: Pricer & Backtest',
         period: 'Oct 2026',
-        stack: 'Python, SciPy, PyTorch, scikit-learn',
+        stack: 'Python, NumPy, SciPy, PyTorch, pandas, scikit-learn',
         bullets: [
-          'Solved implied volatility across 58 of 59 SPX option quotes and evaluated an L2 logistic equity signal under strict out-of-sample discipline.',
+          'Built a Black-Scholes pricer for European options with Greeks and implied volatility, validated against textbook prices, finite differences, PyTorch autograd, and Monte Carlo (31 tests).',
+          'Solved implied volatility for 58 of 59 SPX option quotes on a live chain, with call and put volatilities at the same strike differing by a median of 0.22 points.',
+          'Backtested a SPY logistic regression signal on a fixed split (fit to 2014, tuned 2015-2018, scored once on 2019-2026) with turnover costs: 17.1% CAGR vs. 17.0% for buy-and-hold at 1 bp and 16.7% at 5 bp, so no reliable edge.',
+        ],
+      },
+      {
+        name: 'NLP Prediction Market Analysis',
+        period: 'Apr 2026',
+        stack: 'Python, pandas, FinBERT, Naive Bayes',
+        bullets: [
+          'Co-built a team pipeline (4 students) that scores news and social posts with FinBERT and a Naive Bayes baseline, weights them by view count, and aligns them with Kalshi market prices in 12-hour windows.',
+          'Evaluated 11 Kalshi markets with directional accuracy and lead-lag analysis: sentiment mostly trailed price (7 of 11) and accuracy averaged about 43% (FinBERT) and 48% (Naive Bayes), with no reliable edge.',
+        ],
+      },
+      {
+        name: 'Manhwa Translation Tool (RawT)',
+        period: 'May 2026 - Present',
+        stack: 'Rust, Chrome Extension, OCR, LLMs, Inpainting',
+        bullets: [
+          'Built a tool that translates manhwa pages end to end using YOLOv8m + RT-DETR detection, PP-OCRv5, manga-ocr / PaddleOCR, Hunyuan-MT (1.8B / 7B Q4_K_M), and LaMa Manga ONNX cleanup.',
+          'Rewrote it in Rust with a Chrome extension that replaces pages on any website with the translation.',
         ],
       },
     ],

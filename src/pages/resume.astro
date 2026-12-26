@@ -1,7 +1,8 @@
 ---
-import { ArrowLeft, ArrowUpRight, Printer } from '@lucide/astro';
+import { ArrowLeft, Printer } from '@lucide/astro';
 import Layout from '@/layouts/Layout.astro';
-import { CERTIFICATIONS, EXPERIENCE_TIMELINE, PROFILE, RESUME_TRACKS } from '@/lib/portfolio';
+import ResumeDocument from '@/components/ResumeDocument.astro';
+import { PROFILE, RESUME_TRACKS } from '@/lib/portfolio';
 ---
 
 <Layout
@@ -21,7 +22,7 @@ import { CERTIFICATIONS, EXPERIENCE_TIMELINE, PROFILE, RESUME_TRACKS } from '@/l
       </button>
     </div>
 
-    <div class="no-print flex flex-wrap items-center gap-2 mb-6" role="tablist" aria-label="Resume focus track">
+    <div class="no-print flex flex-wrap items-center gap-2 mb-5" role="tablist" aria-label="Resume focus track">
       {RESUME_TRACKS.map((t, i) => (
         <button
           type="button"
@@ -35,105 +36,7 @@ import { CERTIFICATIONS, EXPERIENCE_TIMELINE, PROFILE, RESUME_TRACKS } from '@/l
       ))}
     </div>
 
-    <article class="resume-print-root rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--surface-solid)] p-6 sm:p-10">
-      <header class="resume-print-header pb-6 border-b border-[var(--line)] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 class="text-[1.85rem] sm:text-[2.2rem] font-semibold text-[var(--fg)]">{PROFILE.name}</h1>
-          <p class="mt-1 text-[14px] text-[var(--fg-muted)]">
-            {PROFILE.university} · {PROFILE.degree} ({PROFILE.graduation})
-          </p>
-        </div>
-        <div class="mono text-[12px] text-[var(--fg-muted)] flex flex-col sm:items-end gap-0.5">
-          <a href={`mailto:${PROFILE.email}`} class="hover:text-[var(--fg)] no-underline">{PROFILE.email}</a>
-          <span>{PROFILE.phone} · {PROFILE.location}</span>
-          <div class="flex items-center gap-3 mt-0.5">
-            <a href={PROFILE.githubUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-0.5 hover:text-[var(--fg)] no-underline">
-              github.com/SOUP0821 <ArrowUpRight size={11} aria-hidden="true" />
-            </a>
-            <a href={PROFILE.linkedinUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-0.5 hover:text-[var(--fg)] no-underline">
-              LinkedIn <ArrowUpRight size={11} aria-hidden="true" />
-            </a>
-          </div>
-        </div>
-      </header>
-
-      {RESUME_TRACKS.map((track, i) => (
-        <div class={i === 0 ? '' : 'hidden'} data-track-panel={track.id}>
-          <p class="mt-5 text-[14px] leading-[1.6] text-[var(--fg-muted)]">{track.summary}</p>
-
-          <section class="mt-7">
-            <h2 class="mono text-[11.5px] uppercase tracking-[0.08em] text-[var(--fg-dim)] pb-2 border-b border-[var(--line)]">
-              Technical skills
-            </h2>
-            <dl class="mt-3 space-y-2 text-[13.5px]">
-              {track.skills.map((s) => (
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
-                  <dt class="sm:col-span-3 font-medium text-[var(--fg)]">{s.group}</dt>
-                  <dd class="sm:col-span-9 text-[var(--fg-muted)]">{s.val}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-
-          <section class="mt-8">
-            <h2 class="mono text-[11.5px] uppercase tracking-[0.08em] text-[var(--fg-dim)] pb-2 border-b border-[var(--line)]">
-              Selected projects
-            </h2>
-            <div class="mt-4 space-y-5">
-              {track.projects.map((p) => (
-                <div>
-                  <div class="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 class="text-[15px] font-semibold text-[var(--fg)]">{p.name}</h3>
-                    <span class="mono text-[11.5px] text-[var(--fg-dim)]">{p.period}</span>
-                  </div>
-                  <div class="mono text-[11.5px] text-[var(--fg-muted)] mt-0.5">{p.stack}</div>
-                  <ul class="mt-2 m-0 pl-4 space-y-1 text-[13.5px] leading-[1.58] text-[var(--fg-muted)]">
-                    {p.bullets.map((b) => (
-                      <li>{b}</li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </section>
-        </div>
-      ))}
-
-      <section class="mt-8">
-        <h2 class="mono text-[11.5px] uppercase tracking-[0.08em] text-[var(--fg-dim)] pb-2 border-b border-[var(--line)]">
-          Experience &amp; education
-        </h2>
-        <div class="mt-4 space-y-5">
-          {EXPERIENCE_TIMELINE.map((item) => (
-            <div>
-              <div class="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 class="text-[15px] font-semibold text-[var(--fg)]">{item.org}</h3>
-                <span class="mono text-[11.5px] text-[var(--fg-dim)]">{item.period} · {item.location}</span>
-              </div>
-              <div class="text-[13.5px] text-[var(--fg-muted)] mt-0.5">{item.role}</div>
-              <ul class="mt-2 m-0 pl-4 space-y-1 text-[13.5px] leading-[1.58] text-[var(--fg-muted)]">
-                {item.bullets.map((b) => (
-                  <li>{b}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section class="mt-8">
-        <h2 class="mono text-[11.5px] uppercase tracking-[0.08em] text-[var(--fg-dim)] pb-2 border-b border-[var(--line)]">
-          Certifications
-        </h2>
-        <ul class="mt-3 m-0 pl-4 space-y-1 text-[13.5px] text-[var(--fg-muted)]">
-          {CERTIFICATIONS.map((c) => (
-            <li>
-              <span class="text-[var(--fg)] font-medium">{c.name}</span> · {c.issuer}
-            </li>
-          ))}
-        </ul>
-      </section>
-    </article>
+    <ResumeDocument panelAttr="data-track-panel" />
   </main>
 </Layout>
 
