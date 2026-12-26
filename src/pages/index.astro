@@ -1,7 +1,7 @@
 ---
 import { ArrowRight, ArrowUpRight, Mail } from '@lucide/astro';
 import Layout from '@/layouts/Layout.astro';
-import AsciiDriftBanner from '@/components/AsciiDriftBanner.astro';
+import ProjectSheet from '@/components/ProjectSheet.astro';
 import {
   ARCHIVE_REPOS,
   CERTIFICATIONS,
@@ -13,73 +13,77 @@ import {
 ---
 
 <Layout
-  title={`${PROFILE.name} · Engineering Portfolio`}
-  description="Minimal engineering portfolio of Saurya Nannapaneni: RawT Rust GPUI manga translator, Options Desk Black-Scholes pricer, Folio, Kalshi NLP, AutoCaption, and Proximity."
+  title={`${PROFILE.name}`}
+  description="Engineering portfolio of Saurya Nannapaneni: RawT Rust GPUI manga translator, Folio, AutoCaption, Options Desk, Kalshi NLP, and Proximity."
   chrome="minimal"
 >
-  <main class="eng-wrap pt-7 sm:pt-9 pb-6">
+  <main class="eng-wrap pt-12 sm:pt-16 pb-8">
     <!-- =======================================================================
-         HERO: Frosted ASCII Drift Banner + Crisp Minimal Engineering Intro
+         HERO: Open Typography Over Full-Viewport Frosted ASCII Background
          ======================================================================= -->
-    <section aria-label="Introduction">
-      <AsciiDriftBanner />
+    <section aria-label="Introduction" class="pb-12">
+      <div class="flex flex-wrap items-baseline justify-between gap-2" data-hero-rise>
+        <h1 class="text-[2rem] sm:text-[2.55rem] font-semibold tracking-[-0.032em] leading-[1.1] text-[var(--fg)]">
+          {PROFILE.name}
+        </h1>
+        <span class="mono text-[12px] text-[var(--fg-muted)]">
+          {PROFILE.location} · UW-Madison '27
+        </span>
+      </div>
 
-      <div class="mt-7 flex flex-col gap-4">
-        <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <h1 class="text-[1.8rem] sm:text-[2.15rem] font-semibold tracking-[-0.03em] leading-[1.15] text-[var(--fg)]">
-            {PROFILE.name}
-          </h1>
-          <span class="mono text-[12px] text-[var(--fg-dim)]">
-            {PROFILE.university} · {PROFILE.graduation}
-          </span>
-        </div>
+      <p
+        class="mt-4 text-[16px] sm:text-[17.5px] leading-[1.65] text-[var(--fg-muted)] max-w-[60ch]"
+        data-hero-rise
+      >
+        Data Science and Computer Sciences student building local desktop software, local AI tools,
+        and quantitative models. Creator of RawT Translation Studio.
+      </p>
 
-        <p class="text-[15.5px] sm:text-[16.5px] leading-[1.65] text-[var(--fg-muted)] max-w-[64ch]">
-          Data Science and Computer Sciences student building local-first Rust and AI desktop software,
-          verified quantitative tools, and clean interfaces. Creator of RawT Translation Studio.
-        </p>
-
-        <div class="flex flex-wrap items-center gap-2.5 pt-1">
-          <a href={PROFILE.githubUrl} target="_blank" rel="noopener noreferrer" class="ui-btn">
-            <span>GitHub</span>
-            <ArrowUpRight size={14} stroke-width={2} aria-hidden="true" />
-          </a>
-          <a href={PROFILE.linkedinUrl} target="_blank" rel="noopener noreferrer" class="ui-btn">
-            <span>LinkedIn</span>
-            <ArrowUpRight size={14} stroke-width={2} aria-hidden="true" />
-          </a>
-          <a href="/resume" class="ui-btn">
-            <span>Resume</span>
-          </a>
-          <a href={`mailto:${PROFILE.email}`} class="ui-btn">
-            <Mail size={14} stroke-width={1.9} aria-hidden="true" />
-            <span>Email</span>
-          </a>
-          <a href="/design" class="ui-btn ui-btn--solid sm:ml-auto">
-            <span>UI/UX Showcase</span>
-            <ArrowRight size={14} stroke-width={2} aria-hidden="true" />
-          </a>
-        </div>
+      <div class="mt-6 flex flex-wrap items-center gap-2.5" data-hero-rise>
+        <a href={PROFILE.githubUrl} target="_blank" rel="noopener noreferrer" class="ui-btn" data-magnetic>
+          <span>GitHub</span>
+          <ArrowUpRight size={14} stroke-width={2} aria-hidden="true" />
+        </a>
+        <a href={PROFILE.linkedinUrl} target="_blank" rel="noopener noreferrer" class="ui-btn" data-magnetic>
+          <span>LinkedIn</span>
+          <ArrowUpRight size={14} stroke-width={2} aria-hidden="true" />
+        </a>
+        <a href="/resume" class="ui-btn" data-magnetic>
+          <span>Resume</span>
+        </a>
+        <a href={`mailto:${PROFILE.email}`} class="ui-btn" data-magnetic>
+          <Mail size={14} stroke-width={1.9} aria-hidden="true" />
+          <span>Email</span>
+        </a>
+        <a href="/design" class="ui-glass-pill !min-h-[36px] !px-4 sm:ml-auto" data-magnetic>
+          <span>UI/UX Design view</span>
+          <ArrowRight size={14} stroke-width={2} aria-hidden="true" />
+        </a>
       </div>
     </section>
 
     <!-- =======================================================================
-         PROJECTS: Screenshot Preview Grid -> Deep-Dive Case Studies
+         PROJECTS: Screenshot Preview Cards -> Smooth In-Page Sheet
          ======================================================================= -->
-    <section id="work" class="mt-16 pt-10 border-t border-[var(--line)]">
+    <section id="work" class="pt-10 border-t border-[var(--line)]">
       <div class="flex items-baseline justify-between gap-4 mb-6">
-        <h2 class="text-[1.25rem] font-semibold text-[var(--fg)]">Projects</h2>
-        <span class="mono text-[12px] text-[var(--fg-dim)]">Click any project for live example &amp; details</span>
+        <h2 class="text-[1.2rem] font-semibold text-[var(--fg)]">Projects</h2>
+        <span class="mono text-[12px] text-[var(--fg-dim)]">Select a project for interactive preview</span>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {FEATURED_PROJECTS.map((project) => (
-          <a href={`/work/${project.slug}`} class="proj-card group" data-reveal>
+        {FEATURED_PROJECTS.map((project, index) => (
+          <button
+            type="button"
+            class="proj-card group"
+            data-open-project={project.slug}
+            data-reveal
+          >
             <div class="proj-card__media">
               <img
                 src={project.previewImage}
                 alt={project.previewAlt}
-                loading={project.idx === '01' || project.idx === '02' ? 'eager' : 'lazy'}
+                loading={index < 2 ? 'eager' : 'lazy'}
               />
             </div>
 
@@ -96,39 +100,36 @@ import {
                 </p>
               </div>
 
-              <div class="flex items-center justify-between gap-3 pt-2 border-t border-[var(--line-subtle)]">
+              <div class="flex items-center justify-between gap-3 pt-2.5 border-t border-[var(--line-subtle)]">
                 <div class="flex flex-wrap gap-1.5">
                   {project.tags.slice(0, 3).map((tag) => (
                     <span class="ui-tag">{tag}</span>
                   ))}
                 </div>
                 <span class="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--fg-muted)] group-hover:text-[var(--fg)] transition-colors shrink-0">
-                  <span>Inspect</span>
+                  <span>Open</span>
                   <ArrowRight size={13} stroke-width={2} aria-hidden="true" />
                 </span>
               </div>
             </div>
-          </a>
+          </button>
         ))}
       </div>
     </section>
 
     <!-- =======================================================================
-         SKILLS: Clean Scannable Technical Stack
+         SKILLS: Complete Verified Stack Across Local AI, Systems, Web & Quant
          ======================================================================= -->
     <section id="skills" class="mt-16 pt-10 border-t border-[var(--line)]" data-reveal>
-      <div class="flex items-baseline justify-between gap-4 mb-6">
-        <h2 class="text-[1.25rem] font-semibold text-[var(--fg)]">Skills</h2>
-        <span class="mono text-[12px] text-[var(--fg-dim)]">Core stack</span>
-      </div>
+      <h2 class="text-[1.2rem] font-semibold text-[var(--fg)] mb-6">Skills</h2>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div class="rounded-[var(--radius-card)] border border-[var(--line)] frosted-surface divide-y divide-[var(--line)]">
         {SKILL_GROUPS.map((group) => (
-          <div class="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--surface)] p-4">
-            <h3 class="mono text-[11.5px] uppercase tracking-[0.06em] text-[var(--fg-dim)] mb-3">
+          <div class="p-4 sm:px-5 sm:py-4 grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-4 items-baseline">
+            <h3 class="sm:col-span-3 mono text-[11.5px] text-[var(--fg-muted)] font-medium">
               {group.label}
             </h3>
-            <div class="flex flex-wrap gap-1.5">
+            <div class="sm:col-span-9 flex flex-wrap gap-1.5">
               {group.items.map((item) => (
                 <span class="ui-tag !text-[12px] !py-1 !px-2.5">{item}</span>
               ))}
@@ -143,16 +144,19 @@ import {
          ======================================================================= -->
     <section id="experience" class="mt-16 pt-10 border-t border-[var(--line)]" data-reveal>
       <div class="flex items-baseline justify-between gap-4 mb-5">
-        <h2 class="text-[1.25rem] font-semibold text-[var(--fg)]">Experience</h2>
-        <a href="/resume" class="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors no-underline">
-          <span>Full tailored resumes</span>
+        <h2 class="text-[1.2rem] font-semibold text-[var(--fg)]">Experience</h2>
+        <a
+          href="/resume"
+          class="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors no-underline"
+        >
+          <span>Tailored resumes</span>
           <ArrowRight size={13} aria-hidden="true" />
         </a>
       </div>
 
-      <div class="divide-y divide-[var(--line)] border-y border-[var(--line)]">
+      <div class="rounded-[var(--radius-card)] border border-[var(--line)] frosted-surface divide-y divide-[var(--line)]">
         {EXPERIENCE_TIMELINE.map((item) => (
-          <div class="py-5 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-5">
+          <div class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-5">
             <div class="sm:col-span-4">
               <div class="text-[15px] font-semibold text-[var(--fg)]">{item.org}</div>
               <div class="mono text-[11.5px] text-[var(--fg-dim)] mt-0.5">{item.period}</div>
@@ -167,9 +171,9 @@ import {
         ))}
       </div>
 
-      <div class="mt-6 flex flex-wrap gap-2">
+      <div class="mt-5 flex flex-wrap gap-2">
         {CERTIFICATIONS.map((cert) => (
-          <span class="ui-tag !text-[11.5px] !py-1 !px-2.5">
+          <span class="ui-tag !text-[11.5px] !py-1 !px-2.5 frosted-surface">
             {cert.name} · {cert.issuer}
           </span>
         ))}
@@ -177,11 +181,11 @@ import {
     </section>
 
     <!-- =======================================================================
-         MORE ON GITHUB: Crisp Hairline Index Table
+         OTHER WORK & HARDWARE / UTILITIES
          ======================================================================= -->
     <section id="archive" class="mt-16 pt-10 border-t border-[var(--line)]" data-reveal>
       <div class="flex items-baseline justify-between gap-4 mb-5">
-        <h2 class="text-[1.25rem] font-semibold text-[var(--fg)]">More work</h2>
+        <h2 class="text-[1.2rem] font-semibold text-[var(--fg)]">More work</h2>
         <a
           href={PROFILE.githubUrl}
           target="_blank"
@@ -193,19 +197,22 @@ import {
         </a>
       </div>
 
-      <div class="divide-y divide-[var(--line)] border-y border-[var(--line)]">
+      <div class="rounded-[var(--radius-card)] border border-[var(--line)] frosted-surface divide-y divide-[var(--line)] overflow-hidden">
         {ARCHIVE_REPOS.map((repo) => (
           <a
             href={repo.href}
             target={repo.external ? '_blank' : undefined}
             rel={repo.external ? 'noopener noreferrer' : undefined}
-            class="group py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 no-underline hover:bg-[var(--accent-tint)] px-2 -mx-2 rounded-[6px] transition-colors"
+            class="group px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-4 no-underline hover:bg-[var(--accent-tint)] transition-colors"
           >
-            <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3 min-w-0">
-              <span class="text-[14.5px] font-medium text-[var(--fg)] shrink-0">{repo.title}</span>
-              <span class="text-[13px] text-[var(--fg-muted)] truncate">{repo.summary}</span>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                <span class="text-[14.5px] font-medium text-[var(--fg)]">{repo.title}</span>
+                <span class="mono text-[11px] text-[var(--fg-dim)]">{repo.stack}</span>
+              </div>
+              <p class="mt-0.5 text-[13px] text-[var(--fg-muted)] leading-snug">{repo.summary}</p>
             </div>
-            <div class="flex items-center gap-3 shrink-0 mono text-[11.5px] text-[var(--fg-dim)]">
+            <div class="flex items-center gap-2 shrink-0 mono text-[11.5px] text-[var(--fg-dim)]">
               <span>{repo.year}</span>
               <ArrowUpRight size={13} class="text-[var(--fg-muted)] group-hover:text-[var(--fg)] transition-colors" aria-hidden="true" />
             </div>
@@ -214,4 +221,6 @@ import {
       </div>
     </section>
   </main>
+
+  <ProjectSheet slot="overlays" />
 </Layout>

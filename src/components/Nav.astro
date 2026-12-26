@@ -4,7 +4,6 @@ import ModeToggle from '@/components/ModeToggle.astro';
 import { PROFILE } from '@/lib/portfolio';
 
 const pathname = Astro.url.pathname;
-const isWork = pathname.startsWith('/work');
 const isResume = pathname.startsWith('/resume');
 ---
 
@@ -14,28 +13,29 @@ const isResume = pathname.startsWith('/resume');
       href="/"
       class="text-[14px] font-semibold tracking-[-0.02em] text-[var(--fg)] no-underline whitespace-nowrap shrink-0"
     >
-      {PROFILE.name}
+      <span>{PROFILE.shortName}</span><span class="hidden min-[420px]:inline"> Nannapaneni</span>
     </a>
 
-    <nav class="flex items-center gap-1 sm:gap-1.5" aria-label="Primary navigation">
-      <a href="/#work" class="nav-link hidden sm:inline-flex" aria-current={isWork ? 'page' : undefined}>
+    <nav class="flex items-center gap-1 sm:gap-1.5 shrink-0" aria-label="Primary navigation">
+      <a href="/#work" class="nav-link hidden sm:inline-flex">
         Projects
       </a>
       <a href="/#skills" class="nav-link hidden md:inline-flex">
         Skills
       </a>
-      <a href="/resume" class="nav-link" aria-current={isResume ? 'page' : undefined}>
+      <a href="/resume" class="nav-link !px-2 sm:!px-2.5" aria-current={isResume ? 'page' : undefined}>
         Resume
       </a>
       <a
         href="/design"
-        class="ui-glass-pill !py-1 !px-2.5 !text-[12.5px] ml-0.5"
-        aria-label="Switch to UI/UX Design showcase"
+        class="ui-glass-pill !py-1 !px-2.5 sm:!px-3 !text-[12px] sm:!text-[12.5px]"
+        data-magnetic
+        aria-label="Open UI/UX Design view"
       >
         <span>Design</span>
-        <ArrowUpRight size={13} stroke-width={2} aria-hidden="true" />
+        <ArrowUpRight size={12} stroke-width={2} aria-hidden="true" />
       </a>
-      <div class="ml-1 pl-1.5 border-l border-[var(--line)] flex items-center">
+      <div class="ml-0.5 flex items-center">
         <ModeToggle showLabel={false} />
       </div>
     </nav>

@@ -1,0 +1,211 @@
+---
+// Full-Viewport Frosted Ambient ASCII Current Background
+// Quantized luminance-cell wave currents softly blurred behind the page,
+// reacting subtly to pointer movement and click ripples in both Dark and Light mode.
+---
+
+<div class="ascii-bg-layer" aria-hidden="true">
+  <canvas class="ascii-bg-canvas" data-ascii-bg></canvas>
+  <div class="ascii-bg-frost"></div>
+</div>
+
+<style>
+  .ascii-bg-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .ascii-bg-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    filter: blur(1.35px);
+    transform: scale(1.02);
+    opacity: 0.72;
+  }
+
+  .ascii-bg-frost {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 72% 65% at 50% 24%, transparent 0%, color-mix(in srgb, var(--bg) 52%, transparent) 78%, color-mix(in srgb, var(--bg) 82%, transparent) 100%),
+      linear-gradient(180deg, color-mix(in srgb, var(--bg) 22%, transparent) 0%, color-mix(in srgb, var(--bg) 36%, transparent) 100%);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .ascii-bg-canvas {
+      filter: none;
+      opacity: 0.25;
+    }
+  }
+</style>
+
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-ascii-bg]');
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const glyphs = [' ', '.', ':', ';', 't', '%', 'S', 'X', '8', '#'];
+
+    let width = 0;
+    let height = 0;
+    let cols = 0;
+    let rows = 0;
+    const cell = 15;
+
+    let mouseX = -999;
+    let mouseY = -999;
+    let smoothMX = -999;
+    let smoothMY = -999;
+    let pointerActive = false;
+
+    interface Ripple {
+      x: number;
+      y: number;
+      born: number;
+    }
+    const ripples: Ripple[] = [];
+
+    function resize() {
+      if (!canvas || !ctx) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cols = Math.ceil(width / cell);
+      rows = Math.ceil(height / cell);
+    }
+
+    resize();
+    window.addEventListener('resize', resize);
+
+    window.addEventListener('pointermove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      if (!pointerActive) {
+        smoothMX = mouseX;
+        smoothMY = mouseY;
+        pointerActive = true;
+      }
+    }, { passive: true });
+
+    window.addEventListener('pointerdown', (e) => {
+      ripples.push({ x: e.clientX, y: e.clientY, born: performance.now() * 0.001 });
+      if (ripples.length > 4) ripples.shift();
+    }, { passive: true });
+
+    function sampleField(c: number, r: number, px: number, py: number, t: number, scrollShift: number): number {
+      const nx = c / Math.max(cols, 1);
+      const ny = (r / Math.max(rows, 1)) + scrollShift;
+
+      // Wide calm drifting ocean ribbons flowing diagonally across the viewport
+      const w1 = 0.24 + 0.14 * Math.sin(nx * 4.2 - t * 0.42) + 0.05 * Math.cos(nx * 8.6 + t * 0.25);
+      const w2 = 0.56 + 0.16 * Math.cos(nx * 3.6 + t * 0.36) - 0.06 * Math.sin(nx * 7.0 - t * 0.3);
+      const w3 = 0.84 + 0.12 * Math.sin(nx * 5.0 - t * 0.28 + 1.8);
+
+      const wy = ((ny % 1.15) + 1.15) % 1.15;
+      const d1 = Math.exp(-Math.pow((wy - w1) / 0.12, 2));
+      const d2 = Math.exp(-Math.pow((wy - w2) / 0.14, 2)) * 0.85;
+      const d3 = Math.exp(-Math.pow((wy - w3) / 0.15, 2)) * 0.65;
+
+      const shimmer = 0.45 + 0.55 * Math.sin(nx * 11.5 - t * 0.8 + Math.cos(wy * 6.5 + t * 0.35));
+      let v = (d1 + d2 + d3) * (0.45 + 0.55 * shimmer);
+
+      if (pointerActive) {
+        const dist = Math.hypot(px - smoothMX, py - smoothMY);
+        if (dist < 170) {
+          const k = 1 - dist / 170;
+          v += k * k * 0.48 * (0.55 + 0.45 * Math.sin(dist * 0.08 - t * 3.4));
+        }
+      }
+
+      for (let i = 0; i < ripples.length; i++) {
+        const rp = ripples[i];
+        const age = t - rp.born;
+        if (age < 0 || age > 2.4) continue;
+        const radius = age * 190;
+        const dist = Math.hypot(px - rp.x, py - rp.y);
+        const ring = Math.exp(-Math.pow((dist - radius) / 24, 2));
+        v += ring * (1 - age / 2.4) * 0.65;
+      }
+
+      return Math.min(1, Math.max(0, v * 0.65));
+    }
+
+    function draw(nowMs: number) {
+      if (!ctx) return;
+      const t = nowMs * 0.001;
+      const isLight = document.documentElement.dataset.theme === 'light';
+      const scrollShift = (window.scrollY || 0) * 0.00018;
+
+      if (pointerActive) {
+        smoothMX += (mouseX - smoothMX) * 0.1;
+        smoothMY += (mouseY - smoothMY) * 0.1;
+      }
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.font = '500 11px "JetBrains Mono Variable", "JetBrains Mono", Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      for (let r = 0; r < rows; r++) {
+        const py = r * cell + cell * 0.5;
+        for (let c = 0; c < cols; c++) {
+          const px = c * cell + cell * 0.5;
+          const v = sampleField(c, r, px, py, t, scrollShift);
+          if (v < 0.16) continue;
+
+          const idx = Math.min(glyphs.length - 1, Math.floor(v * glyphs.length));
+          const ch = glyphs[idx];
+          if (ch === ' ') continue;
+
+          // Subtle quantized cell fill + calm monochrome ASCII glyph
+          const tileAlpha = isLight ? v * 0.065 : v * 0.075;
+          ctx.fillStyle = isLight
+            ? `rgba(20, 21, 24, ${tileAlpha.toFixed(3)})`
+            : `rgba(225, 228, 238, ${tileAlpha.toFixed(3)})`;
+          ctx.fillRect(c * cell + 0.5, r * cell + 0.5, cell - 1, cell - 1);
+
+          const inkAlpha = isLight ? 0.09 + v * 0.24 : 0.08 + v * 0.28;
+          ctx.fillStyle = isLight
+            ? `rgba(20, 21, 24, ${inkAlpha.toFixed(3)})`
+            : `rgba(232, 235, 244, ${inkAlpha.toFixed(3)})`;
+          ctx.fillText(ch, px, py + 0.5);
+        }
+      }
+    }
+
+    let rafId = 0;
+    let lastDraw = 0;
+    function loop(now: number) {
+      // Smooth ~30fps ambient background cadence to keep CPU quiet and scroll 60fps+
+      if (!document.hidden && now - lastDraw >= 32) {
+        lastDraw = now;
+        draw(now);
+      }
+      rafId = requestAnimationFrame(loop);
+    }
+
+    if (reduced) {
+      draw(1600);
+    } else {
+      rafId = requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('portfolio-theme-change', () => {
+      draw(performance.now());
+    });
+
+    window.addEventListener('pagehide', () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', resize);
+    });
+  }
+</script>

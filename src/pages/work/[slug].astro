@@ -29,181 +29,122 @@ interface Props {
 const { project, prevProject, nextProject } = Astro.props;
 ---
 
-<Layout
-  title={`${project.name}`}
-  description={project.summary}
-  chrome="minimal"
->
-  <main class="case-wrap pt-8 sm:pt-12 pb-16">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
-      <!-- Sticky Left-Rail Section TOC (ennisz.com/sofiit structure) -->
-      <aside class="lg:col-span-3">
-        <div class="lg:sticky lg:top-20 flex flex-row lg:flex-col items-center lg:items-start justify-between lg:justify-start gap-4">
-          <div class="flex items-center gap-2">
-            <a href="/#work" class="ui-btn ui-btn--pill !min-h-[32px] !px-3.5 !text-[12.5px]">
-              <ArrowLeft size={13} stroke-width={2} aria-hidden="true" />
-              <span>All projects</span>
-            </a>
-          </div>
+<Layout title={project.name} description={project.summary} chrome="minimal">
+  <main class="eng-wrap pt-8 sm:pt-12 pb-16">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-7">
+      <a href="/#work" class="ui-btn ui-btn--pill !min-h-[34px] !text-[13px]">
+        <ArrowLeft size={13} stroke-width={2} aria-hidden="true" />
+        <span>All projects</span>
+      </a>
+      <a href="/design" class="ui-glass-pill !text-[12.5px]">
+        <span>Open Design view</span>
+        <ArrowUpRight size={13} aria-hidden="true" />
+      </a>
+    </div>
 
-          <nav class="hidden lg:flex flex-col gap-1 mt-6 text-[13.5px]" aria-label="Case study sections">
-            <a href="#intro" class="py-1 text-[var(--fg)] font-medium no-underline hover:opacity-75 transition-opacity">Intro</a>
-            <a href="#demo" class="py-1 text-[var(--fg-muted)] no-underline hover:text-[var(--fg)] transition-colors">Live example</a>
-            <a href="#architecture" class="py-1 text-[var(--fg-muted)] no-underline hover:text-[var(--fg)] transition-colors">Architecture</a>
-            <a href="#results" class="py-1 text-[var(--fg-muted)] no-underline hover:text-[var(--fg)] transition-colors">Results</a>
-          </nav>
-
-          <div class="hidden lg:block mt-6 pt-5 border-t border-[var(--line)] w-full">
-            <a href="/design" class="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors no-underline">
-              <span>View in Design studio</span>
-              <ArrowUpRight size={12} aria-hidden="true" />
-            </a>
-          </div>
-        </div>
-      </aside>
-
-      <!-- Main Case Study Column -->
-      <article class="lg:col-span-9 min-w-0">
-        <!-- INTRO & 4-COLUMN METADATA STRIP (vandanar.design/sofiya clarity) -->
-        <header id="intro">
-          <div class="mono text-[11.5px] text-[var(--fg-dim)] mb-2">
-            {project.idx} · {project.category}
-          </div>
-
-          <h1 class="text-[2rem] sm:text-[2.65rem] font-semibold tracking-[-0.03em] leading-[1.1] text-[var(--fg)]">
+    <article class="rounded-[var(--radius-card)] border border-[var(--line)] frosted-surface p-5 sm:p-8">
+      <header class="pb-6 border-b border-[var(--line)]">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h1 class="text-[1.85rem] sm:text-[2.4rem] font-semibold tracking-[-0.03em] leading-[1.1] text-[var(--fg)]">
             {project.name}
           </h1>
+          <span class="mono text-[12px] text-[var(--fg-dim)]">{project.period}</span>
+        </div>
 
-          <p class="mt-4 text-[16px] sm:text-[17.5px] leading-[1.6] text-[var(--fg-muted)] max-w-[62ch]">
-            {project.summary}
-          </p>
+        <p class="mt-3 text-[15.5px] leading-[1.65] text-[var(--fg-muted)] max-w-[64ch]">
+          {project.summary}
+        </p>
 
-          <dl class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-5 py-5 border-y border-[var(--line)]">
-            <div>
-              <dt class="mono text-[10.5px] uppercase tracking-[0.08em] text-[var(--fg-dim)]">Role</dt>
-              <dd class="mt-1.5 text-[13.5px] text-[var(--fg)]">{project.role}</dd>
-            </div>
-            <div>
-              <dt class="mono text-[10.5px] uppercase tracking-[0.08em] text-[var(--fg-dim)]">Timeline</dt>
-              <dd class="mt-1.5 text-[13.5px] text-[var(--fg)]">{project.period}</dd>
-            </div>
-            <div>
-              <dt class="mono text-[10.5px] uppercase tracking-[0.08em] text-[var(--fg-dim)]">Stack</dt>
-              <dd class="mt-1.5 text-[13.5px] text-[var(--fg)]">{project.tags.join(', ')}</dd>
-            </div>
-            <div>
-              <dt class="mono text-[10.5px] uppercase tracking-[0.08em] text-[var(--fg-dim)]">Links</dt>
-              <dd class="mt-1.5 flex flex-col gap-1 text-[13.5px]">
-                {project.githubUrl ? (
-                  <a
-                    href={project.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-flex items-center gap-1 text-[var(--fg)] font-medium hover:opacity-75 transition-opacity no-underline"
-                  >
-                    <span>GitHub source</span>
-                    <ArrowUpRight size={13} aria-hidden="true" />
-                  </a>
-                ) : (
-                  <span class="text-[var(--fg-muted)]">Private repo</span>
-                )}
-              </dd>
-            </div>
-          </dl>
-        </header>
-
-        <!-- LIVE INTERACTIVE EXAMPLE -->
-        <section id="demo" class="mt-10">
-          <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3.5">
-            <h2 class="text-[1.2rem] font-semibold text-[var(--fg)]">Interactive example</h2>
-            <span class="mono text-[11.5px] text-[var(--fg-dim)]">{project.liveDemoLabel}</span>
-          </div>
-
-          {project.slug === 'rawt' && <RawTPlate />}
-          {project.slug === 'options-desk' && <OptionsDeskPlate />}
-          {project.slug === 'folio' && <FolioPlate />}
-          {project.slug === 'kalshi-nlp' && <KalshiPlate />}
-          {project.slug === 'auto-caption' && <AutoCaptionPlate />}
-          {project.slug === 'proximity' && <ProximityPlate />}
-        </section>
-
-        <!-- INTERFACE CAPTURE (for projects where the interactive demo focuses on math/controls) -->
-        {project.slug !== 'rawt' && (
-          <section class="mt-10">
-            <h2 class="text-[1.2rem] font-semibold text-[var(--fg)] mb-3.5">Interface preview</h2>
-            <figure class="m-0 rounded-[var(--radius-card)] overflow-hidden border border-[var(--line)] bg-[#101116]">
-              <img src={project.previewImage} alt={project.previewAlt} class="w-full h-auto block" loading="lazy" />
-            </figure>
-          </section>
-        )}
-
-        <!-- ARCHITECTURE & ENGINEERING DETAILS -->
-        <section id="architecture" class="mt-12 pt-10 border-t border-[var(--line)]">
-          <h2 class="text-[1.25rem] font-semibold text-[var(--fg)] mb-6">Architecture &amp; decisions</h2>
-
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {project.architecture.map((block, i) => (
-              <div class="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--surface)] p-5">
-                <div class="mono text-[11px] text-[var(--fg-dim)]">0{i + 1}</div>
-                <h3 class="mt-2 text-[15px] font-semibold text-[var(--fg)]">{block.title}</h3>
-                <p class="mt-2 text-[13.5px] leading-[1.6] text-[var(--fg-muted)]">{block.body}</p>
-              </div>
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-1.5">
+            {project.tags.map((tag) => (
+              <span class="ui-tag">{tag}</span>
             ))}
           </div>
+          {project.githubUrl ? (
+            <a
+              href={project.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="ui-btn ui-btn--solid !min-h-[34px] !text-[13px]"
+            >
+              <span>View on GitHub</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+          ) : (
+            <span class="mono text-[11.5px] text-[var(--fg-dim)]">Private repository</span>
+          )}
+        </div>
+      </header>
 
-          <div class="mt-8 rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-6">
-            <h3 class="mono text-[11.5px] uppercase tracking-[0.07em] text-[var(--fg-dim)] mb-3">
-              Implementation notes
-            </h3>
-            <ul class="m-0 p-0 list-none space-y-2.5 text-[14.5px] leading-[1.6] text-[var(--fg-muted)]">
-              {project.details.map((line) => (
-                <li class="flex items-start gap-2.5">
-                  <span class="mono text-[var(--fg-dim)] shrink-0 mt-0.5">-</span>
-                  <span>{line}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+      <section class="mt-7">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+          <h2 class="text-[15px] font-semibold text-[var(--fg)]">Live example</h2>
+          <span class="mono text-[11px] text-[var(--fg-dim)]">{project.liveDemoLabel}</span>
+        </div>
+        {project.slug === 'rawt' && <RawTPlate />}
+        {project.slug === 'folio' && <FolioPlate />}
+        {project.slug === 'auto-caption' && <AutoCaptionPlate />}
+        {project.slug === 'options-desk' && <OptionsDeskPlate />}
+        {project.slug === 'kalshi-nlp' && <KalshiPlate />}
+        {project.slug === 'proximity' && <ProximityPlate />}
+      </section>
+
+      {project.extraImage && (
+        <section class="mt-7">
+          <h2 class="text-[15px] font-semibold text-[var(--fg)] mb-3">Perspective cleanup capture</h2>
+          <figure class="m-0 rounded-[10px] overflow-hidden border border-[var(--line)] bg-[#0e1015]">
+            <img src={project.extraImage.src} alt={project.extraImage.alt} class="w-full h-auto block" loading="lazy" />
+            <figcaption class="px-3.5 py-2.5 mono text-[11px] text-[var(--fg-muted)] border-t border-[var(--line)]">
+              {project.extraImage.caption}
+            </figcaption>
+          </figure>
         </section>
+      )}
 
-        <!-- MEASURED RESULTS -->
-        <section id="results" class="mt-12 pt-10 border-t border-[var(--line)]">
-          <h2 class="text-[1.25rem] font-semibold text-[var(--fg)] mb-5">Measured results</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {project.results.map((item) => (
-              <div class="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--surface)] p-5">
-                <div class="mono text-[1.65rem] font-semibold tracking-[-0.02em] text-[var(--fg)]">
-                  {item.value}
-                </div>
-                <div class="mt-1 text-[13px] text-[var(--fg-muted)]">{item.label}</div>
-              </div>
+      <section class="mt-8 pt-6 border-t border-[var(--line)] grid grid-cols-1 md:grid-cols-12 gap-6">
+        <div class="md:col-span-8">
+          <h2 class="text-[15px] font-semibold text-[var(--fg)] mb-3">How it works</h2>
+          <ul class="m-0 p-0 list-none space-y-2.5 text-[14px] leading-[1.62] text-[var(--fg-muted)]">
+            {project.notes.map((line) => (
+              <li class="flex items-start gap-2.5">
+                <span class="mono text-[var(--fg-dim)] shrink-0 mt-0.5">-</span>
+                <span>{line}</span>
+              </li>
             ))}
-          </div>
-        </section>
+          </ul>
+        </div>
+        <div class="md:col-span-4 flex flex-col gap-2.5">
+          <h2 class="text-[15px] font-semibold text-[var(--fg)] mb-0.5">Measured</h2>
+          {project.results.map((r) => (
+            <div class="rounded-[10px] border border-[var(--line)] bg-[var(--ground)] px-3.5 py-2.5">
+              <div class="mono text-[16px] font-semibold text-[var(--fg)]">{r.value}</div>
+              <div class="text-[12px] text-[var(--fg-muted)] mt-0.5">{r.label}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </article>
 
-        <!-- PREVIOUS / NEXT PROJECT NAVIGATION -->
-        <nav class="mt-14 pt-8 border-t border-[var(--line)] grid grid-cols-1 sm:grid-cols-2 gap-4" aria-label="Adjacent projects">
-          <a
-            href={`/work/${prevProject.slug}`}
-            class="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--surface)] p-4 no-underline hover:border-[var(--line-strong)] transition-colors flex flex-col gap-1"
-          >
-            <span class="mono text-[11px] text-[var(--fg-dim)] inline-flex items-center gap-1">
-              <ArrowLeft size={12} aria-hidden="true" /> Previous
-            </span>
-            <span class="text-[15px] font-semibold text-[var(--fg)]">{prevProject.name}</span>
-          </a>
-
-          <a
-            href={`/work/${nextProject.slug}`}
-            class="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--surface)] p-4 no-underline hover:border-[var(--line-strong)] transition-colors flex flex-col sm:items-end gap-1"
-          >
-            <span class="mono text-[11px] text-[var(--fg-dim)] inline-flex items-center gap-1">
-              Next <ArrowRight size={12} aria-hidden="true" />
-            </span>
-            <span class="text-[15px] font-semibold text-[var(--fg)]">{nextProject.name}</span>
-          </a>
-        </nav>
-      </article>
-    </div>
+    <nav class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4" aria-label="Adjacent projects">
+      <a
+        href={`/work/${prevProject.slug}`}
+        class="rounded-[var(--radius-card)] border border-[var(--line)] frosted-surface p-4 no-underline hover:border-[var(--line-strong)] transition-colors flex flex-col gap-1"
+      >
+        <span class="mono text-[11px] text-[var(--fg-dim)] inline-flex items-center gap-1">
+          <ArrowLeft size={12} aria-hidden="true" /> Previous
+        </span>
+        <span class="text-[15px] font-semibold text-[var(--fg)]">{prevProject.name}</span>
+      </a>
+      <a
+        href={`/work/${nextProject.slug}`}
+        class="rounded-[var(--radius-card)] border border-[var(--line)] frosted-surface p-4 no-underline hover:border-[var(--line-strong)] transition-colors flex flex-col sm:items-end gap-1"
+      >
+        <span class="mono text-[11px] text-[var(--fg-dim)] inline-flex items-center gap-1">
+          Next <ArrowRight size={12} aria-hidden="true" />
+        </span>
+        <span class="text-[15px] font-semibold text-[var(--fg)]">{nextProject.name}</span>
+      </a>
+    </nav>
   </main>
 </Layout>

@@ -1,0 +1,388 @@
+---
+import { ArrowLeft, ArrowRight, ArrowUpRight, X } from '@lucide/astro';
+import RawTPlate from '@/components/previews/RawTPlate.astro';
+import FolioPlate from '@/components/previews/FolioPlate.astro';
+import AutoCaptionPlate from '@/components/previews/AutoCaptionPlate.astro';
+import OptionsDeskPlate from '@/components/previews/OptionsDeskPlate.astro';
+import KalshiPlate from '@/components/previews/KalshiPlate.astro';
+import ProximityPlate from '@/components/previews/ProximityPlate.astro';
+import { FEATURED_PROJECTS } from '@/lib/portfolio';
+
+const slugsJson = JSON.stringify(FEATURED_PROJECTS.map((p) => p.slug));
+---
+
+<div
+  class="sheet-backdrop"
+  data-project-sheet
+  data-slugs={slugsJson}
+  role="dialog"
+  aria-modal="true"
+  aria-hidden="true"
+  aria-label="Project details"
+>
+  <div class="sheet-scrim" data-sheet-close></div>
+
+  <div class="sheet-panel" data-sheet-panel data-lenis-prevent>
+    <div class="sheet-header">
+      <div class="flex items-center gap-2 min-w-0">
+        <button type="button" class="sheet-icon-btn" data-sheet-prev aria-label="Previous project">
+          <ArrowLeft size={15} stroke-width={2} aria-hidden="true" />
+        </button>
+        <button type="button" class="sheet-icon-btn" data-sheet-next aria-label="Next project">
+          <ArrowRight size={15} stroke-width={2} aria-hidden="true" />
+        </button>
+        <span class="mono text-[11.5px] text-[var(--fg-dim)] truncate ml-1" data-sheet-crumb>
+          RawT Translation Studio
+        </span>
+      </div>
+
+      <button type="button" class="ui-glass-pill !py-1.5 !px-3 !text-[12.5px]" data-sheet-close aria-label="Close project details">
+        <X size={14} stroke-width={2} aria-hidden="true" />
+        <span>Close</span>
+      </button>
+    </div>
+
+    <div class="sheet-body" data-sheet-scroll>
+      {FEATURED_PROJECTS.map((project) => (
+        <article
+          class="hidden"
+          data-sheet-item={project.slug}
+          data-sheet-title={project.name}
+        >
+          <header class="pb-6 border-b border-[var(--line)]">
+            <div class="flex flex-wrap items-baseline justify-between gap-3">
+              <h2 class="text-[1.65rem] sm:text-[2.15rem] font-semibold tracking-[-0.03em] leading-[1.12] text-[var(--fg)]">
+                {project.name}
+              </h2>
+              <span class="mono text-[12px] text-[var(--fg-dim)]">{project.period}</span>
+            </div>
+
+            <p class="mt-3 text-[15px] sm:text-[16px] leading-[1.65] text-[var(--fg-muted)] max-w-[64ch]">
+              {project.summary}
+            </p>
+
+            <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap gap-1.5">
+                {project.tags.map((tag) => (
+                  <span class="ui-tag">{tag}</span>
+                ))}
+              </div>
+
+              {project.githubUrl ? (
+                <a
+                  href={project.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="ui-btn ui-btn--solid !min-h-[34px] !text-[13px]"
+                >
+                  <span>View on GitHub</span>
+                  <ArrowUpRight size={14} stroke-width={2} aria-hidden="true" />
+                </a>
+              ) : (
+                <span class="mono text-[11.5px] text-[var(--fg-dim)]">Private repository</span>
+              )}
+            </div>
+          </header>
+
+          <!-- Real Working Live Example -->
+          <section class="mt-7">
+            <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+              <h3 class="text-[14.5px] font-semibold text-[var(--fg)]">Live example</h3>
+              <span class="mono text-[11px] text-[var(--fg-dim)]">{project.liveDemoLabel}</span>
+            </div>
+
+            {project.slug === 'rawt' && <RawTPlate />}
+            {project.slug === 'folio' && <FolioPlate />}
+            {project.slug === 'auto-caption' && <AutoCaptionPlate />}
+            {project.slug === 'options-desk' && <OptionsDeskPlate />}
+            {project.slug === 'kalshi-nlp' && <KalshiPlate />}
+            {project.slug === 'proximity' && <ProximityPlate />}
+          </section>
+
+          <!-- Authentic Screenshot / Extra Comparison -->
+          {project.extraImage ? (
+            <section class="mt-7">
+              <h3 class="text-[14.5px] font-semibold text-[var(--fg)] mb-3">Perspective cleanup capture</h3>
+              <figure class="m-0 rounded-[10px] overflow-hidden border border-[var(--line)] bg-[#0e1015]">
+                <img src={project.extraImage.src} alt={project.extraImage.alt} class="w-full h-auto block" loading="lazy" />
+                <figcaption class="px-3.5 py-2.5 mono text-[11px] text-[var(--fg-muted)] border-t border-[var(--line)] bg-[var(--surface-solid)]">
+                  {project.extraImage.caption}
+                </figcaption>
+              </figure>
+            </section>
+          ) : (
+            <section class="mt-7">
+              <h3 class="text-[14.5px] font-semibold text-[var(--fg)] mb-3">Preview</h3>
+              <figure class="m-0 rounded-[10px] overflow-hidden border border-[var(--line)] bg-[#0e1015]">
+                <img src={project.previewImage} alt={project.previewAlt} class="w-full h-auto block" loading="lazy" />
+              </figure>
+            </section>
+          )}
+
+          <!-- Notes & Verified Numbers -->
+          <section class="mt-7 pt-6 border-t border-[var(--line)] grid grid-cols-1 md:grid-cols-12 gap-6">
+            <div class="md:col-span-8">
+              <h3 class="text-[14.5px] font-semibold text-[var(--fg)] mb-3">How it works</h3>
+              <ul class="m-0 p-0 list-none space-y-2.5 text-[14px] leading-[1.62] text-[var(--fg-muted)]">
+                {project.notes.map((line) => (
+                  <li class="flex items-start gap-2.5">
+                    <span class="mono text-[var(--fg-dim)] shrink-0 mt-0.5">-</span>
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div class="md:col-span-4 flex flex-col gap-2.5">
+              <h3 class="text-[14.5px] font-semibold text-[var(--fg)] mb-0.5">Measured</h3>
+              {project.results.map((r) => (
+                <div class="rounded-[10px] border border-[var(--line)] bg-[var(--ground)] px-3.5 py-2.5">
+                  <div class="mono text-[16px] font-semibold text-[var(--fg)]">{r.value}</div>
+                  <div class="text-[12px] text-[var(--fg-muted)] mt-0.5">{r.label}</div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </article>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 12px 12px 0;
+    pointer-events: none;
+    visibility: hidden;
+    transition: visibility 0ms linear 340ms;
+  }
+
+  @media (min-width: 768px) {
+    .sheet-backdrop {
+      align-items: center;
+      padding: 24px;
+    }
+  }
+
+  .sheet-backdrop.is-open {
+    pointer-events: auto;
+    visibility: visible;
+    transition: visibility 0ms linear 0ms;
+  }
+
+  .sheet-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(6, 7, 10, 0.56);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    opacity: 0;
+    transition: opacity 280ms var(--ease-out);
+  }
+
+  [data-theme='light'] .sheet-scrim {
+    background: rgba(20, 21, 24, 0.28);
+  }
+
+  .sheet-backdrop.is-open .sheet-scrim {
+    opacity: 1;
+  }
+
+  .sheet-panel {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 920px;
+    max-height: min(90dvh, 860px);
+    display: flex;
+    flex-direction: column;
+    border-radius: 18px 18px 0 0;
+    border: 1px solid var(--glass-border);
+    background: color-mix(in srgb, var(--surface-solid) 94%, transparent);
+    backdrop-filter: blur(26px) saturate(160%);
+    -webkit-backdrop-filter: blur(26px) saturate(160%);
+    box-shadow:
+      inset 0 1px 0 var(--glass-specular-top),
+      0 30px 90px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+    opacity: 0;
+    transform: translate3d(0, 28px, 0) scale(0.965);
+    transition:
+      opacity 260ms var(--ease-out),
+      transform 380ms var(--ease-spring);
+  }
+
+  @media (min-width: 768px) {
+    .sheet-panel {
+      border-radius: 18px;
+    }
+  }
+
+  .sheet-backdrop.is-open .sheet-panel {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  .sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--surface-solid) 80%, transparent);
+    flex-shrink: 0;
+  }
+
+  .sheet-icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 9999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--fg-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease, transform 120ms ease;
+  }
+
+  .sheet-icon-btn:hover {
+    color: var(--fg);
+    border-color: var(--line-strong);
+    background: var(--surface-2);
+  }
+
+  .sheet-icon-btn:active {
+    transform: scale(0.94);
+  }
+
+  .sheet-body {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: clamp(18px, 3vw, 30px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sheet-scrim,
+    .sheet-panel {
+      transition: opacity 150ms ease !important;
+      transform: none !important;
+    }
+  }
+</style>
+
+<script>
+  const sheet = document.querySelector<HTMLElement>('[data-project-sheet]');
+  if (sheet) {
+    const slugs: string[] = JSON.parse(sheet.dataset.slugs || '[]');
+    const items = sheet.querySelectorAll<HTMLElement>('[data-sheet-item]');
+    const scrollEl = sheet.querySelector<HTMLElement>('[data-sheet-scroll]');
+    const crumb = sheet.querySelector<HTMLElement>('[data-sheet-crumb]');
+    let activeSlug = '';
+    let lastTrigger: HTMLElement | null = null;
+
+    function getLenis() {
+      return (window as unknown as { __portfolioLenis?: { stop: () => void; start: () => void } }).__portfolioLenis;
+    }
+
+    function openSheet(slug: string, trigger?: HTMLElement | null) {
+      if (!slugs.includes(slug)) return;
+      activeSlug = slug;
+      if (trigger) lastTrigger = trigger;
+
+      items.forEach((el) => {
+        const match = el.dataset.sheetItem === slug;
+        el.classList.toggle('hidden', !match);
+        if (match && crumb) crumb.textContent = el.dataset.sheetTitle || slug;
+      });
+
+      if (scrollEl) scrollEl.scrollTop = 0;
+      sheet?.classList.add('is-open');
+      sheet?.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('sheet-locked');
+      getLenis()?.stop();
+
+      try {
+        const url = new URL(window.location.href);
+        url.hash = `project=${slug}`;
+        window.history.replaceState({}, '', url.toString());
+      } catch {}
+    }
+
+    function closeSheet() {
+      if (!sheet?.classList.contains('is-open')) return;
+      sheet.classList.remove('is-open');
+      sheet.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('sheet-locked');
+      getLenis()?.start();
+      activeSlug = '';
+
+      try {
+        if (window.location.hash.startsWith('#project=')) {
+          const url = new URL(window.location.href);
+          url.hash = '';
+          window.history.replaceState({}, '', url.toString());
+        }
+      } catch {}
+
+      lastTrigger?.focus({ preventScroll: true });
+    }
+
+    function stepSheet(dir: 1 | -1) {
+      if (!activeSlug || slugs.length === 0) return;
+      const idx = slugs.indexOf(activeSlug);
+      const next = slugs[(idx + dir + slugs.length) % slugs.length];
+      openSheet(next);
+    }
+
+    (window as unknown as { __openProjectSheet?: (slug: string, trigger?: HTMLElement | null) => void }).__openProjectSheet = openSheet;
+
+    document.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement | null;
+      const opener = target?.closest<HTMLElement>('[data-open-project]');
+      if (opener) {
+        const slug = opener.dataset.openProject;
+        if (slug) {
+          e.preventDefault();
+          openSheet(slug, opener);
+          return;
+        }
+      }
+      if (target?.closest('[data-sheet-close]')) {
+        closeSheet();
+      }
+    });
+
+    sheet.querySelector('[data-sheet-prev]')?.addEventListener('click', () => stepSheet(-1));
+    sheet.querySelector('[data-sheet-next]')?.addEventListener('click', () => stepSheet(1));
+
+    window.addEventListener('keydown', (e) => {
+      if (!sheet.classList.contains('is-open')) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeSheet();
+      } else if (e.key === 'ArrowLeft') {
+        stepSheet(-1);
+      } else if (e.key === 'ArrowRight') {
+        stepSheet(1);
+      }
+    });
+
+    // Open automatically if URL arrives with #project=<slug>
+    if (window.location.hash.startsWith('#project=')) {
+      const slug = window.location.hash.slice('#project='.length);
+      if (slugs.includes(slug)) {
+        requestAnimationFrame(() => openSheet(slug));
+      }
+    }
+  }
+</script>

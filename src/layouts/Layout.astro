@@ -2,6 +2,7 @@
 import '@fontsource-variable/schibsted-grotesk';
 import '@fontsource-variable/jetbrains-mono';
 import '@/styles/global.css';
+import AsciiBackground from '@/components/AsciiBackground.astro';
 import Nav from '@/components/Nav.astro';
 import Footer from '@/components/Footer.astro';
 import { PROFILE, SITE_URL } from '@/lib/portfolio';
@@ -14,7 +15,7 @@ export interface Props {
 
 const {
   title = `${PROFILE.name}`,
-  description = 'Engineering and UI/UX portfolio of Saurya Nannapaneni: RawT local-first Rust GPUI manga translator, Options Desk Black-Scholes pricer, Folio, Kalshi NLP, AutoCaption, and Proximity.',
+  description = 'Engineering and UI/UX portfolio of Saurya Nannapaneni: RawT Rust GPUI manga translator, Folio, AutoCaption, Options Desk, Kalshi NLP, and Proximity.',
   chrome = 'minimal',
 } = Astro.props;
 
@@ -28,7 +29,7 @@ const canonical = new URL(cleanPath, SITE_URL).toString();
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0d0e11" data-theme-meta />
+    <meta name="theme-color" content="#0c0d10" data-theme-meta />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -39,7 +40,7 @@ const canonical = new URL(cleanPath, SITE_URL).toString();
         if (saved === 'light' || saved === 'dark') {
           document.documentElement.dataset.theme = saved;
           const meta = document.querySelector('meta[data-theme-meta]');
-          if (meta) meta.setAttribute('content', saved === 'light' ? '#e7e6e1' : '#0d0e11');
+          if (meta) meta.setAttribute('content', saved === 'light' ? '#e8e7e2' : '#0c0d10');
         }
       } catch {}
     </script>
@@ -49,6 +50,7 @@ const canonical = new URL(cleanPath, SITE_URL).toString();
       Skip to content
     </a>
 
+    {chrome === 'minimal' && <AsciiBackground />}
     {chrome === 'minimal' && <Nav />}
 
     <div id="main-content">
@@ -56,6 +58,8 @@ const canonical = new URL(cleanPath, SITE_URL).toString();
     </div>
 
     {chrome === 'minimal' && <Footer />}
+
+    <slot name="overlays" />
 
     <script>
       import Lenis from 'lenis';
@@ -76,7 +80,7 @@ const canonical = new URL(cleanPath, SITE_URL).toString();
           btn.setAttribute('aria-checked', String(isLight));
         });
         const meta = document.querySelector<HTMLMetaElement>('meta[data-theme-meta]');
-        if (meta) meta.content = isLight ? '#e7e6e1' : '#0d0e11';
+        if (meta) meta.content = isLight ? '#e8e7e2' : '#0c0d10';
       }
 
       function applyTheme(next: 'dark' | 'light') {
@@ -122,58 +126,103 @@ const canonical = new URL(cleanPath, SITE_URL).toString();
       });
 
       // =========================================================================
-      // SMOOTH LENIS SCROLL & REVEALS (Minimal Engineering + Case Study Pages)
+      // RAWT-GRADE LENIS + GSAP SMOOTH SCROLL, BLUR-UNREVEAL & MAGNETIC PULL
       // =========================================================================
-      if (!reduced && chrome === 'minimal') {
+      if (!reduced) {
         const lenis = new Lenis({
-          duration: 0.95,
+          duration: chrome === 'spatial' ? 1.25 : 1.12,
           easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-          wheelMultiplier: 0.95,
+          wheelMultiplier: chrome === 'spatial' ? 0.9 : 0.94,
           smoothWheel: true,
         });
+        (window as unknown as { __portfolioLenis?: Lenis }).__portfolioLenis = lenis;
         lenis.on('scroll', ScrollTrigger.update);
         gsap.ticker.add((time) => lenis.raf(time * 1000));
         gsap.ticker.lagSmoothing(0);
 
-        document.querySelectorAll<HTMLAnchorElement>('a[href^="#"], a[href^="/#"]').forEach((link) => {
-          link.addEventListener('click', (e) => {
-            const rawHref = link.getAttribute('href') || '';
-            const hashIdx = rawHref.indexOf('#');
-            if (hashIdx === -1) return;
-            const pathPart = rawHref.slice(0, hashIdx);
-            if (pathPart && pathPart !== window.location.pathname) return;
-            const target = document.getElementById(rawHref.slice(hashIdx + 1));
-            if (!target) return;
-            e.preventDefault();
-            target.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => el.classList.add('is-visible'));
-            if (target.hasAttribute('data-reveal')) target.classList.add('is-visible');
-            lenis.scrollTo(target, { offset: -72, duration: 0.85 });
+        // Anchor scrolling
+        if (chrome === 'minimal') {
+          document.querySelectorAll<HTMLAnchorElement>('a[href^="#"], a[href^="/#"]').forEach((link) => {
+            link.addEventListener('click', (e) => {
+              const rawHref = link.getAttribute('href') || '';
+              const hashIdx = rawHref.indexOf('#');
+              if (hashIdx === -1) return;
+              const pathPart = rawHref.slice(0, hashIdx);
+              if (pathPart && pathPart !== window.location.pathname) return;
+              const target = document.getElementById(rawHref.slice(hashIdx + 1));
+              if (!target) return;
+              e.preventDefault();
+              target.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => el.classList.add('is-visible'));
+              if (target.hasAttribute('data-reveal')) target.classList.add('is-visible');
+              lenis.scrollTo(target, { offset: -72, duration: 1.0 });
+            });
           });
-        });
 
-        const revealEls = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
-        const revealVisible = () => {
-          revealEls.forEach((el) => {
-            if (el.getBoundingClientRect().top < window.innerHeight * 1.04) {
-              el.classList.add('is-visible');
-            }
-          });
-        };
-        revealVisible();
-        document.documentElement.classList.add('js-motion');
-        const pending = revealEls.filter((el) => !el.classList.contains('is-visible'));
-        if (pending.length > 0) {
-          ScrollTrigger.batch(pending, {
-            start: 'top 98%',
-            once: true,
-            onEnter: (batch) => {
-              batch.forEach((el, i) => {
-                window.setTimeout(() => (el as HTMLElement).classList.add('is-visible'), i * 35);
+          // Kinetic Hero blur-rise (inspired by RawT-site)
+          const heroItems = Array.from(document.querySelectorAll<HTMLElement>('[data-hero-rise]'));
+          if (heroItems.length > 0) {
+            gsap.fromTo(
+              heroItems,
+              { y: 18, opacity: 0, filter: 'blur(6px)' },
+              {
+                y: 0,
+                opacity: 1,
+                filter: 'blur(0px)',
+                duration: 0.78,
+                stagger: 0.075,
+                ease: 'expo.out',
+                clearProps: 'transform,opacity,filter',
+              }
+            );
+          }
+
+          // Progressive blur-unreveal on scroll (reliable even on instant jump-scroll)
+          const revealEls = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+          const revealVisible = () => {
+            const cutoff = window.innerHeight * 1.12;
+            revealEls.forEach((el) => {
+              if (!el.classList.contains('is-visible') && el.getBoundingClientRect().top < cutoff) {
+                el.classList.add('is-visible');
+              }
+            });
+          };
+          revealVisible();
+          document.documentElement.classList.add('js-motion');
+
+          const revealObserver = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('is-visible');
+                  revealObserver.unobserve(entry.target);
+                }
               });
             },
+            { rootMargin: '100px 0px', threshold: 0.01 }
+          );
+          revealEls.forEach((el) => {
+            if (!el.classList.contains('is-visible')) revealObserver.observe(el);
+          });
+          lenis.on('scroll', revealVisible);
+          window.addEventListener('hashchange', () => requestAnimationFrame(revealVisible));
+        }
+
+        // Tactile GSAP quickTo magnetic pull on primary buttons / glass pills (fine pointer only)
+        if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+          document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => {
+            const xTo = gsap.quickTo(el, 'x', { duration: 0.34, ease: 'power3.out' });
+            const yTo = gsap.quickTo(el, 'y', { duration: 0.34, ease: 'power3.out' });
+            el.addEventListener('pointermove', (e) => {
+              const rect = el.getBoundingClientRect();
+              xTo(((e.clientX - rect.left) / rect.width - 0.5) * 6);
+              yTo(((e.clientY - rect.top) / rect.height - 0.5) * 4);
+            });
+            el.addEventListener('pointerleave', () => {
+              xTo(0);
+              yTo(0);
+            });
           });
         }
-        window.addEventListener('hashchange', () => requestAnimationFrame(revealVisible));
       }
     </script>
   </body>

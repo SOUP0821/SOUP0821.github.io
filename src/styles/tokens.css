@@ -2,30 +2,43 @@
 [data-theme='dark'] {
   color-scheme: dark;
 
-  /* Calm Obsidian Palette (ennisz.com + duyle.dev restraint) */
-  --bg: #0d0e11;
-  --surface: #14161b;
-  --surface-2: #1c1f26;
+  --bg: #0c0d10;
+  --surface: rgba(20, 22, 28, 0.78);
+  --surface-solid: #14161c;
+  --surface-2: rgba(31, 34, 43, 0.86);
   --fg: #ededf0;
-  --fg-muted: #9497a3;
-  --fg-dim: #686b76;
+  --fg-muted: #989ba7;
+  --fg-dim: #6c707c;
 
   --line: rgba(255, 255, 255, 0.09);
-  --line-subtle: rgba(255, 255, 255, 0.05);
-  --line-strong: rgba(255, 255, 255, 0.17);
+  --line-subtle: rgba(255, 255, 255, 0.055);
+  --line-strong: rgba(255, 255, 255, 0.18);
 
   --accent: #ededf0;
   --accent-bright: #ffffff;
-  --accent-tint: rgba(255, 255, 255, 0.08);
-  --on-accent: #0d0e11;
+  --accent-tint: rgba(255, 255, 255, 0.075);
+  --on-accent: #0c0d10;
 
-  /* Frosted Liquid-Glass Surface Tokens */
-  --glass: rgba(255, 255, 255, 0.06);
-  --glass-strong: rgba(255, 255, 255, 0.11);
-  --glass-border: rgba(255, 255, 255, 0.15);
-  --glass-inset: rgba(255, 255, 255, 0.12);
+  /* Optical Refractive Liquid-Glass Tokens (Web CSS approximation) */
+  --glass-bg: linear-gradient(
+    138deg,
+    rgba(255, 255, 255, 0.17) 0%,
+    rgba(255, 255, 255, 0.055) 48%,
+    rgba(255, 255, 255, 0.12) 100%
+  );
+  --glass-bg-hover: linear-gradient(
+    138deg,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.09) 48%,
+    rgba(255, 255, 255, 0.17) 100%
+  );
+  --glass-border: rgba(255, 255, 255, 0.24);
+  --glass-specular-top: rgba(255, 255, 255, 0.48);
+  --glass-specular-side: rgba(255, 255, 255, 0.18);
+  --glass-specular-bottom: rgba(0, 0, 0, 0.34);
+  --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.38), 0 2px 6px rgba(0, 0, 0, 0.24);
 
-  /* Quiet Semantic Accents (used inside charts, data plates, and 3D particle studies) */
+  /* Quiet Semantic Accents (charts, live demos, particle sculptures) */
   --violet: #a594d9;
   --sky: #7ea8dc;
   --cyan: #70b7c4;
@@ -35,37 +48,36 @@
   --stone: #c8cad2;
 
   /* Compatibility aliases for interactive preview plates */
-  --ground: var(--bg);
-  --stage: var(--surface);
-  --tag-bg: rgba(255, 255, 255, 0.06);
-  --tag-fg: #c9ccd6;
+  --ground: #0e1015;
+  --stage: #15171f;
+  --tag-bg: rgba(255, 255, 255, 0.065);
+  --tag-fg: #cfd2dc;
 
-  /* Typography */
   --font-display: 'Schibsted Grotesk Variable', 'Schibsted Grotesk', system-ui, -apple-system, sans-serif;
   --font-sans: 'Schibsted Grotesk Variable', 'Schibsted Grotesk', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, Consolas, monospace;
 
-  /* Consistent Geometry Scale */
-  --radius-card: 12px;
-  --radius-control: 8px;
+  --radius-card: 14px;
+  --radius-control: 9px;
   --radius-pill: 9999px;
-  --radius: 8px;
+  --radius: 9px;
 
   --nav-h: 56px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 [data-theme='light'] {
   color-scheme: light;
 
-  /* Warm Architectural Stone Paper (ennisz.com + vandanar.design) */
-  --bg: #e7e6e1;
-  --surface: #f0efe9;
-  --surface-2: #dfded7;
+  --bg: #e8e7e2;
+  --surface: rgba(244, 243, 238, 0.78);
+  --surface-solid: #f2f1ec;
+  --surface-2: rgba(231, 229, 222, 0.88);
   --fg: #141518;
-  --fg-muted: #565860;
-  --fg-dim: #787a82;
+  --fg-muted: #52545c;
+  --fg-dim: #74767f;
 
   --line: rgba(20, 21, 24, 0.11);
   --line-subtle: rgba(20, 21, 24, 0.06);
@@ -73,13 +85,26 @@
 
   --accent: #141518;
   --accent-bright: #2a2c32;
-  --accent-tint: rgba(20, 21, 24, 0.07);
-  --on-accent: #f3f2ed;
+  --accent-tint: rgba(20, 21, 24, 0.065);
+  --on-accent: #f4f3ee;
 
-  --glass: rgba(255, 255, 255, 0.52);
-  --glass-strong: rgba(255, 255, 255, 0.78);
-  --glass-border: rgba(255, 255, 255, 0.86);
-  --glass-inset: rgba(255, 255, 255, 0.9);
+  --glass-bg: linear-gradient(
+    138deg,
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(255, 255, 255, 0.42) 50%,
+    rgba(255, 255, 255, 0.68) 100%
+  );
+  --glass-bg-hover: linear-gradient(
+    138deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(255, 255, 255, 0.58) 50%,
+    rgba(255, 255, 255, 0.82) 100%
+  );
+  --glass-border: rgba(255, 255, 255, 0.92);
+  --glass-specular-top: rgba(255, 255, 255, 0.98);
+  --glass-specular-side: rgba(255, 255, 255, 0.72);
+  --glass-specular-bottom: rgba(20, 21, 24, 0.14);
+  --glass-shadow: 0 10px 28px rgba(20, 21, 24, 0.11), 0 2px 6px rgba(20, 21, 24, 0.07);
 
   --violet: #5d4ca8;
   --sky: #2d5d9c;
@@ -89,8 +114,8 @@
   --amber: #8a651e;
   --stone: #4a4c54;
 
-  --ground: var(--bg);
-  --stage: var(--surface);
+  --ground: #e6e5e0;
+  --stage: #f1f0eb;
   --tag-bg: rgba(20, 21, 24, 0.06);
   --tag-fg: #2b2d34;
 }

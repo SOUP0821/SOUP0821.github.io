@@ -1,260 +1,243 @@
 ---
-import { ArrowDown, ArrowRight, ArrowUpRight, Eye, EyeOff } from '@lucide/astro';
+import { ArrowRight, ArrowUpRight, Eye, EyeOff } from '@lucide/astro';
 import Layout from '@/layouts/Layout.astro';
 import ModeToggle from '@/components/ModeToggle.astro';
+import ProjectSheet from '@/components/ProjectSheet.astro';
 import { FEATURED_PROJECTS, PROFILE } from '@/lib/portfolio';
 
-const categories: Array<'Systems & AI' | 'Quant & Data' | 'Mobile & 3D'> = [
-  'Systems & AI',
-  'Quant & Data',
-  'Mobile & 3D',
-];
-
-const grouped = categories.map((cat) => ({
-  name: cat,
-  items: FEATURED_PROJECTS.filter((p) => p.category === cat),
-}));
-
-const projectsJson = JSON.stringify(
-  FEATURED_PROJECTS.map((p) => ({
+const stops = [
+  {
+    key: 'overview',
+    label: 'Overview',
+    slug: null as string | null,
+    name: PROFILE.name,
+    meta: `${PROFILE.location} · UW-Madison '27`,
+    tagline: 'Desktop software, local AI tools, and quant code. Scroll down to move through each project.',
+    stack: 'Rust · Python · TypeScript · PyTorch · Three.js',
+    previewImage: null as string | null,
+    previewAlt: '',
+    colorDark: '#e6e8f0',
+    colorLight: '#1c1d22',
+    shape: 'home',
+  },
+  ...FEATURED_PROJECTS.map((p) => ({
+    key: p.slug,
+    label: p.short,
     slug: p.slug,
-    short: p.short,
     name: p.name,
-    category: p.category,
-    role: p.role,
+    meta: `${p.year} · ${p.category}`,
     tagline: p.tagline,
     stack: p.stack,
-    year: p.year,
-    metric: p.metric,
     previewImage: p.previewImage,
     previewAlt: p.previewAlt,
-    designColor: p.designColor,
-    particleShape: p.particleShape,
-    githubUrl: p.githubUrl ?? null,
-  }))
-);
+    colorDark: p.designColor,
+    colorLight:
+      p.particleShape === 'rawt' ? '#6852ba' :
+      p.particleShape === 'folio' ? '#1f6b7a' :
+      p.particleShape === 'caption' ? '#24725c' :
+      p.particleShape === 'options' ? '#2d5d9c' :
+      p.particleShape === 'kalshi' ? '#966b1d' :
+      '#a84c3c',
+    shape: p.particleShape,
+  })),
+];
+
+const stopsJson = JSON.stringify(stops);
 ---
 
 <Layout
-  title={`Design Showcase · ${PROFILE.name}`}
-  description="Spatial UI/UX and interaction craft portfolio of Saurya Nannapaneni featuring 3D stippled particle studies, live UI previews, and interactive case studies."
+  title={`Design · ${PROFILE.name}`}
+  description="Interactive UI/UX showcase for Saurya Nannapaneni with continuous scroll-linked 3D particle morphing, refractive liquid glass navigation, and in-page interactive project demos."
   chrome="spatial"
 >
-  <main class="spatial-root" data-spatial-root data-projects={projectsJson}>
-    <!-- Full-viewport 3D Stippled Particle Stage -->
-    <canvas class="spatial-canvas" data-spatial-canvas aria-label="Interactive 3D stippled dot-matrix gallery"></canvas>
+  <!-- Real vertical scroll track driving continuous Lenis particle morphing (100vh per stop) -->
+  <div
+    class="studio-track"
+    data-studio-root
+    data-stops={stopsJson}
+    style={`height: ${stops.length * 100}vh;`}
+  >
+    <div class="studio-stage">
+      <!-- Continuous 3D Stippled Particle Morph Canvas -->
+      <canvas class="studio-canvas" data-studio-canvas aria-label="Interactive scroll-linked 3D particle background"></canvas>
 
-    <!-- =======================================================================
-         TOP-LEFT & TOP-RIGHT CORNER METADATA (ennisz.com anchored editorial grid)
-         ======================================================================= -->
-    <header class="spatial-top">
-      <div class="spatial-corner spatial-corner--left">
-        <a href="/" class="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--fg)] no-underline hover:opacity-75 transition-opacity" data-corner-title-link>
-          <span data-corner-title>{PROFILE.name}</span>
-          <ArrowRight size={13} stroke-width={2} aria-hidden="true" />
-        </a>
-        <div class="text-[13px] text-[var(--fg-muted)] mt-0.5" data-corner-sub>
-          Engineer &amp; interface builder
-        </div>
-        <div class="flex items-center gap-2 text-[12.5px] text-[var(--fg-dim)] mt-0.5" data-corner-links>
-          <a href={PROFILE.githubUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--fg)] transition-colors no-underline">GitHub</a>
-          <span>·</span>
-          <a href={PROFILE.linkedinUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--fg)] transition-colors no-underline">LinkedIn</a>
-          <span>·</span>
-          <a href="/resume" class="hover:text-[var(--fg)] transition-colors no-underline">Resume</a>
-        </div>
-      </div>
-
-      <div class="spatial-corner spatial-corner--right text-right">
-        <div class="text-[14px] font-medium text-[var(--fg)]" data-corner-r1>{PROFILE.location}</div>
-        <div class="text-[13px] text-[var(--fg-muted)] mt-0.5" data-corner-r2>UW-Madison · Data Science &amp; CS</div>
-        <div class="text-[12.5px] text-[var(--fg-dim)] mt-0.5" data-corner-r3>ex-Voya Financial, CallCare24</div>
-      </div>
-    </header>
-
-    <!-- =======================================================================
-         LEFT-RAIL VERTICAL TREE NAVIGATION + FROSTED LIQUID-GLASS PILL
-         ======================================================================= -->
-    <nav class="spatial-rail" aria-label="Spatial portfolio navigation" data-spatial-rail>
-      <div class="rail-pill" data-rail-pill aria-hidden="true"></div>
-
-      <button type="button" class="rail-item is-active" data-nav-state="home">
-        <span class="rail-dot" aria-hidden="true"></span>
-        <span>Home</span>
-      </button>
-
-      <button type="button" class="rail-item" data-nav-state="work">
-        <span class="rail-dot" aria-hidden="true"></span>
-        <span>Work</span>
-      </button>
-
-      <div class="rail-tree" data-rail-tree>
-        {grouped.map((group) => (
-          <div class="rail-group">
-            <div class="rail-group__label">{group.name}</div>
-            <div class="rail-group__list">
-              {group.items.map((item) => (
-                <button
-                  type="button"
-                  class="rail-subitem"
-                  data-nav-state={`project:${item.slug}`}
-                  data-project-color={item.designColor}
-                >
-                  {item.short}
-                </button>
-              ))}
-            </div>
+      <!-- Top Bar: Identity Left + Liquid-Glass View Switcher Right -->
+      <header class="studio-top">
+        <div class="pointer-events-auto">
+          <a href="/" class="text-[14px] font-semibold tracking-[-0.02em] text-[var(--fg)] no-underline hover:opacity-75 transition-opacity">
+            {PROFILE.name}
+          </a>
+          <div class="flex flex-wrap items-center gap-x-2 text-[12px] text-[var(--fg-muted)] mt-0.5">
+            <span>{PROFILE.location}</span>
+            <span class="opacity-45">·</span>
+            <a href={PROFILE.githubUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--fg)] transition-colors no-underline">GitHub</a>
+            <span class="opacity-45">·</span>
+            <a href={PROFILE.linkedinUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--fg)] transition-colors no-underline">LinkedIn</a>
+            <span class="opacity-45">·</span>
+            <a href="/resume" class="hover:text-[var(--fg)] transition-colors no-underline">Resume</a>
           </div>
+        </div>
+
+        <nav class="studio-view-switch liquid-glass pointer-events-auto" aria-label="Switch portfolio view">
+          <a href="/" class="view-seg">Engineering</a>
+          <span class="view-seg is-active" aria-current="page">Design</span>
+        </nav>
+      </header>
+
+      <!-- Right Floating Liquid-Glass Index Rail (Desktop >= 768px, exact 1-to-1 scroll order) -->
+      <aside class="studio-rail liquid-glass" aria-label="Project scroll index" data-studio-rail>
+        <div class="rail-track-bar" aria-hidden="true">
+          <div class="rail-track-fill" data-rail-progress></div>
+        </div>
+
+        <div class="rail-items" data-rail-items>
+          <div class="rail-glass-thumb liquid-glass" data-rail-thumb aria-hidden="true"></div>
+          {stops.map((stop, idx) => (
+            <button
+              type="button"
+              class={`rail-btn ${idx === 0 ? 'is-active' : ''}`}
+              data-stop-btn={idx}
+            >
+              <span class="rail-btn__label">{stop.label}</span>
+            </button>
+          ))}
+        </div>
+      </aside>
+
+      <!-- Floating Optional UI Screenshot Preview Lens (Center-Right, smooth scale + blur) -->
+      <div class="studio-preview-host" data-studio-preview-wrap aria-hidden="true">
+        <button
+          type="button"
+          class="studio-preview-card liquid-glass"
+          data-studio-preview-open
+          aria-label="Open interactive project sheet"
+        >
+          <img src="/media/surface-studio.png" alt="Project screenshot preview" data-studio-preview-img />
+        </button>
+      </div>
+
+      <!-- Asymmetric Bottom-Left Editorial Panel (Unobstructed 3D Particles + Zero Collision) -->
+      <section class="studio-deck" aria-live="polite">
+        <div class="studio-deck__card" data-deck-card>
+          <div class="mono text-[11.5px] text-[var(--fg-dim)]" data-deck-meta>
+            {stops[0].meta}
+          </div>
+
+          <h1
+            class="mt-1.5 text-[1.7rem] sm:text-[2.35rem] font-semibold tracking-[-0.03em] leading-[1.1] text-[var(--fg)]"
+            data-deck-title
+          >
+            {stops[0].name}
+          </h1>
+
+          <p
+            class="mt-2.5 text-[14px] sm:text-[15.5px] leading-[1.6] text-[var(--fg-muted)] max-w-[44ch]"
+            data-deck-tagline
+          >
+            {stops[0].tagline}
+          </p>
+
+          <div class="mono text-[11px] text-[var(--fg-dim)] mt-2.5 hidden sm:block" data-deck-stack>
+            {stops[0].stack}
+          </div>
+
+          <!-- Overview CTA -->
+          <div class="mt-4 flex flex-wrap items-center gap-2.5" data-deck-overview-actions>
+            <button type="button" class="ui-glass-pill !py-2 !px-4" data-jump-first data-magnetic>
+              <span>Start with RawT</span>
+              <ArrowRight size={14} stroke-width={2} aria-hidden="true" />
+            </button>
+            <a href="/" class="ui-btn ui-btn--pill !min-h-[36px] !text-[13px]">
+              <span>Engineering view</span>
+              <ArrowUpRight size={13} aria-hidden="true" />
+            </a>
+          </div>
+
+          <!-- Project Actions (opens in-page ProjectSheet, never leaves page) -->
+          <div class="mt-4 hidden flex-wrap items-center gap-2.5" data-deck-project-actions>
+            <button
+              type="button"
+              class="ui-btn ui-btn--solid ui-btn--pill !min-h-[38px] !px-4 !text-[13px]"
+              data-deck-open-sheet
+              data-magnetic
+            >
+              <span>Open project</span>
+              <ArrowRight size={14} stroke-width={2} aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              class="ui-glass-pill !py-2 !px-3.5 !text-[13px]"
+              data-studio-toggle-preview
+              aria-pressed="false"
+            >
+              <span data-eye-on class="inline-flex items-center gap-1.5">
+                <Eye size={14} aria-hidden="true" />
+                <span>Preview screenshot</span>
+              </span>
+              <span data-eye-off class="hidden items-center gap-1.5">
+                <EyeOff size={14} aria-hidden="true" />
+                <span>Hide preview</span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mobile Horizontal Liquid-Glass Index (< 768px) -->
+      <div class="studio-mobile-rail liquid-glass" aria-label="Mobile project scroll index">
+        {stops.map((stop, idx) => (
+          <button
+            type="button"
+            class={`mob-pill ${idx === 0 ? 'is-active' : ''}`}
+            data-stop-btn={idx}
+          >
+            {stop.label}
+          </button>
         ))}
       </div>
 
-      <a href="/" class="rail-item rail-item--switch mt-2">
-        <span>Engineering</span>
-        <ArrowUpRight size={12} stroke-width={2} aria-hidden="true" />
-      </a>
-    </nav>
-
-    <!-- =======================================================================
-         CENTER INTERACTIVE OVERLAY (Intro statement / Gallery title / Project CTA + Preview)
-         ======================================================================= -->
-    <section class="spatial-center" aria-live="polite">
-      <!-- State: Home subtle caption (keeps sculpture uncluttered) -->
-      <div class="center-panel is-shown" data-center-panel="home">
-        <button type="button" class="center-whisper mono" data-step-next>
-          Scroll or click to explore
-        </button>
-      </div>
-
-      <!-- State: Intro statement -->
-      <div class="center-panel" data-center-panel="intro">
-        <p class="text-[1.25rem] sm:text-[1.6rem] font-medium tracking-[-0.025em] leading-[1.35] text-[var(--fg)] max-w-[30ch]">
-          I'm Saurya Nannapaneni, building local-first systems, quant models, and tactile interfaces.
-        </p>
-        <button type="button" class="ui-glass-pill mt-5" data-nav-jump="work">
-          <span>Enter work gallery</span>
-          <ArrowRight size={14} stroke-width={2} aria-hidden="true" />
-        </button>
-      </div>
-
-      <!-- State: Work gallery tunnel -->
-      <div class="center-panel" data-center-panel="work">
-        <div class="text-[1.15rem] sm:text-[1.35rem] font-semibold tracking-[-0.02em] text-[var(--fg)]">
-          Selected work
-        </div>
-        <div class="mono text-[12.5px] text-[var(--fg-muted)] mt-1">
-          2025 - 2026 · 6 interactive studies
-        </div>
-        <button type="button" class="ui-glass-pill mt-4" data-nav-jump="project:rawt">
-          <span>Start with RawT</span>
-          <ArrowRight size={13} stroke-width={2} aria-hidden="true" />
-        </button>
-      </div>
-
-      <!-- State: Active Project Overlay + Toggleable Live Screenshot Preview -->
-      <div class="center-panel" data-center-panel="project">
-        <div class="preview-card-wrap" data-preview-card-wrap>
-          <a href="/work/rawt" class="preview-float" data-preview-link>
-            <img src="/media/surface-studio.png" alt="Project preview" data-preview-img />
-          </a>
-        </div>
-
-        <a href="/work/rawt" class="project-cta-title group" data-project-cta>
-          <span data-project-name>RawT Translation Studio</span>
-          <ArrowRight size={16} stroke-width={2} class="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-        </a>
-
-        <p class="text-[13.5px] text-[var(--fg-muted)] max-w-[42ch] mt-1.5" data-project-tagline>
-          End-to-end local manga and manhwa translation in Rust, GPUI, and ONNX.
-        </p>
-
-        <div class="mt-4 flex items-center justify-center gap-2">
-          <a href="/work/rawt" class="ui-btn ui-btn--solid ui-btn--pill !min-h-[34px] !text-[12.5px]" data-project-open>
-            <span>Open case study</span>
-            <ArrowRight size={13} stroke-width={2} aria-hidden="true" />
-          </a>
-          <button
-            type="button"
-            class="ui-glass-pill !py-1.5 !px-3.5 !text-[12.5px]"
-            data-toggle-preview
-            aria-pressed="false"
-          >
-            <span data-eye-show class="inline-flex items-center gap-1.5">
-              <Eye size={13} aria-hidden="true" />
-              <span>Preview UI</span>
-            </span>
-            <span data-eye-hide class="hidden items-center gap-1.5">
-              <EyeOff size={13} aria-hidden="true" />
-              <span>Particle view</span>
-            </span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- =======================================================================
-         MOBILE HORIZONTAL PROJECT STRIP (< 768px clean collapse)
-         ======================================================================= -->
-    <div class="spatial-mobile-bar" aria-label="Mobile section switcher">
-      <button type="button" class="ed-chip is-active" data-nav-state="home">Home</button>
-      <button type="button" class="ed-chip" data-nav-state="work">Gallery</button>
-      {FEATURED_PROJECTS.map((p) => (
-        <button type="button" class="ed-chip" data-nav-state={`project:${p.slug}`}>
-          {p.short}
-        </button>
-      ))}
-      <a href="/" class="ed-chip no-underline">Eng ↗</a>
-    </div>
-
-    <!-- =======================================================================
-         BOTTOM CORNERS: Integrated Mode Pill Toggle + Step Arrow + Craft Motto
-         ======================================================================= -->
-    <footer class="spatial-bottom">
-      <div class="pointer-events-auto">
+      <!-- Bottom-Right Liquid-Glass Mode Switch -->
+      <div class="studio-mode-corner">
         <ModeToggle showLabel={true} />
       </div>
+    </div>
+  </div>
 
-      <button
-        type="button"
-        class="spatial-step-btn pointer-events-auto"
-        data-step-next
-        aria-label="Next showcase view"
-      >
-        <ArrowDown size={15} stroke-width={1.7} aria-hidden="true" />
-        <span class="mono text-[11px]" data-step-label>01 / 08</span>
-      </button>
-
-      <div class="hidden sm:block text-right text-[12.5px] leading-[1.45] text-[var(--fg-muted)] max-w-[30ch]">
-        Local-first systems, verified data,<br />
-        crafted down to the interaction.
-      </div>
-    </footer>
-  </main>
+  <ProjectSheet slot="overlays" />
 </Layout>
 
 <style>
-  .spatial-root {
+  .studio-track {
     position: relative;
     width: 100%;
+    background: var(--bg);
+  }
+
+  .studio-stage {
+    position: sticky;
+    top: 0;
+    width: 100%;
     height: 100dvh;
-    min-height: 600px;
+    min-height: 560px;
     overflow: hidden;
     background: var(--bg);
     color: var(--fg);
-    user-select: none;
   }
 
-  .spatial-canvas {
+  .studio-canvas {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     display: block;
     z-index: 1;
+    pointer-events: none;
   }
 
-  /* 4-Corner Anchored Layout */
-  .spatial-top {
-    position: fixed;
+  /* Top Bar */
+  .studio-top {
+    position: absolute;
     top: 0;
     left: 0;
     right: 0;
@@ -262,581 +245,481 @@ const projectsJson = JSON.stringify(
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 16px;
-    padding: clamp(18px, 3vw, 32px) clamp(20px, 3.5vw, 40px);
+    gap: 12px;
+    padding: clamp(16px, 2.8vw, 30px) clamp(16px, 3.4vw, 38px);
     pointer-events: none;
   }
 
-  .spatial-corner {
-    pointer-events: auto;
-  }
-
-  .spatial-bottom {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 20;
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 16px;
-    padding: clamp(16px, 2.8vw, 28px) clamp(20px, 3.5vw, 40px);
-    pointer-events: none;
-  }
-
-  .spatial-step-btn {
+  .studio-view-switch {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding: 6px 12px;
+    padding: 3px;
     border-radius: var(--radius-pill);
-    border: 1px solid transparent;
-    background: transparent;
-    color: var(--fg-dim);
-    cursor: pointer;
-    transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, transform 140ms var(--ease-out);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .spatial-step-btn:hover {
-      color: var(--fg);
-      background: var(--glass);
-      border-color: var(--line);
-    }
-  }
-
-  .spatial-step-btn:active {
-    transform: scale(0.96);
-  }
-
-  /* Left-Rail Liquid-Glass Navigation */
-  .spatial-rail {
-    position: fixed;
-    left: clamp(18px, 3.2vw, 38px);
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 25;
-    display: none;
-    flex-direction: column;
-    align-items: flex-start;
     gap: 2px;
   }
 
+  .view-seg {
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--fg-muted);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 160ms ease, background-color 160ms ease;
+  }
+
+  .view-seg:hover {
+    color: var(--fg);
+  }
+
+  .view-seg.is-active {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  /* Right Floating Refractive Liquid-Glass Index Rail */
+  .studio-rail {
+    position: absolute;
+    right: clamp(18px, 3vw, 38px);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 22;
+    display: none;
+    align-items: stretch;
+    gap: 10px;
+    padding: 10px 10px 10px 12px;
+    border-radius: 22px;
+  }
+
   @media (min-width: 768px) {
-    .spatial-rail {
+    .studio-rail {
       display: flex;
     }
   }
 
-  .rail-pill {
-    position: absolute;
-    left: -8px;
-    top: 0;
-    width: 112px;
-    height: 30px;
-    border-radius: var(--radius-pill);
-    background: var(--glass);
-    border: 1px solid var(--glass-border);
-    box-shadow: inset 0 1px 0 var(--glass-inset);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    pointer-events: none;
-    opacity: 0;
-    transition:
-      transform 280ms var(--ease-spring),
-      width 260ms var(--ease-spring),
-      opacity 180ms ease;
-    z-index: 0;
+  .rail-track-bar {
+    position: relative;
+    width: 2px;
+    border-radius: 99px;
+    background: var(--line-strong);
+    margin-block: 8px;
+    overflow: hidden;
   }
 
-  .rail-item,
-  .rail-subitem {
+  .rail-track-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--fg);
+    transform-origin: top center;
+    transform: scaleY(0.14);
+    border-radius: 99px;
+  }
+
+  .rail-items {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .rail-glass-thumb {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 32px;
+    border-radius: var(--radius-pill);
+    pointer-events: none;
+    z-index: 0;
+    will-change: transform;
+  }
+
+  .rail-btn {
     position: relative;
     z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 5px 10px;
+    height: 32px;
+    padding: 0 13px;
     border: none;
+    border-radius: var(--radius-pill);
     background: transparent;
     color: var(--fg-muted);
-    font-size: 13.5px;
-    font-weight: 500;
-    text-decoration: none;
-    cursor: pointer;
-    border-radius: var(--radius-pill);
-    transition: color 160ms ease;
-  }
-
-  .rail-item:hover,
-  .rail-subitem:hover,
-  .rail-item.is-active,
-  .rail-subitem.is-active {
-    color: var(--fg);
-  }
-
-  .rail-dot {
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background: currentColor;
-    opacity: 0;
-    transform: scale(0.5);
-    transition: opacity 180ms ease, transform 200ms var(--ease-spring);
-  }
-
-  .rail-item.is-active .rail-dot {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  .rail-tree {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin: 4px 0 4px 10px;
-    max-height: 0;
-    opacity: 0;
-    overflow: hidden;
-    transition: max-height 360ms var(--ease-out), opacity 260ms ease, margin 280ms ease;
-  }
-
-  .rail-tree.is-open {
-    max-height: 390px;
-    opacity: 1;
-    margin: 6px 0 8px 10px;
-  }
-
-  .rail-group__label {
-    font-size: 11px;
-    font-weight: 500;
-    color: var(--fg-dim);
-    padding: 0 0 3px 2px;
-  }
-
-  .rail-group__list {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    border-left: 1px solid var(--line-strong);
-    padding-left: 8px;
-    gap: 1px;
-  }
-
-  .rail-subitem {
-    font-size: 13px;
-    padding: 4px 10px;
-  }
-
-  .rail-item--switch {
     font-size: 12.5px;
-    color: var(--fg-dim);
-  }
-
-  /* Center Overlay */
-  .spatial-center {
-    position: fixed;
-    inset: 0;
-    z-index: 10;
-    display: grid;
-    place-items: center;
-    padding: 96px 24px 116px;
-    pointer-events: none;
-  }
-
-  .center-panel {
-    grid-area: 1 / 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    opacity: 0;
-    transform: translateY(8px) scale(0.985);
-    filter: blur(1.5px);
-    pointer-events: none;
-    transition:
-      opacity 180ms var(--ease-out),
-      transform 220ms var(--ease-out),
-      filter 180ms ease;
-  }
-
-  .center-panel.is-shown {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
-    pointer-events: auto;
-  }
-
-  .center-whisper {
-    margin-top: min(46vh, 330px);
-    border: none;
-    background: transparent;
-    color: var(--fg-dim);
-    font-size: 11px;
-    letter-spacing: 0.04em;
+    font-weight: 500;
+    text-align: left;
+    white-space: nowrap;
     cursor: pointer;
-    transition: color 160ms ease;
+    transition: color 180ms ease;
   }
 
-  .center-whisper:hover {
+  .rail-btn:hover,
+  .rail-btn.is-active {
     color: var(--fg);
   }
 
-  .project-cta-title {
-    display: inline-flex;
+  /* Optional Floating Screenshot Preview Lens */
+  .studio-preview-host {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: clamp(1.25rem, 2.4vw, 1.7rem);
-    font-weight: 600;
-    letter-spacing: -0.025em;
-    color: var(--fg);
-    text-decoration: none;
-    padding: 4px 12px;
-    border-radius: var(--radius-pill);
-    background: color-mix(in srgb, var(--bg) 52%, transparent);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-  }
-
-  /* Toggleable Floating UI Screenshot Preview */
-  .preview-card-wrap {
-    max-height: 0;
+    justify-content: center;
+    padding: 86px 24px 230px;
+    pointer-events: none;
     opacity: 0;
-    overflow: hidden;
-    transform: scale(0.95);
-    margin-bottom: 0;
+    transform: translate3d(0, 14px, 0) scale(0.95);
+    filter: blur(6px);
     transition:
-      max-height 340ms var(--ease-out),
-      opacity 260ms ease,
-      transform 300ms var(--ease-spring),
-      margin-bottom 280ms ease;
+      opacity 260ms var(--ease-out),
+      transform 340ms var(--ease-spring),
+      filter 240ms ease;
   }
 
-  .preview-card-wrap.is-open {
-    max-height: 310px;
+  @media (min-width: 768px) {
+    .studio-preview-host {
+      padding: 84px 220px 180px 44px;
+      justify-content: flex-end;
+    }
+  }
+
+  .studio-preview-host.is-open {
     opacity: 1;
-    transform: scale(1);
-    margin-bottom: 16px;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
   }
 
-  .preview-float {
-    display: block;
-    width: min(440px, 78vw);
+  .studio-preview-card {
+    pointer-events: auto;
+    padding: 6px;
+    border-radius: 16px;
+    width: min(470px, 84vw);
     aspect-ratio: 16 / 10;
-    border-radius: var(--radius-card);
-    border: 1px solid var(--line-strong);
     overflow: hidden;
-    background: var(--surface);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+    transition: transform 240ms var(--ease-expo);
   }
 
-  .preview-float img {
+  .studio-preview-card:hover {
+    transform: scale(1.018);
+  }
+
+  .studio-preview-card img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    border-radius: 11px;
     display: block;
   }
 
-  /* Mobile Horizontal Switcher */
-  .spatial-mobile-bar {
-    position: fixed;
-    left: 16px;
-    right: 16px;
-    bottom: 66px;
-    z-index: 25;
+  /* Asymmetric Lower-Left Editorial Panel */
+  .studio-deck {
+    position: absolute;
+    left: clamp(16px, 3.4vw, 40px);
+    right: clamp(16px, 3.4vw, 40px);
+    bottom: 124px;
+    z-index: 18;
+    pointer-events: none;
+  }
+
+  @media (min-width: 768px) {
+    .studio-deck {
+      right: auto;
+      bottom: clamp(28px, 4.5vh, 46px);
+      max-width: min(500px, 52vw);
+    }
+  }
+
+  .studio-deck__card {
+    pointer-events: auto;
+    transition: opacity 220ms var(--ease-out), transform 260ms var(--ease-out);
+  }
+
+  /* Mobile Horizontal Liquid-Glass Switcher */
+  .studio-mobile-rail {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 62px;
+    z-index: 22;
     display: flex;
     align-items: center;
-    gap: 6px;
-    overflow-x: auto;
-    padding: 6px 8px;
+    gap: 4px;
+    padding: 4px;
     border-radius: var(--radius-pill);
-    background: color-mix(in srgb, var(--bg) 80%, transparent);
-    border: 1px solid var(--line);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    overflow-x: auto;
     scrollbar-width: none;
   }
 
-  .spatial-mobile-bar::-webkit-scrollbar {
+  .studio-mobile-rail::-webkit-scrollbar {
     display: none;
   }
 
   @media (min-width: 768px) {
-    .spatial-mobile-bar {
+    .studio-mobile-rail {
       display: none;
     }
   }
 
+  .mob-pill {
+    padding: 6px 12px;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--fg-muted);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+
+  .mob-pill.is-active {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  /* Bottom-Right Liquid-Glass Mode Switch */
+  .studio-mode-corner {
+    position: absolute;
+    right: clamp(16px, 3.4vw, 38px);
+    bottom: clamp(14px, 2.8vh, 28px);
+    z-index: 24;
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .center-panel,
-    .rail-pill,
-    .rail-tree,
-    .preview-card-wrap {
-      transition: none !important;
+    .studio-preview-host,
+    .studio-deck__card {
+      transition: opacity 160ms ease !important;
       filter: none !important;
+      transform: none !important;
     }
   }
 </style>
 
 <script>
-  interface SpatialProject {
-    slug: string;
-    short: string;
+  interface StudioStop {
+    key: string;
+    label: string;
+    slug: string | null;
     name: string;
-    category: string;
-    role: string;
+    meta: string;
     tagline: string;
     stack: string;
-    year: string;
-    metric: string;
-    previewImage: string;
+    previewImage: string | null;
     previewAlt: string;
-    designColor: string;
-    particleShape: 'rawt' | 'options' | 'folio' | 'kalshi' | 'caption' | 'proximity';
-    githubUrl: string | null;
+    colorDark: string;
+    colorLight: string;
+    shape: 'home' | 'rawt' | 'folio' | 'caption' | 'options' | 'kalshi' | 'proximity';
   }
 
-  const root = document.querySelector<HTMLElement>('[data-spatial-root]');
-  const canvas = root?.querySelector<HTMLCanvasElement>('[data-spatial-canvas]');
+  const root = document.querySelector<HTMLElement>('[data-studio-root]');
+  const canvas = root?.querySelector<HTMLCanvasElement>('[data-studio-canvas]');
 
   if (root && canvas) {
-    const projects: SpatialProject[] = JSON.parse(root.dataset.projects || '[]');
-    const bySlug = new Map(projects.map((p) => [p.slug, p]));
+    const stops: StudioStop[] = JSON.parse(root.dataset.stops || '[]');
     const ctx = canvas.getContext('2d');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const sequence = ['home', 'intro', 'work', ...projects.map((p) => `project:${p.slug}`)];
-    let currentState = 'home';
-    let showPreview = false;
+    const railProgress = root.querySelector<HTMLElement>('[data-rail-progress]');
+    const railThumb = root.querySelector<HTMLElement>('[data-rail-thumb]');
+    const railItems = root.querySelector<HTMLElement>('[data-rail-items]');
+    const stopBtns = root.querySelectorAll<HTMLButtonElement>('[data-stop-btn]');
 
-    // UI references
-    const rail = root.querySelector<HTMLElement>('[data-spatial-rail]');
-    const railPill = root.querySelector<HTMLElement>('[data-rail-pill]');
-    const railTree = root.querySelector<HTMLElement>('[data-rail-tree]');
-    const navButtons = root.querySelectorAll<HTMLButtonElement>('[data-nav-state]');
-    const panels = root.querySelectorAll<HTMLElement>('[data-center-panel]');
+    const deckMeta = root.querySelector<HTMLElement>('[data-deck-meta]');
+    const deckTitle = root.querySelector<HTMLElement>('[data-deck-title]');
+    const deckTagline = root.querySelector<HTMLElement>('[data-deck-tagline]');
+    const deckStack = root.querySelector<HTMLElement>('[data-deck-stack]');
+    const overviewActions = root.querySelector<HTMLElement>('[data-deck-overview-actions]');
+    const projectActions = root.querySelector<HTMLElement>('[data-deck-project-actions]');
+    const openSheetBtn = root.querySelector<HTMLButtonElement>('[data-deck-open-sheet]');
+    const jumpFirstBtn = root.querySelector<HTMLButtonElement>('[data-jump-first]');
 
-    const cornerTitle = root.querySelector<HTMLElement>('[data-corner-title]');
-    const cornerTitleLink = root.querySelector<HTMLAnchorElement>('[data-corner-title-link]');
-    const cornerSub = root.querySelector<HTMLElement>('[data-corner-sub]');
-    const cornerLinks = root.querySelector<HTMLElement>('[data-corner-links]');
-    const cornerR1 = root.querySelector<HTMLElement>('[data-corner-r1]');
-    const cornerR2 = root.querySelector<HTMLElement>('[data-corner-r2]');
-    const cornerR3 = root.querySelector<HTMLElement>('[data-corner-r3]');
-    const stepLabel = root.querySelector<HTMLElement>('[data-step-label]');
-
-    const projName = root.querySelector<HTMLElement>('[data-project-name]');
-    const projTagline = root.querySelector<HTMLElement>('[data-project-tagline]');
-    const projCta = root.querySelector<HTMLAnchorElement>('[data-project-cta]');
-    const projOpen = root.querySelector<HTMLAnchorElement>('[data-project-open]');
-    const previewWrap = root.querySelector<HTMLElement>('[data-preview-card-wrap]');
-    const previewImg = root.querySelector<HTMLImageElement>('[data-preview-img]');
-    const previewLink = root.querySelector<HTMLAnchorElement>('[data-preview-link]');
-    const togglePreviewBtn = root.querySelector<HTMLButtonElement>('[data-toggle-preview]');
-    const eyeShow = root.querySelector<HTMLElement>('[data-eye-show]');
-    const eyeHide = root.querySelector<HTMLElement>('[data-eye-hide]');
+    const previewWrap = root.querySelector<HTMLElement>('[data-studio-preview-wrap]');
+    const previewImg = root.querySelector<HTMLImageElement>('[data-studio-preview-img]');
+    const previewOpenBtn = root.querySelector<HTMLButtonElement>('[data-studio-preview-open]');
+    const togglePreviewBtn = root.querySelector<HTMLButtonElement>('[data-studio-toggle-preview]');
+    const eyeOn = root.querySelector<HTMLElement>('[data-eye-on]');
+    const eyeOff = root.querySelector<HTMLElement>('[data-eye-off]');
 
     // =========================================================================
-    // 3D STIPPLED PARTICLE ENGINE (~1,500 particles with bespoke project forms)
+    // PRECOMPUTE ALL 7 3D STIPPLED FORMATIONS FOR SILKY CONTINUOUS MORPHING
     // =========================================================================
-    const COUNT = 1500;
-    interface Particle {
-      x: number;
-      y: number;
-      z: number;
-      tx: number;
-      ty: number;
-      tz: number;
-      size: number;
-      colorIdx: number;
-      phase: number;
-    }
+    const COUNT = 1550;
+    const shapes: Float32Array[] = [];
 
-    const particles: Particle[] = Array.from({ length: COUNT }, (_, i) => ({
-      x: (Math.random() - 0.5) * 4,
-      y: (Math.random() - 0.5) * 3,
-      z: (Math.random() - 0.5) * 2,
-      tx: 0,
-      ty: 0,
-      tz: 0,
-      size: 1.05 + (i % 5) * 0.24,
-      colorIdx: i % 6,
-      phase: (i * 0.6180339887) % 1,
-    }));
-
-    function sampleRoundedRect(u: number, w: number, h: number, r: number): [number, number] {
+    function sampleSuperellipse(u: number, w: number, h: number, r: number): [number, number] {
       const t = u * Math.PI * 2;
-      const cosT = Math.cos(t);
-      const sinT = Math.sin(t);
-      // Superellipse approximation for crisp squircle frame (ennisz.com style)
-      const exp = r;
-      const sx = Math.sign(cosT) * Math.pow(Math.abs(cosT), exp) * w;
-      const sy = Math.sign(sinT) * Math.pow(Math.abs(sinT), exp) * h;
-      return [sx, sy];
+      const c = Math.cos(t);
+      const s = Math.sin(t);
+      return [
+        Math.sign(c) * Math.pow(Math.abs(c), r) * w,
+        Math.sign(s) * Math.pow(Math.abs(s), r) * h,
+      ];
     }
 
-    function setFormation(state: string, snap = false) {
-      const shape = state.startsWith('project:')
-        ? (bySlug.get(state.slice(8))?.particleShape ?? 'rawt')
-        : state;
-
+    function buildShape(shape: StudioStop['shape']): Float32Array {
+      const out = new Float32Array(COUNT * 3);
       for (let i = 0; i < COUNT; i++) {
-        const p = particles[i];
         const u = i / COUNT;
-        const a = u * Math.PI * 2;
-        const hash = Math.abs((Math.sin(i * 12.9898) * 43758.5453) % 1);
-        const jitter = (hash - 0.5) * 0.03;
+        const hash = Math.abs((Math.sin(i * 12.9898 + 0.7) * 43758.5453) % 1);
+        const jitter = (hash - 0.5) * 0.028;
+        let x = 0;
+        let y = 0;
+        let z = 0;
 
         if (shape === 'home') {
-          // Crisp sculptural 3D torus knot ribbon (tight stippled ink grain, zero S monogram)
           const t = u * Math.PI * 2;
           const tube = ((i * 7) % 23) / 23 * Math.PI * 2;
-          const R = 1.02 + 0.34 * Math.cos(3 * t);
-          const cx = R * Math.cos(2 * t);
-          const cy = R * Math.sin(2 * t);
-          const cz = 0.44 * Math.sin(3 * t);
-          const rad = 0.16 + 0.06 * hash;
-          p.tx = cx + rad * Math.cos(tube) + jitter;
-          p.ty = cy + rad * Math.sin(tube) + jitter;
-          p.tz = cz + rad * Math.sin(tube + t) * 0.65;
-        } else if (shape === 'intro') {
-          // Wide calm orbital halo framing the central statement
-          const ring = 1.92 + (i % 6) * 0.12;
-          p.tx = Math.cos(a * 3 + jitter) * ring * 1.24;
-          p.ty = Math.sin(a * 3 + jitter) * ring * 0.7;
-          p.tz = (Math.sin(i * 1.7) - 0.5) * 0.8;
-        } else if (shape === 'work') {
-          // Crisp concentric colored 3D perspective squircle gallery frames (ennisz.com style)
-          const frame = i % 6;
-          const perFrame = Math.floor(COUNT / 6);
-          const idxInFrame = Math.floor(i / 6);
-          const frac = idxInFrame / perFrame;
-          const scale = 0.48 + frame * 0.24;
-          const [rx, ry] = sampleRoundedRect(frac, scale * 1.36, scale * 0.84, 0.28);
-          p.tx = rx + jitter * 0.5;
-          p.ty = ry + jitter * 0.5;
-          p.tz = (frame - 2.5) * 0.34;
-          p.colorIdx = frame;
+          const R = 1.0 + 0.34 * Math.cos(3 * t);
+          const rad = 0.16 + 0.05 * hash;
+          x = R * Math.cos(2 * t) + rad * Math.cos(tube) + jitter;
+          y = R * Math.sin(2 * t) + rad * Math.sin(tube) + jitter;
+          z = 0.42 * Math.sin(3 * t) + rad * Math.sin(tube + t) * 0.65;
         } else if (shape === 'rawt') {
-          // 3-panel manga strip wireframe + speech bubble oval
           const seg = i % 4;
           const frac = Math.floor(i / 4) / Math.floor(COUNT / 4);
           if (seg < 3) {
-            const px = (seg - 1) * 1.06;
-            const [rx, ry] = sampleRoundedRect(frac, 0.45, 0.9, 0.16);
-            p.tx = px + rx + jitter * 0.35;
-            p.ty = ry + jitter * 0.35;
-            p.tz = (seg - 1) * 0.12;
+            const px = (seg - 1) * 1.04;
+            const [rx, ry] = sampleSuperellipse(frac, 0.44, 0.88, 0.16);
+            x = px + rx + jitter;
+            y = ry + jitter;
+            z = (seg - 1) * 0.14;
           } else {
             const bt = frac * Math.PI * 2;
-            p.tx = 0.56 + Math.cos(bt) * 0.4;
-            p.ty = -0.58 + Math.sin(bt) * 0.24;
-            p.tz = 0.36;
+            x = 0.56 + Math.cos(bt) * 0.38;
+            y = -0.56 + Math.sin(bt) * 0.24;
+            z = 0.36;
           }
-        } else if (shape === 'options') {
-          // Crisp 3D Implied Volatility Smile surface dot-grid (put skew left, call wing right)
-          const cols = 42;
-          const rows = Math.ceil(COUNT / cols);
-          const col = i % cols;
-          const row = Math.floor(i / cols);
-          const nx = (col / (cols - 1)) * 2 - 1;
-          const ny = (row / Math.max(1, rows - 1)) * 2 - 1;
-          const skew = 0.62 * nx * nx - 0.38 * nx + 0.14 * ny * ny - 0.36;
-          p.tx = nx * 1.65;
-          p.ty = -skew * 1.08;
-          p.tz = ny * 0.92;
         } else if (shape === 'folio') {
-          // Desktop split-pane editor window wireframe
           const part = i % 5;
           const frac = Math.floor(i / 5) / Math.floor(COUNT / 5);
           if (part < 2) {
-            const [rx, ry] = sampleRoundedRect(frac, 1.62, 0.98, 0.2);
-            p.tx = rx;
-            p.ty = ry;
-            p.tz = part === 0 ? 0.06 : -0.06;
+            const [rx, ry] = sampleSuperellipse(frac, 1.58, 0.96, 0.2);
+            x = rx;
+            y = ry;
+            z = part === 0 ? 0.07 : -0.07;
           } else if (part === 2) {
             const isSide = frac < 0.5;
             const t = (isSide ? frac * 2 : (frac - 0.5) * 2) * 2 - 1;
-            p.tx = isSide ? -0.9 : 0.32;
-            p.ty = t * 0.94;
-            p.tz = 0.1;
+            x = isSide ? -0.88 : 0.3;
+            y = t * 0.92;
+            z = 0.1;
           } else {
             const row = Math.floor(frac * 9);
             const colPos = (frac * 9 - row) * 2 - 1;
             const inRight = part === 4;
-            p.tx = inRight ? 0.94 + colPos * 0.44 : -0.28 + colPos * 0.46;
-            p.ty = -0.64 + row * 0.16;
-            p.tz = 0.12;
+            x = inRight ? 0.92 + colPos * 0.42 : -0.28 + colPos * 0.44;
+            y = -0.62 + row * 0.155;
+            z = 0.12;
           }
-        } else if (shape === 'kalshi') {
-          // Dual lagging probability vs sentiment ribbons
-          const isSecond = i % 2 === 1;
-          const frac = Math.floor(i / 2) / Math.floor(COUNT / 2);
-          const nx = frac * 2 - 1;
-          const shift = isSecond ? -0.22 : 0;
-          const baseCurve =
-            0.42 * Math.sin((nx + shift) * 4.2) +
-            0.22 * Math.cos((nx + shift) * 8.5) -
-            0.22 * (nx + shift);
-          const ribbonSpread = ((i % 7) - 3) * 0.025;
-          p.tx = nx * 1.68;
-          p.ty = baseCurve + ribbonSpread;
-          p.tz = (isSecond ? 0.26 : -0.26) + ribbonSpread * 0.6;
         } else if (shape === 'caption') {
-          // Audio waveform bars + floating subtitle frame
           const waveCount = Math.floor(COUNT * 0.72);
           if (i < waveCount) {
             const bars = 30;
             const barIdx = i % bars;
             const fracInBar = Math.floor(i / bars) / Math.ceil(waveCount / bars);
             const nx = (barIdx / (bars - 1)) * 2 - 1;
-            const amp = 0.22 + 0.68 * Math.abs(Math.sin(barIdx * 0.55) * Math.cos(barIdx * 0.23));
-            p.tx = nx * 1.6;
-            p.ty = (fracInBar * 2 - 1) * amp - 0.12;
-            p.tz = Math.sin(barIdx * 0.4) * 0.2;
+            const amp = 0.2 + 0.68 * Math.abs(Math.sin(barIdx * 0.55) * Math.cos(barIdx * 0.23));
+            x = nx * 1.58;
+            y = (fracInBar * 2 - 1) * amp - 0.12;
+            z = Math.sin(barIdx * 0.4) * 0.22;
           } else {
             const frac = (i - waveCount) / (COUNT - waveCount);
-            const [rx, ry] = sampleRoundedRect(frac, 1.15, 0.2, 0.32);
-            p.tx = rx;
-            p.ty = 0.86 + ry;
-            p.tz = 0.28;
+            const [rx, ry] = sampleSuperellipse(frac, 1.14, 0.2, 0.32);
+            x = rx;
+            y = 0.84 + ry;
+            z = 0.26;
           }
-        } else if (shape === 'proximity') {
-          // Concentric 3D compass rings + directional needle
+        } else if (shape === 'options') {
+          const cols = 42;
+          const rows = Math.ceil(COUNT / cols);
+          const col = i % cols;
+          const row = Math.floor(i / cols);
+          const nx = (col / (cols - 1)) * 2 - 1;
+          const ny = (row / Math.max(1, rows - 1)) * 2 - 1;
+          const skew = 0.6 * nx * nx - 0.38 * nx + 0.14 * ny * ny - 0.35;
+          x = nx * 1.62;
+          y = -skew * 1.06;
+          z = ny * 0.9;
+        } else if (shape === 'kalshi') {
+          const isSecond = i % 2 === 1;
+          const frac = Math.floor(i / 2) / Math.floor(COUNT / 2);
+          const nx = frac * 2 - 1;
+          const shift = isSecond ? -0.22 : 0;
+          const base =
+            0.4 * Math.sin((nx + shift) * 4.2) +
+            0.22 * Math.cos((nx + shift) * 8.5) -
+            0.22 * (nx + shift);
+          const spread = ((i % 7) - 3) * 0.024;
+          x = nx * 1.64;
+          y = base + spread;
+          z = (isSecond ? 0.26 : -0.26) + spread * 0.5;
+        } else {
+          // proximity 3D compass rings + needle
           const seg = i % 4;
           const frac = Math.floor(i / 4) / Math.floor(COUNT / 4);
           if (seg < 3) {
-            const r = 0.48 + seg * 0.44;
+            const r = 0.46 + seg * 0.44;
             const ang = frac * Math.PI * 2;
-            p.tx = Math.cos(ang) * r;
-            p.ty = Math.sin(ang) * r * 0.45;
-            p.tz = Math.sin(ang) * r * 0.75;
+            x = Math.cos(ang) * r;
+            y = Math.sin(ang) * r * 0.45;
+            z = Math.sin(ang) * r * 0.74;
           } else {
             const angle = -Math.PI * 0.26;
             const spread = (1 - frac) * 0.2 * (i % 2 === 0 ? 1 : -1);
-            const dist = (frac - 0.2) * 1.32;
-            p.tx = Math.cos(angle) * dist - Math.sin(angle) * spread;
-            p.ty = Math.sin(angle) * dist * 0.75 + Math.cos(angle) * spread * 0.5 - 0.14;
-            p.tz = 0.22;
+            const dist = (frac - 0.2) * 1.3;
+            x = Math.cos(angle) * dist - Math.sin(angle) * spread;
+            y = Math.sin(angle) * dist * 0.74 + Math.cos(angle) * spread * 0.5 - 0.14;
+            z = 0.22;
           }
         }
 
-        if (snap) {
-          p.x = p.tx;
-          p.y = p.ty;
-          p.z = p.tz;
-        }
+        out[i * 3] = x;
+        out[i * 3 + 1] = y;
+        out[i * 3 + 2] = z;
       }
+      return out;
     }
+
+    stops.forEach((s) => shapes.push(buildShape(s.shape)));
+
+    const sizes = new Float32Array(COUNT);
+    const phases = new Float32Array(COUNT);
+    const scatterDirs = new Float32Array(COUNT * 3);
+    for (let i = 0; i < COUNT; i++) {
+      sizes[i] = 1.0 + (i % 5) * 0.23;
+      phases[i] = (i * 0.6180339887) % 1;
+      const a = i * 2.39996;
+      const b = ((i % 29) / 29) * Math.PI - Math.PI / 2;
+      scatterDirs[i * 3] = Math.cos(a) * Math.cos(b);
+      scatterDirs[i * 3 + 1] = Math.sin(b);
+      scatterDirs[i * 3 + 2] = Math.sin(a) * Math.cos(b);
+    }
+
+    function hexToRgb(hex: string): [number, number, number] {
+      const c = hex.replace('#', '');
+      return [
+        parseInt(c.slice(0, 2), 16),
+        parseInt(c.slice(2, 4), 16),
+        parseInt(c.slice(4, 6), 16),
+      ];
+    }
+
+    const darkColors = stops.map((s) => hexToRgb(s.colorDark));
+    const lightColors = stops.map((s) => hexToRgb(s.colorLight));
 
     let width = 0;
     let height = 0;
-    let pointerX = 0;
-    let pointerY = 0;
-    let targetTiltX = 0.18;
+    let smoothPos = 0;
+    let activeIdx = -1;
+    let previewOpen = false;
+    let targetTiltX = 0.14;
     let targetTiltY = 0;
-    let tiltX = 0.18;
+    let tiltX = 0.14;
     let tiltY = 0;
 
     function resize() {
@@ -853,258 +736,197 @@ const projectsJson = JSON.stringify(
     window.addEventListener('resize', resize);
 
     window.addEventListener('pointermove', (e) => {
-      pointerX = (e.clientX / Math.max(1, width)) * 2 - 1;
-      pointerY = (e.clientY / Math.max(1, height)) * 2 - 1;
-      targetTiltY = pointerX * 0.38;
-      targetTiltX = 0.16 + pointerY * 0.24;
+      const nx = (e.clientX / Math.max(1, width)) * 2 - 1;
+      const ny = (e.clientY / Math.max(1, height)) * 2 - 1;
+      targetTiltY = nx * 0.34;
+      targetTiltX = 0.14 + ny * 0.22;
+    }, { passive: true });
+
+    function setPreview(open: boolean) {
+      previewOpen = open;
+      previewWrap?.classList.toggle('is-open', open);
+      previewWrap?.setAttribute('aria-hidden', String(!open));
+      togglePreviewBtn?.setAttribute('aria-pressed', String(open));
+      eyeOn?.classList.toggle('hidden', open);
+      eyeOn?.classList.toggle('inline-flex', !open);
+      eyeOff?.classList.toggle('hidden', !open);
+      eyeOff?.classList.toggle('inline-flex', open);
+    }
+
+    function syncActiveUI(idx: number) {
+      if (idx === activeIdx) return;
+      activeIdx = idx;
+      const stop = stops[idx];
+      if (!stop) return;
+
+      if (deckMeta) deckMeta.textContent = stop.meta;
+      if (deckTitle) deckTitle.textContent = stop.name;
+      if (deckTagline) deckTagline.textContent = stop.tagline;
+      if (deckStack) deckStack.textContent = stop.stack;
+
+      const isProject = Boolean(stop.slug);
+      overviewActions?.classList.toggle('hidden', isProject);
+      overviewActions?.classList.toggle('flex', !isProject);
+      projectActions?.classList.toggle('hidden', !isProject);
+      projectActions?.classList.toggle('flex', isProject);
+
+      if (isProject && stop.previewImage && previewImg) {
+        previewImg.src = stop.previewImage;
+        previewImg.alt = stop.previewAlt;
+      } else {
+        setPreview(false);
+      }
+
+      stopBtns.forEach((btn) => {
+        btn.classList.toggle('is-active', Number(btn.dataset.stopBtn) === idx);
+      });
+    }
+
+    function scrollToStop(idx: number) {
+      const maxScroll = Math.max(1, root!.scrollHeight - window.innerHeight);
+      const targetY = (idx / Math.max(1, stops.length - 1)) * maxScroll;
+      const lenis = (window as unknown as { __portfolioLenis?: { scrollTo: (y: number, opts?: object) => void } }).__portfolioLenis;
+      if (lenis && !reduced) {
+        lenis.scrollTo(targetY, { duration: 0.62 });
+      } else {
+        window.scrollTo({ top: targetY, behavior: reduced ? 'auto' : 'smooth' });
+      }
+    }
+
+    stopBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        scrollToStop(Number(btn.dataset.stopBtn || 0));
+      });
     });
 
-    const darkGalleryPalette = ['#a594d9', '#7ea8dc', '#70b7c4', '#d6b16e', '#76bea8', '#d68d7c'];
-    const lightGalleryPalette = ['#6e56bd', '#2d5d9c', '#1f6b7a', '#966b1d', '#24725c', '#ad4c3b'];
+    jumpFirstBtn?.addEventListener('click', () => scrollToStop(1));
 
-    const lightProjectColor: Record<string, string> = {
-      rawt: '#6e56bd',
-      options: '#2d5d9c',
-      folio: '#1f6b7a',
-      kalshi: '#966b1d',
-      caption: '#24725c',
-      proximity: '#ad4c3b',
+    const openActiveProject = (trigger: HTMLElement | null) => {
+      const slug = stops[activeIdx]?.slug;
+      if (!slug) return;
+      const fn = (window as unknown as { __openProjectSheet?: (s: string, t?: HTMLElement | null) => void }).__openProjectSheet;
+      if (fn) fn(slug, trigger);
     };
 
-    function hexToRgb(hex: string): [number, number, number] {
-      const clean = hex.replace('#', '');
-      return [
-        parseInt(clean.slice(0, 2), 16),
-        parseInt(clean.slice(2, 4), 16),
-        parseInt(clean.slice(4, 6), 16),
-      ];
+    openSheetBtn?.addEventListener('click', () => openActiveProject(openSheetBtn));
+    previewOpenBtn?.addEventListener('click', () => openActiveProject(previewOpenBtn));
+    togglePreviewBtn?.addEventListener('click', () => setPreview(!previewOpen));
+
+    window.addEventListener('keydown', (e) => {
+      if (document.body.classList.contains('sheet-locked')) return;
+      if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+        e.preventDefault();
+        scrollToStop(Math.min(stops.length - 1, activeIdx + 1));
+      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+        e.preventDefault();
+        scrollToStop(Math.max(0, activeIdx - 1));
+      }
+    });
+
+    function smoothstep(x: number) {
+      return x * x * (3 - 2 * x);
     }
 
     function drawFrame(nowMs: number) {
-      if (!ctx) return;
+      if (!ctx || !root) return;
       const t = nowMs * 0.001;
       const isLight = document.documentElement.dataset.theme === 'light';
+
+      const maxScroll = Math.max(1, root.scrollHeight - window.innerHeight);
+      const rawProgress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+      const targetPos = rawProgress * (stops.length - 1);
+      smoothPos = reduced ? targetPos : smoothPos + (targetPos - smoothPos) * 0.2;
+
+      // Sync discrete text & active states cleanly at midpoints
+      const nearest = Math.round(smoothPos);
+      syncActiveUI(Math.max(0, Math.min(stops.length - 1, nearest)));
+
+      // Smoothly glide the liquid-glass thumb & progress bar continuously along the right rail
+      if (railProgress) {
+        const minFill = 1 / stops.length;
+        const fill = minFill + (smoothPos / Math.max(1, stops.length - 1)) * (1 - minFill);
+        railProgress.style.transform = `scaleY(${fill.toFixed(4)})`;
+      }
+      if (railThumb && railItems) {
+        const stepH = 34; // 32px button + 2px gap
+        railThumb.style.transform = `translate3d(0, ${(smoothPos * stepH).toFixed(2)}px, 0)`;
+      }
+
+      // Compute continuous morph between shape i0 and shape i1
+      const i0 = Math.min(stops.length - 1, Math.floor(smoothPos));
+      const i1 = Math.min(stops.length - 1, i0 + 1);
+      const frac = smoothPos - i0;
+      const blend = smoothstep(frac);
+      // Swirling dispersion arc peaks halfway between stops so scrolling feels liquid & organic
+      const bloom = Math.sin(frac * Math.PI);
+
+      const s0 = shapes[i0];
+      const s1 = shapes[i1];
+      const pal = isLight ? lightColors : darkColors;
+      const c0 = pal[i0];
+      const c1 = pal[i1];
+      const rCol = Math.round(c0[0] + (c1[0] - c0[0]) * blend);
+      const gCol = Math.round(c0[1] + (c1[1] - c0[1]) * blend);
+      const bCol = Math.round(c0[2] + (c1[2] - c0[2]) * blend);
 
       ctx.clearRect(0, 0, width, height);
 
       tiltX += (targetTiltX - tiltX) * 0.06;
       tiltY += (targetTiltY - tiltY) * 0.06;
 
-      // Home sculpture orbits freely; Work gallery & project wireframes gently sway front-facing
-      const isFreeOrbit = currentState === 'home' || currentState === 'intro';
+      // Overview gently rotates; project sculptures stay oriented cleanly with subtle breathing sway
+      const overviewWeight = Math.max(0, 1 - smoothPos);
       const autoSpin = reduced
-        ? (isFreeOrbit ? 0.35 : 0.14)
-        : (isFreeOrbit ? t * 0.32 : Math.sin(t * 0.55) * 0.2);
-      const ry = autoSpin + tiltY * (isFreeOrbit ? 1 : 0.6);
-      const rx = isFreeOrbit ? tiltX : 0.12 + (tiltX - 0.16) * 0.55;
+        ? 0.22
+        : overviewWeight * (t * 0.3) + (1 - overviewWeight) * (Math.sin(t * 0.5) * 0.18) + bloom * 0.55;
+      const ry = autoSpin + tiltY * 0.65;
+      const rx = 0.12 + (tiltX - 0.14) * 0.6;
       const cosY = Math.cos(ry);
       const sinY = Math.sin(ry);
       const cosX = Math.cos(rx);
       const sinX = Math.sin(rx);
 
-      const cx = width * 0.5 + (width >= 768 ? 42 : 0);
-      const cy = height * 0.5;
-      const scale = Math.min(width, height) * (width < 768 ? 0.24 : 0.27);
-      const fov = 4.2;
-
-      const activeSlug = currentState.startsWith('project:') ? currentState.slice(8) : '';
-      const activeProj = activeSlug ? bySlug.get(activeSlug) : undefined;
-      const dimFactor = showPreview && activeProj ? 0.26 : 1;
-
-      const baseMono: [number, number, number] = isLight ? [26, 28, 34] : [234, 236, 242];
-      const activeRgb: [number, number, number] = activeProj
-        ? hexToRgb(isLight ? (lightProjectColor[activeProj.particleShape] || activeProj.designColor) : activeProj.designColor)
-        : baseMono;
-
-      const galleryPal = isLight ? lightGalleryPalette : darkGalleryPalette;
+      // Desktop offsets sculpture slightly up-right so lower-left editorial text breathes freely
+      const desktop = width >= 768;
+      const cx = desktop ? width * 0.54 : width * 0.5;
+      const cy = desktop ? height * 0.45 : height * 0.34;
+      const scale = Math.min(width, height) * (desktop ? 0.255 : 0.235);
+      const fov = 4.3;
+      const dim = previewOpen ? 0.24 : 1;
 
       for (let i = 0; i < COUNT; i++) {
-        const p = particles[i];
-        const ease = reduced ? 1 : 0.14;
-        p.x += (p.tx - p.x) * ease;
-        p.y += (p.ty - p.y) * ease;
-        p.z += (p.tz - p.z) * ease;
+        const i3 = i * 3;
+        const bx = s0[i3] + (s1[i3] - s0[i3]) * blend;
+        const by = s0[i3 + 1] + (s1[i3 + 1] - s0[i3 + 1]) * blend;
+        const bz = s0[i3 + 2] + (s1[i3 + 2] - s0[i3 + 2]) * blend;
 
-        // Gentle organic breathing drift
-        const breath = reduced ? 0 : Math.sin(t * 1.1 + p.phase * 12.0) * 0.008;
-        const px = p.x + breath;
-        const py = p.y + breath * 0.6;
-        const pz = p.z;
+        const breath = reduced ? 0 : Math.sin(t * 1.15 + phases[i] * 12) * 0.009;
+        const spread = bloom * (0.42 + phases[i] * 0.38);
+        const px = bx + scatterDirs[i3] * spread + breath;
+        const py = by + scatterDirs[i3 + 1] * spread + breath * 0.6;
+        const pz = bz + scatterDirs[i3 + 2] * spread;
 
-        // Rotate Y then X
         const x1 = px * cosY - pz * sinY;
         const z1 = px * sinY + pz * cosY;
         const y2 = py * cosX - z1 * sinX;
         const z2 = py * sinX + z1 * cosX;
 
-        const persp = fov / Math.max(1.1, fov - z2);
+        const persp = fov / Math.max(1.15, fov - z2);
         const sx = cx + x1 * scale * persp;
         const sy = cy + y2 * scale * persp;
 
         const depthAlpha = Math.max(0.14, Math.min(0.92, (z2 + 2.2) / 3.4));
-        const alpha = depthAlpha * dimFactor;
-        const radius = Math.max(0.75, p.size * persp * 0.88);
+        const alpha = depthAlpha * (1 - bloom * 0.22) * dim;
+        const rad = Math.max(0.75, sizes[i] * persp * 0.88);
 
-        let rgb = activeRgb;
-        if (currentState === 'work') {
-          rgb = hexToRgb(galleryPal[p.colorIdx % galleryPal.length]);
-        }
-
-        ctx.fillStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha.toFixed(3)})`;
+        ctx.fillStyle = `rgba(${rCol}, ${gCol}, ${bCol}, ${alpha.toFixed(3)})`;
         ctx.beginPath();
-        ctx.arc(sx, sy, radius, 0, Math.PI * 2);
+        ctx.arc(sx, sy, rad, 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
-    // =========================================================================
-    // LIQUID-GLASS RAIL PILL & STATE ORCHESTRATION
-    // =========================================================================
-    function syncRailPill(activeBtn: HTMLElement | null) {
-      if (!rail || !railPill || !activeBtn) return;
-      const railRect = rail.getBoundingClientRect();
-      const btnRect = activeBtn.getBoundingClientRect();
-      if (btnRect.height === 0) return;
-      const top = btnRect.top - railRect.top;
-      const left = btnRect.left - railRect.left - 8;
-      railPill.style.opacity = '1';
-      railPill.style.width = `${Math.round(btnRect.width + 16)}px`;
-      railPill.style.height = `${Math.round(btnRect.height)}px`;
-      railPill.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0)`;
-    }
-
-    function setPreviewOpen(open: boolean) {
-      showPreview = open;
-      previewWrap?.classList.toggle('is-open', open);
-      togglePreviewBtn?.setAttribute('aria-pressed', String(open));
-      eyeShow?.classList.toggle('hidden', open);
-      eyeShow?.classList.toggle('inline-flex', !open);
-      eyeHide?.classList.toggle('hidden', !open);
-      eyeHide?.classList.toggle('inline-flex', open);
-    }
-
-    function setState(next: string, snap = false) {
-      currentState = next;
-      setFormation(next, snap);
-
-      const isProject = next.startsWith('project:');
-      const slug = isProject ? next.slice(8) : '';
-      const proj = slug ? bySlug.get(slug) : undefined;
-      const treeOpen = next === 'work' || isProject;
-      railTree?.classList.toggle('is-open', treeOpen);
-
-      // Update active buttons in both desktop rail and mobile bar
-      let activeRailBtn: HTMLElement | null = null;
-      navButtons.forEach((btn) => {
-        const match =
-          btn.dataset.navState === next ||
-          (next === 'intro' && btn.dataset.navState === 'home');
-        btn.classList.toggle('is-active', match);
-        if (match && rail?.contains(btn)) {
-          activeRailBtn = btn;
-        }
-      });
-
-      // Sync liquid-glass pill both immediately and once tree expand completes
-      window.setTimeout(() => syncRailPill(activeRailBtn), treeOpen ? 60 : 10);
-      if (treeOpen) {
-        window.setTimeout(() => syncRailPill(activeRailBtn), 380);
-      }
-
-      // Update center overlay panel
-      const panelKey = isProject ? 'project' : next;
-      panels.forEach((p) => p.classList.toggle('is-shown', p.dataset.centerPanel === panelKey));
-
-      // Update step counter
-      const idx = Math.max(0, sequence.indexOf(next));
-      if (stepLabel) {
-        stepLabel.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(sequence.length).padStart(2, '0')}`;
-      }
-
-      // Update corner editorial metadata
-      if (proj) {
-        if (cornerTitle) cornerTitle.textContent = proj.name;
-        if (cornerTitleLink) cornerTitleLink.href = `/work/${proj.slug}`;
-        if (cornerSub) cornerSub.textContent = proj.role;
-        if (cornerLinks) cornerLinks.classList.add('hidden');
-        if (cornerR1) cornerR1.textContent = proj.year;
-        if (cornerR2) cornerR2.textContent = proj.category;
-        if (cornerR3) cornerR3.textContent = proj.metric;
-
-        if (projName) projName.textContent = proj.name;
-        if (projTagline) projTagline.textContent = proj.tagline;
-        if (projCta) projCta.href = `/work/${proj.slug}`;
-        if (projOpen) projOpen.href = `/work/${proj.slug}`;
-        if (previewLink) previewLink.href = `/work/${proj.slug}`;
-        if (previewImg) {
-          previewImg.src = proj.previewImage;
-          previewImg.alt = proj.previewAlt;
-        }
-      } else {
-        setPreviewOpen(false);
-        if (cornerTitle) cornerTitle.textContent = 'Saurya Nannapaneni';
-        if (cornerTitleLink) cornerTitleLink.href = '/';
-        if (cornerSub) cornerSub.textContent = 'Engineer & interface builder';
-        if (cornerLinks) cornerLinks.classList.remove('hidden');
-        if (cornerR1) cornerR1.textContent = 'Madison, WI';
-        if (cornerR2) cornerR2.textContent = 'UW-Madison · Data Science & CS';
-        if (cornerR3) cornerR3.textContent = 'ex-Voya Financial, CallCare24';
-      }
-
-      if (reduced) drawFrame(performance.now());
-    }
-
-    function step(dir: 1 | -1) {
-      const idx = sequence.indexOf(currentState);
-      const nextIdx = (idx + dir + sequence.length) % sequence.length;
-      setState(sequence[nextIdx]);
-    }
-
-    navButtons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const target = btn.dataset.navState;
-        if (target) setState(target);
-      });
-    });
-
-    root.querySelectorAll<HTMLButtonElement>('[data-nav-jump]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const target = btn.dataset.navJump;
-        if (target) setState(target);
-      });
-    });
-
-    root.querySelectorAll<HTMLButtonElement>('[data-step-next]').forEach((btn) => {
-      btn.addEventListener('click', () => step(1));
-    });
-
-    togglePreviewBtn?.addEventListener('click', () => setPreviewOpen(!showPreview));
-
-    // Wheel & Keyboard stepping (debounced smoothly so trackpads feel deliberate)
-    let wheelLock = 0;
-    window.addEventListener(
-      'wheel',
-      (e) => {
-        if (Math.abs(e.deltaY) < 20) return;
-        const now = performance.now();
-        if (now - wheelLock < 520) return;
-        wheelLock = now;
-        step(e.deltaY > 0 ? 1 : -1);
-      },
-      { passive: true }
-    );
-
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-        e.preventDefault();
-        step(1);
-      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-        e.preventDefault();
-        step(-1);
-      }
-    });
-
-    setState('home', true);
+    syncActiveUI(0);
 
     let rafId = 0;
     function loop(now: number) {
@@ -1114,6 +936,7 @@ const projectsJson = JSON.stringify(
 
     if (reduced) {
       drawFrame(performance.now());
+      window.addEventListener('scroll', () => drawFrame(performance.now()), { passive: true });
     } else {
       rafId = requestAnimationFrame(loop);
     }

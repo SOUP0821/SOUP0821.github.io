@@ -3,8 +3,8 @@ import { ArrowUpRight } from '@lucide/astro';
 import { PROFILE } from '@/lib/portfolio';
 ---
 
-<footer class="site-footer border-t border-[var(--line)] mt-20">
-  <div class="eng-wrap py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[13px] text-[var(--fg-muted)]">
+<footer class="site-footer relative z-[2] border-t border-[var(--line)] mt-20 bg-[color-mix(in_srgb,var(--bg)_62%,transparent)] backdrop-blur-md">
+  <div class="eng-wrap py-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[13px] text-[var(--fg-muted)]">
     <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
       <span class="text-[var(--fg)] font-medium">{PROFILE.name}</span>
       <span class="text-[var(--fg-dim)]">·</span>
@@ -35,7 +35,7 @@ import { PROFILE } from '@/lib/portfolio';
         href="/design"
         class="inline-flex items-center gap-1 text-[var(--fg)] font-medium hover:opacity-75 transition-opacity no-underline"
       >
-        UI/UX Showcase <ArrowUpRight size={12} aria-hidden="true" />
+        Design view <ArrowUpRight size={12} aria-hidden="true" />
       </a>
     </div>
   </div>

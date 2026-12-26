@@ -1,6 +1,7 @@
 ---
 import { ArrowLeft, ArrowRight, ArrowUpRight } from '@lucide/astro';
 import Layout from '@/layouts/Layout.astro';
+import ProjectSheet from '@/components/ProjectSheet.astro';
 import { ARCHIVE_REPOS, FEATURED_PROJECTS, PROFILE } from '@/lib/portfolio';
 ---
 
@@ -16,19 +17,16 @@ import { ARCHIVE_REPOS, FEATURED_PROJECTS, PROFILE } from '@/lib/portfolio';
         <span>Home</span>
       </a>
       <a href="/design" class="ui-glass-pill !text-[12.5px]">
-        <span>Open spatial Design view</span>
+        <span>Open Design view</span>
         <ArrowUpRight size={13} aria-hidden="true" />
       </a>
     </div>
 
     <h1 class="text-[2rem] font-semibold text-[var(--fg)]">Projects</h1>
-    <p class="mt-2 text-[15px] text-[var(--fg-muted)] max-w-[60ch]">
-      Click any project for the full architecture breakdown, verified numbers, and live interactive example.
-    </p>
 
-    <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-5">
+    <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-5">
       {FEATURED_PROJECTS.map((project) => (
-        <a href={`/work/${project.slug}`} class="proj-card group">
+        <button type="button" class="proj-card group" data-open-project={project.slug}>
           <div class="proj-card__media">
             <img src={project.previewImage} alt={project.previewAlt} loading="lazy" />
           </div>
@@ -47,28 +45,31 @@ import { ARCHIVE_REPOS, FEATURED_PROJECTS, PROFILE } from '@/lib/portfolio';
                 ))}
               </div>
               <span class="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--fg-muted)] group-hover:text-[var(--fg)]">
-                <span>Inspect</span>
+                <span>Open</span>
                 <ArrowRight size={13} aria-hidden="true" />
               </span>
             </div>
           </div>
-        </a>
+        </button>
       ))}
     </div>
 
     <section class="mt-14 pt-10 border-t border-[var(--line)]">
-      <h2 class="text-[1.15rem] font-semibold text-[var(--fg)] mb-4">Additional repositories</h2>
-      <div class="divide-y divide-[var(--line)] border-y border-[var(--line)]">
+      <h2 class="text-[1.15rem] font-semibold text-[var(--fg)] mb-4">More work</h2>
+      <div class="rounded-[var(--radius-card)] border border-[var(--line)] frosted-surface divide-y divide-[var(--line)] overflow-hidden">
         {ARCHIVE_REPOS.map((repo) => (
           <a
             href={repo.href}
             target={repo.external ? '_blank' : undefined}
             rel={repo.external ? 'noopener noreferrer' : undefined}
-            class="group py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 no-underline hover:bg-[var(--accent-tint)] px-2 -mx-2 rounded-[6px] transition-colors"
+            class="group px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 no-underline hover:bg-[var(--accent-tint)] transition-colors"
           >
-            <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3 min-w-0">
-              <span class="text-[14.5px] font-medium text-[var(--fg)] shrink-0">{repo.title}</span>
-              <span class="text-[13px] text-[var(--fg-muted)] truncate">{repo.summary}</span>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                <span class="text-[14.5px] font-medium text-[var(--fg)]">{repo.title}</span>
+                <span class="mono text-[11px] text-[var(--fg-dim)]">{repo.stack}</span>
+              </div>
+              <p class="mt-0.5 text-[13px] text-[var(--fg-muted)]">{repo.summary}</p>
             </div>
             <span class="mono text-[11.5px] text-[var(--fg-dim)] inline-flex items-center gap-2 shrink-0">
               <span>{repo.year}</span>
@@ -79,4 +80,6 @@ import { ARCHIVE_REPOS, FEATURED_PROJECTS, PROFILE } from '@/lib/portfolio';
       </div>
     </section>
   </main>
+
+  <ProjectSheet slot="overlays" />
 </Layout>
