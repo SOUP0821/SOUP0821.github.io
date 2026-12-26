@@ -1,6 +1,7 @@
 ---
 import { ArrowLeft, ArrowUpRight, Download } from '@lucide/astro';
 import Layout from '@/layouts/Layout.astro';
+import ResumeDocument from '@/components/ResumeDocument.astro';
 import { PROFILE } from '@/lib/portfolio';
 
 const RESUME_PDFS = [
@@ -12,11 +13,11 @@ const RESUME_PDFS = [
 
 <Layout
   title={`Resume · ${PROFILE.name}`}
-  description="Original PDF resumes for Saurya Nannapaneni: Software Engineering, Quantitative Research, and Data Science."
+  description="Resumes for Saurya Nannapaneni: Software Engineering, Quantitative Research, and Data Science."
   chrome="minimal"
 >
   <main class="eng-wrap pt-8 sm:pt-11 pb-16">
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+    <div class="no-print flex flex-wrap items-center justify-between gap-3 mb-7">
       <a href="/" class="ui-btn ui-btn--pill !min-h-[34px] !text-[13px]">
         <ArrowLeft size={13} aria-hidden="true" />
         <span>Back to portfolio</span>
@@ -44,7 +45,7 @@ const RESUME_PDFS = [
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2 mb-5" role="tablist" aria-label="Resume PDF track">
+    <div class="no-print flex flex-wrap items-center gap-2 mb-5" role="tablist" aria-label="Resume track">
       {RESUME_PDFS.map((r, i) => (
         <button
           type="button"
@@ -58,25 +59,17 @@ const RESUME_PDFS = [
       ))}
     </div>
 
-    <div class="rounded-[12px] border border-[var(--line-strong)] overflow-hidden bg-[#2b2d30]">
-      <iframe
-        src={RESUME_PDFS[0].href}
-        title="Saurya Nannapaneni Resume PDF"
-        class="w-full block border-none"
-        style="height: min(82dvh, 960px);"
-        data-page-pdf-frame
-      ></iframe>
-    </div>
+    <ResumeDocument panelAttr="data-track-panel" />
   </main>
 </Layout>
 
 <script>
   function initResumePage() {
     const tabs = document.querySelectorAll<HTMLButtonElement>('[data-track-tab]');
-    const frame = document.querySelector<HTMLIFrameElement>('[data-page-pdf-frame]');
+    const panels = document.querySelectorAll<HTMLElement>('[data-track-panel]');
     const openLink = document.querySelector<HTMLAnchorElement>('[data-page-pdf-open]');
     const dlLink = document.querySelector<HTMLAnchorElement>('[data-page-pdf-download]');
-    if (!tabs.length || !frame) return;
+    if (!tabs.length) return;
 
     const pdfMap: Record<string, string> = {
       swe: '/resumes/Saurya_Nannapaneni_Resume_SWE.pdf',
@@ -92,7 +85,7 @@ const RESUME_PDFS = [
         btn.classList.toggle('is-active', on);
         btn.setAttribute('aria-selected', String(on));
       });
-      if (frame && frame.getAttribute('src') !== href) frame.src = href;
+      panels.forEach((p) => p.classList.toggle('hidden', p.dataset.trackPanel !== valid));
       if (openLink) openLink.href = href;
       if (dlLink) dlLink.href = href;
     }

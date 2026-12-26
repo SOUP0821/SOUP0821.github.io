@@ -1,5 +1,6 @@
 ---
 import { ArrowLeft, ArrowRight, ArrowUpRight, Download, X } from '@lucide/astro';
+import ResumeDocument from '@/components/ResumeDocument.astro';
 import {
   EXPERIENCE_TIMELINE,
   FEATURED_PROJECTS,
@@ -218,11 +219,11 @@ const workIdsJson = JSON.stringify(EXPERIENCE_TIMELINE.map((w) => w.id));
       ))}
 
       <!-- =================================================================
-           RESUME VIEW (Direct Original PDFs — Zero HTML Conversion)
+           RESUME VIEW (Clean Inline Preview + Direct Original PDF Links)
            ================================================================= -->
       <article class="hidden" data-sheet-resume data-sheet-title={`Resume · ${PROFILE.name}`}>
         <div class="no-print mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Resume PDF track">
+          <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Resume track">
             {RESUME_PDFS.map((r, i) => (
               <button
                 type="button"
@@ -260,14 +261,7 @@ const workIdsJson = JSON.stringify(EXPERIENCE_TIMELINE.map((w) => w.id));
           </div>
         </div>
 
-        <div class="resume-pdf-shell">
-          <iframe
-            src={RESUME_PDFS[0].href}
-            title="Saurya Nannapaneni Resume PDF"
-            class="resume-pdf-frame"
-            data-sheet-pdf-frame
-          ></iframe>
-        </div>
+        <ResumeDocument panelAttr="data-sheet-resume-panel" />
       </article>
     </div>
   </div>
@@ -393,22 +387,6 @@ const workIdsJson = JSON.stringify(EXPERIENCE_TIMELINE.map((w) => w.id));
     background: var(--surface-solid);
   }
 
-  .resume-pdf-shell {
-    width: 100%;
-    border-radius: 10px;
-    border: 1px solid var(--line-strong);
-    overflow: hidden;
-    background: #2b2d30;
-  }
-
-  .resume-pdf-frame {
-    display: block;
-    width: 100%;
-    height: min(74dvh, 720px);
-    border: none;
-    background: #2b2d30;
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .sheet-scrim,
     .sheet-panel {
@@ -518,8 +496,9 @@ const workIdsJson = JSON.stringify(EXPERIENCE_TIMELINE.map((w) => w.id));
       btn.setAttribute('aria-selected', String(on));
     });
 
-    const frame = sheet.querySelector<HTMLIFrameElement>('[data-sheet-pdf-frame]');
-    if (frame && frame.getAttribute('src') !== href) frame.src = href;
+    sheet.querySelectorAll<HTMLElement>('[data-sheet-resume-panel]').forEach((panel) => {
+      panel.classList.toggle('hidden', panel.dataset.sheetResumePanel !== valid);
+    });
 
     const openLink = sheet.querySelector<HTMLAnchorElement>('[data-sheet-pdf-open]');
     if (openLink) openLink.href = href;
